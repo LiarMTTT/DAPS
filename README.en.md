@@ -54,7 +54,7 @@ Call [DAPS · 数字艺术生产管线](skills/daps/SKILL.en.md) with either nam
 
 #### Design and modeling
 
-[See the head turnaround and face fit](#from-illustration-to-3d-head)
+[Compare the hair from the front and back](#character-modeling) · [See the head turnaround and face fit](#from-illustration-to-3d-head)
 
 - **[Character Reference Sheets · 角色设定集](skills/character-reference/SKILL.en.md)** Generate [a full set of character sheets](skills/character-reference/references/techniques.en.md#register) from one illustration. If you have a complete set, organize it and use it directly.
 - **[Character Modeling · 角色建模](skills/character-modeling/SKILL.en.md)** Model a character by hand, including the face, body, hands, feet, [hair](skills/character-modeling/references/techniques.en.md#strand), clothing and accessories.
@@ -96,6 +96,14 @@ With the correction in place, the front, side and back lights show how well the 
 ![Same front view under three lighting setups](assets/showcase/lighting-en.jpg)
 
 The [TA Skill](skills/daps-technical-art/SKILL.en.md) uses **TA01** to check lighting, missing textures, color and transparency. **TA02** makes a light adjustment, **TA03** adds close-up material detail and **TA04** gives separate control over skin, eyes and lighting. These are Blender stills.
+
+### Character Modeling
+
+Sunako Kirishiki’s hair from the front and back. Each image shows the original design on the left and the Blender test on the right.
+
+[![Front view of Sunako’s hair, with the original design on the left and the hair model shown on its own in Blender on the right](assets/showcase/character-hair-front.png)](assets/showcase/character-hair-front.png)
+
+[![Back view of Sunako’s hair, with the original design on the left and the Blender test on the right](assets/showcase/character-hair-back.png)](assets/showcase/character-hair-back.png)
 
 ### From illustration to 3D head
 

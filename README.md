@@ -54,7 +54,7 @@
 
 #### 角色设定与建模
 
-[看头部六视图和脸型拟合](#从立绘到头部模型)
+[看发型正背面对比](#角色建模)　·　[看头部六视图和脸型拟合](#从立绘到头部模型)
 
 - **[Character Reference Sheets · 角色设定集](skills/character-reference/SKILL.md)**　从一张原画生成[全套角色设定集](skills/character-reference/references/techniques.md#register)。已有整套设定集时，整理好直接使用。
 - **[Character Modeling · 角色建模](skills/character-modeling/SKILL.md)**　角色特化的手工建模，制作头脸、身体、手足、[头发](skills/character-modeling/references/techniques.md#strand)、服装和配饰。
@@ -96,6 +96,14 @@
 ![TA04 同一正面机位下的正面主光、侧光与逆光](assets/showcase/lighting.jpg)
 
 [TA Skill](skills/daps-technical-art/SKILL.md) 里的 **TA01** 用于试光和检查缺图、错色、透明层。首图里的 **TA02** 适合轻度调整，**TA03** 适合需要看清织纹和金属细节的近景，**TA04** 可以单独调肤质、眼神和灯光。这里展示的是 Blender 静帧。
+
+### 角色建模
+
+桐敷沙子发型的正面和背面。左侧是设定原图，右侧是 Blender 实机测试效果。
+
+[![桐敷沙子发型正面，左为设定原图，右为 Blender 单独显示的发型模型](assets/showcase/character-hair-front.png)](assets/showcase/character-hair-front.png)
+
+[![桐敷沙子发型背面，左为设定原图，右为 Blender 实机效果](assets/showcase/character-hair-back.png)](assets/showcase/character-hair-back.png)
 
 ### 从立绘到头部模型
 
