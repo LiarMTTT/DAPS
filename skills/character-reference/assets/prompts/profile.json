@@ -1,0 +1,22 @@
+{
+  "observations": {
+    "style": "",
+    "face": "",
+    "build": "",
+    "hair": "",
+    "colors": "",
+    "costume": "",
+    "footwear": "",
+    "asymmetry": ""
+  },
+  "inferred": [],
+  "landmarks": null,
+  "choices": {
+    "features": "",
+    "outfit": "",
+    "footwear": "",
+    "flat": "纯色、不透明、领肩和髋部覆盖充分的中性运动连体服。无外露横向裤边或额外滚边，双足平放。",
+    "clearance": "保留原装主体和标志元素，去鞋，暂时隐藏妨碍手脚观察的外层。"
+  },
+  "notes": {}
+}

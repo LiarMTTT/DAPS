@@ -1,0 +1,4 @@
+interface:
+  display_name: "DAPS · 角色骨骼与蒙皮"
+  short_description: "创建带四肢 IK 的动画、UE 和 VRC 骨架副本，复查关节轴、蒙皮与目标端映射"
+  default_prompt: "用 $daps-rigging 在独立副本建立所需预设与四肢 IK，核对蒙皮和导出骨，逐链试动并交回未验证项。"

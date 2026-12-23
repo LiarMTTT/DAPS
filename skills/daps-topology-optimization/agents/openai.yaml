@@ -1,0 +1,4 @@
+interface:
+  display_name: "DAPS · 拓扑检查、优化与变形复测"
+  short_description: "检查编辑前后的坏面、新增三角和边流，在独立副本试改并复测形态键与动作"
+  default_prompt: "用 $daps-topology-optimization 比较这个部件编辑前后的拓扑，标出新增三角和坏面，保留原件与已有形态键，先给我修正建议。"

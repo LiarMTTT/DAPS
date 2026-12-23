@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>角色设定集</title>
+<style>
+:root{--paper:#fff;--ink:#261f37;--muted:#716980;--line:#e1ddea;--wash:#f1edf7;--accent:#614687;--dark:#261f38;--radius:7px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f4f2f7;font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+[hidden]{display:none!important}
+button,a,select,input{font:inherit;color:inherit}
+button,a{display:inline-flex;justify-content:center;align-items:center;gap:6px;min-height:34px;padding:5px 11px;border:0;border-radius:var(--radius);background:none;text-decoration:none;cursor:pointer;white-space:nowrap}
+button:hover,a:hover{color:var(--accent);background:var(--wash)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #a587ce;outline-offset:-2px}
+button[aria-pressed=true],.primary,.primary:hover{color:white;background:var(--accent)}
+#blank{max-width:44rem;background:#fff;padding:clamp(20px,5vw,44px);border:1px solid var(--line);border-radius:16px;margin:12vh auto}
+h1,h2,p{margin:0}#blank p{margin:1em 0}code{overflow-wrap:anywhere}
+#atlas{height:100vh;height:100dvh;display:grid;grid-template-columns:260px minmax(0,1fr);overflow:hidden}
+aside,main{display:flex;min-height:0;min-width:0;flex-direction:column}
+aside{background:var(--dark);color:#fcfaff;z-index:3}
+.brand{padding:26px 19px 16px;border-bottom:1px solid #ffffff21}
+.brand small{color:#c8b8dc;font-size:11px;letter-spacing:.18em}
+h1{font:600 22px/1.45 ui-serif,"SimSun",serif;margin:6px 0 14px;overflow-wrap:anywhere;letter-spacing:.04em}
+#summary{display:flex;justify-content:space-between;color:#d6cae8;font-size:12px;gap:10px}
+#rail{padding:0 10px 16px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#574a6d transparent}
+#rail h3{font-size:12px;font-weight:500;color:#cabbde;margin:18px 10px 5px;letter-spacing:.06em}
+#rail button{display:grid;grid-template-columns:43px 1fr;gap:10px;width:100%;text-align:left;justify-content:start;margin:3px 0;padding:6px 10px}
+#rail img{width:43px;height:40px;border-radius:4px;object-fit:contain;background:white}
+#rail span{overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:1.35}
+#rail b{display:block;color:#c4b5d9;font:11px/1.5 ui-monospace,Consolas,monospace}
+#rail button:hover,aside button:hover{background:#443754;color:white}
+#rail button[aria-current=true]{background:#584373;box-shadow:inset 3px 0 #dcbffc}
+#rail button[aria-current=true] b{color:#ede1fe}
+#veil,#menu,#close{display:none}
+header,footer,#tools,#turns,.row,#mix-box{display:flex;align-items:center;gap:8px}
+header,footer,#tools,#turns{padding:10px 20px;justify-content:space-between;background:var(--paper);border-bottom:1px solid var(--line)}
+header{min-height:72px}
+.title{min-width:0}
+#code{font:12px/1.4 ui-monospace,Consolas,monospace;color:var(--accent);background:var(--wash);border-radius:5px;padding:5px 8px}
+h2{font-size:19px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#resolution,small,#caption,#tip{color:var(--muted);font-size:12px}
+#resolution{white-space:nowrap;font-variant-numeric:tabular-nums}
+header a,footer button,#dual,#parent,#mix-box select,#to-set{border:1px solid var(--line)}
+#tools,#turns{flex-wrap:wrap;padding-block:8px}
+#tools{background:#fcfbfe}
+#mix-box{flex:1;min-width:0;justify-content:end}
+#mix-box select{border-radius:5px;padding:5px 6px;min-width:0;max-width:230px;background:white}
+#opacity{accent-color:var(--accent);width:120px;min-width:50px}
+#opacity-text{font:13px Consolas,monospace;width:35px}
+#sets,#views{gap:2px;flex-wrap:wrap}
+#turns button,#turns a{font-size:13px;padding-inline:10px}
+#sets{border-radius:9px;background:var(--wash);padding:3px}
+#views [aria-current=true]{background:#eae3f7;color:#513570;font-weight:650}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;user-select:none;background:radial-gradient(#d9d5e1 .8px,transparent .8px) center / 16px 16px #f2f1f6}
+#sheet{position:absolute;background:white;box-shadow:0 3px 20px #32274e19;pointer-events:none}
+#sheet img{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+#stage.pan{cursor:grab}#stage.pan:active{cursor:grabbing}
+#warning{position:absolute;inset:30% 8% auto;padding:14px 24px;color:#8e3153;background:#ffeff4;border-radius:12px;text-align:center}
+footer{border-top:1px solid var(--line);border-bottom:0;padding-block:12px;min-height:58px}
+footer button{font-size:13px;min-width:32px;padding:4px 9px}
+#caption{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#count,#zoom{font:13px ui-monospace,Consolas,monospace;white-space:nowrap;min-width:48px;text-align:center}
+#zoom{padding-inline:4px}
+#atlas.focus{grid-template-columns:1fr}
+.focus aside,.focus #tools,.focus header,.focus #turns{display:none}
+@media(max-width:1150px){
+ #atlas{grid-template-columns:222px minmax(0,1fr)}
+ header,footer,#tools,#turns{padding-inline:12px}
+ #turns button,#turns a{font-size:12px;padding-inline:7px}
+ #resolution,#tip,#tools.empty{display:none}
+}
+@media(max-width:935px){
+ #atlas{grid-template-columns:minmax(0,1fr)}
+ aside{display:none;position:fixed;inset:0 auto 0 0;width:min(84vw,295px)}
+ .drawer aside{display:flex}
+ .drawer #veil{display:block;position:fixed;inset:0;background:#1b142b85;z-index:2;width:100%;border-radius:0}
+ #menu,#close{display:flex}#close{position:absolute;right:8px;top:12px}
+ header{min-height:58px}
+ #caption{display:none}
+}
+@media(max-width:720px){
+ #code,#save{display:none}
+ #turns{gap:4px}#views{order:3;flex-basis:100%;justify-content:space-between}
+ #turns #views button{padding-inline:3px;flex:1;min-height:34px}
+ #tools,#turns,header,footer{padding:6px 9px}
+ #tools{gap:4px}#mix-box{flex-basis:100%;justify-content:space-between;gap:5px}
+ #mix-box select{flex:auto;max-width:none;font-size:12px}#opacity{width:24vw}
+ h2{font-size:16px}button,a{font-size:13px;padding:4px 8px}
+ footer{gap:4px;min-height:51px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+ footer button{padding:2px 6px;min-width:28px}footer .row{gap:3px}
+ .title{gap:4px}
+}
+@media(max-width:380px){
+ #turns #views button{padding-inline:1px;font-size:11px}
+ #turns,footer{padding-inline:4px}footer button{min-width:26px;padding-inline:4px;font-size:12px}
+ #zoom,#count{font-size:11px;min-width:39px}
+}
+@media(max-height:500px){header,footer,#tools,#turns{min-height:40px;padding-block:3px}button,a{min-height:28px}}
+</style>
+</head>
+<body>
+<section id="blank">
+  <h1>角色设定集模板</h1>
+  <p>把 <code>gallery.example.json</code> 复制到角色素材目录，填写图号、图片路径与七视角组。只保留这个项目需要的条目。</p>
+  <p>从技能目录运行下方命令。打开生成的图集即可离线查看。分享时保留 HTML 与素材的相对位置。</p>
+  <code>node scripts/build-gallery.mjs --config 角色目录/图集配置.json --out 角色目录/图集预览.html</code>
+</section>
+<div id="atlas" hidden>
+  <button id="veil" aria-label="关闭目录" tabindex="-1"></button>
+  <aside aria-label="图稿目录">
+    <div class="brand">
+      <small>角色设定集</small><button id="close" aria-label="关闭目录">关闭</button>
+      <h1 id="title"></h1><div id="summary"><span id="total"></span><span id="groups"></span></div>
+    </div>
+    <nav id="rail" aria-label="按图号查找"></nav>
+  </aside>
+  <main>
+    <header>
+      <div class="row title"><button id="menu" aria-controls="rail" aria-expanded="false">目录</button>
+        <span id="code"></span><h2 id="heading" aria-live="polite"></h2><span id="resolution"></span>
+      </div>
+      <div class="row"><a id="open" target="_blank" rel="noopener">打开原图 ↗</a>
+        <a id="save" target="_blank" rel="noopener" download>保存图片</a></div>
+    </header>
+    <div id="tools">
+      <div class="row">
+        <button id="dual" aria-pressed="false">叠图对照</button>
+        <button id="parent">返回母图</button><button id="to-set">七视角</button>
+      </div>
+      <div id="tip"></div>
+      <div id="mix-box" hidden>
+        <select id="other" aria-label="叠加图"></select>
+        <input id="opacity" type="range" min="0" max="100" value="50" aria-label="叠图透明度">
+        <output id="opacity-text" for="opacity">50%</output>
+      </div>
+    </div>
+    <section id="turns" aria-label="七视角单图" hidden>
+      <div id="sets" class="row" role="group" aria-label="同角度切换图组"></div>
+      <nav id="views" class="row" aria-label="视角"></nav>
+      <a class="primary" id="zip" download>整组 ZIP</a>
+    </section>
+    <div id="stage" aria-label="图稿画布">
+      <div id="sheet"><img id="base" draggable="false" alt=""><img id="overlay" draggable="false" alt="" hidden></div>
+      <p role="alert" id="warning" hidden></p>
+    </div>
+    <footer>
+      <div class="row"><button id="prev" aria-label="上一张" title="上一张 (←)">←</button>
+        <span id="count"></span><button id="next" aria-label="下一张" title="下一张 (→)">→</button></div>
+      <p id="caption"></p>
+      <div class="row"><button id="minus" aria-label="缩小">−</button>
+        <button id="zoom" title="原始大小"></button><button id="plus" aria-label="放大">＋</button>
+        <button id="fit">适应</button><button id="focus" aria-pressed="false" title="切换专注 (F)">专注</button>
+      </div>
+    </footer>
+  </main>
+</div>
+<script type="application/json" id="catalog">null</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const catalog = JSON.parse($('catalog').textContent);
+if (catalog) startGallery(catalog);
+
+function startGallery({title, start, angles, items, sets}) {
+  const entries = new Map(items.map(s => [s.id, s]));
+  const groups = new Map(sets.map(g => [g.id, g]));
+  const cards = new Map();
+  const parents = items.filter(s => !s.set).map(s => s.id);
+  const atlas = $('atlas'), stage = $('stage'), paper = $('sheet');
+  let item, group, linked, parent, comparing = false;
+  let scale = 1, minimum = 1, x = 0, y = 0;
+  const pointers = new Map();
+  let startTouch, pinch;
+  $('blank').hidden = true;
+  atlas.hidden = false;
+  $('title').textContent = title;
+  $('total').textContent = items.length + ' 张图稿';
+  $('groups').textContent = sets.length ? sets.length + ' 组七视角' : '';
+  function element(parent, tag, text) {
+    const el = document.createElement(tag);
+    if (text != null) el.textContent = text;
+    parent.append(el);
+    return el;
+  }
+  function drawer(open) {
+    atlas.classList.toggle('drawer', open);
+    $('menu').setAttribute('aria-expanded', open);
+    if (open) {
+      cards.get(item.id).scrollIntoView({block:'nearest'});
+      cards.get(item.id).focus({preventScroll:true});
+    }
+  }
+  let section;
+  for (const s of items) {
+    if (s.group !== section) element($('rail'), 'h3', section = s.group);
+    const button = element($('rail'), 'button');
+    const thumb = element(button, 'img');
+    thumb.alt = ''; thumb.loading = 'lazy'; thumb.src = s.src;
+    const label = element(button, 'span');
+    element(label, 'b', s.id);
+    label.append(s.set ? angles[s.view - 1] : s.name);
+    button.title = s.name;
+    button.dataset.id = s.id;
+    button.onclick = () => show(s.id);
+    cards.set(s.id, button);
+  }
+  for (const set of sets) {
+    const button = element($('sets'), 'button', set.name);
+    button.dataset.set = set.id;
+    button.onclick = () => show(set.views[item.view - 1], comparing);
+  }
+  angles.forEach((name,i) => {
+    const button = element($('views'), 'button', name);
+    button.dataset.view = i+1;
+    button.onclick = () => show(group.views[i], comparing);
+  });
+  function error(event) {
+    if (event.target.hidden) return;
+    $('warning').textContent = '无法读取「' + event.target.alt + '」。请核对图片位置，或重新构建图集。';
+    $('warning').hidden = false;
+  }
+  $('base').onerror = $('overlay').onerror = error;
+  function setImage(img, s) {
+    img.alt = s.name;
+    img.src = s.src;
+  }
+  function updateMix() {
+    const opacity = Number($('opacity').value);
+    $('opacity-text').textContent = opacity + '%';
+    $('overlay').style.opacity = opacity / 100;
+  }
+  function compare(enabled) {
+    comparing = enabled && $('other').options.length > 0;
+    $('overlay').hidden = $('mix-box').hidden = !comparing;
+    $('dual').setAttribute('aria-pressed', comparing);
+    $('tip').hidden = comparing;
+    if (comparing) {
+      setImage($('overlay'), entries.get($('other').value));
+      updateMix();
+    }
+    fit();
+  }
+  function show(id, keep = false) {
+    item = entries.get(id) || entries.get(start);
+    group = groups.get(item.set);
+    linked = sets.find(set => set.front === item.id || set.top === item.id);
+    parent = group && (item.view === 7 ? group.top : group.front);
+    $('parent').hidden = !parent;
+    $('to-set').hidden = !!group || !sets.length;
+    $('turns').hidden = !group;
+    $('warning').hidden = true;
+    const base = $('base');
+    setImage(base, item);
+    $('open').href = $('save').href = item.src;
+    $('save').download = decodeURIComponent(item.src.split('/').pop());
+    $('resolution').textContent = item.w + ' × ' + item.h;
+    $('code').textContent = item.id;
+    $('heading').textContent = item.name;
+    $('caption').textContent = $('caption').title = item.note;
+    $('tip').textContent = group ? '← → 切视角　·　1–7 直选' + (sets.length > 1 ? '　·　V 换装' : '') : '← → 切图　·　滚轮缩放　·　F 专注';
+    const series = group ? group.views : parents;
+    $('count').textContent = String(series.indexOf(item.id)+1).padStart(2,'0') + ' / ' + String(series.length).padStart(2,'0');
+    if (group) {
+      for (const b of $('sets').children) b.setAttribute('aria-pressed', b.dataset.set === item.set);
+      for (const b of $('views').children) b.setAttribute('aria-current', Number(b.dataset.view) === item.view);
+      $('zip').hidden = !group.zip;
+      if (group.zip) {
+        $('zip').href = group.zip;
+        $('zip').download = decodeURIComponent(group.zip.split('/').pop());
+        $('zip').title = '下载' + group.name + '七视角';
+      } else $('zip').removeAttribute('href');
+    }
+    // 母图从多列画布切出时，边界取整可能相差一像素。图片始终按原比例居中。
+    const compatible = s => {
+      const a = s.w * item.h, b = s.h * item.w;
+      const tolerance = Math.min(Math.max(s.w, item.w, s.h, item.h), Math.min(a, b) * 0.002);
+      return Math.abs(a - b) <= tolerance;
+    };
+    const others = items.filter(s => s.id !== item.id &&
+      (group ? s.view === item.view : item.compare && s.compare === item.compare) && compatible(s));
+    $('other').replaceChildren(...others.map(s => new Option(s.name, s.id)));
+    $('dual').hidden = !others.length;
+    $('tools').classList.toggle('empty', !others.length && !parent && $('to-set').hidden);
+    for (const [key, button] of cards) button.setAttribute('aria-current', key === item.id);
+    drawer(false);
+    cards.get(item.id).scrollIntoView({block:'nearest'});
+    document.title = item.name + ' · ' + title;
+    if (location.hash !== '#' + item.id) history.replaceState(null, '', '#' + item.id);
+    pointers.clear(); startTouch = null;
+    compare(keep);
+  }
+  function step(n) {
+    const list = group ? group.views : parents;
+    show(list[(list.indexOf(item.id) + n + list.length) % list.length], !!group && comparing);
+  }
+  function draw() {
+    const w = scale * item.w, h = scale * item.h;
+    const dx = Math.max(0,(w-stage.clientWidth)/2), dy = Math.max(0,(h-stage.clientHeight)/2);
+    x = Math.max(-dx, Math.min(dx, x)); y = Math.max(-dy, Math.min(dy, y));
+    Object.assign(paper.style, {width:w+'px', height:h+'px',
+      left:((stage.clientWidth-w)/2+x)+'px', top:((stage.clientHeight-h)/2+y)+'px'});
+    $('zoom').textContent = Math.round(scale*100)+'%';
+    $('minus').disabled = scale <= minimum;
+    $('plus').disabled = scale >= 6;
+    stage.classList.toggle('pan', dx+dy > 0);
+  }
+  function fit() {
+    const gap = stage.clientWidth < 680 ? 12 : 36;
+    minimum = Math.max(0.001, Math.min((stage.clientWidth-gap)/item.w, (stage.clientHeight-gap)/item.h, 1));
+    scale = minimum;
+    x = y = 0;
+    draw();
+  }
+  function zoom(value, cx=0, cy=0) {
+    const next = Math.max(minimum, Math.min(6, value));
+    x = cx + (x-cx) * next/scale;
+    y = cy + (y-cy) * next/scale;
+    scale = next;
+    draw();
+  }
+  function focus(on) {
+    atlas.classList.toggle('focus',on);
+    $('focus').setAttribute('aria-pressed',on);
+    $('focus').textContent = on ? '退出' : '专注';
+    fit();
+  }
+  $('menu').onclick = () => drawer(true);
+  $('veil').onclick = $('close').onclick = () => { drawer(false); $('menu').focus() };
+  $('parent').onclick = () => show(parent);
+  $('to-set').onclick = () => show(linked ? linked.views[linked.top === item.id ? 6 : 0] : sets[0].views[0]);
+  $('other').onchange = () => compare(true);
+  $('opacity').oninput = updateMix;
+  $('dual').onclick = () => compare(!comparing);
+  $('prev').onclick = () => step(-1);
+  $('next').onclick = () => step(1);
+  $('minus').onclick = () => zoom(scale/1.3);
+  $('plus').onclick = () => zoom(scale*1.3);
+  $('fit').onclick = fit;
+  $('zoom').onclick = () => zoom(1);
+  $('focus').onclick = () => focus(!atlas.classList.contains('focus'));
+  stage.ondblclick = () => scale > minimum ? fit() : zoom(Math.max(1,2*scale));
+  stage.addEventListener('wheel', e => {
+    e.preventDefault();
+    const r = stage.getBoundingClientRect();
+    zoom(scale * Math.exp(-Math.sign(e.deltaY)*0.18), e.clientX - r.left - r.width/2, e.clientY-r.top-r.height/2);
+  }, {passive:false});
+  const distance = () => {
+    const [a,b] = pointers.values();
+    return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1;
+  };
+  stage.onpointerdown = e => {
+    if (e.button !== 0) return;
+    stage.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,e);
+    startTouch = pointers.size === 1 ? e : null;
+    if (pointers.size === 2) pinch = { distance:distance(), scale };
+  };
+  stage.onpointermove = e => {
+    const old = pointers.get(e.pointerId);
+    if (!old) return;
+    pointers.set(e.pointerId,e);
+    if (pointers.size === 2) zoom(pinch.scale * distance()/pinch.distance);
+    if (pointers.size === 1) { x += e.clientX-old.clientX; y += e.clientY-old.clientY; draw() }
+  };
+  stage.onpointerup = e => {
+    pointers.delete(e.pointerId);
+    if (startTouch && e.pointerType === 'touch' && scale === minimum &&
+        Math.abs(e.clientX-startTouch.clientX)>65 && Math.abs(e.clientY-startTouch.clientY)<48) {
+      step(e.clientX < startTouch.clientX ? 1 : -1);
+    }
+    startTouch = null;
+  };
+  stage.onpointercancel = () => { pointers.clear(); startTouch = null };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (atlas.classList.contains('drawer')) drawer(false);
+      else if (atlas.classList.contains('focus')) focus(false);
+      else if (comparing) compare(false);
+      else fit();
+      return;
+    }
+    if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches('input,select') || atlas.classList.contains('drawer')) return;
+    const key = e.key.toLowerCase();
+    const action = {arrowleft:'prev',arrowright:'next','+':'plus','=':'plus','-':'minus','0':'fit',f:'focus'}[key];
+    if (action) {e.preventDefault(); $(action).click()}
+    if (group && /^[1-7]$/.test(key)) show(group.views[+key-1], comparing);
+    if (group && key === 'v' && sets.length>1) show(sets[(sets.indexOf(group)+1)%sets.length].views[item.view-1],comparing);
+  });
+  window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+  new ResizeObserver(fit).observe(stage);
+}
+</script>
+</body>
+</html>

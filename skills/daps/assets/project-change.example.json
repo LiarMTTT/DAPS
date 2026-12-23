@@ -1,0 +1,16 @@
+{
+  "schema": "daps.project.change.1",
+  "project_id": "demo",
+  "revision": 1,
+  "operations": [
+    {
+      "op": "feedback",
+      "id": "R01",
+      "type": "review",
+      "item_ids": [
+        "blink"
+      ],
+      "text": "示例意见，使用前替换为创作者的原话。"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DAPS · 设定集复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101114;color:#eeeff2;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+header,nav,main{max-width:1240px;padding:0 26px;margin:auto}header,nav,.controls,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding-block:23px 17px}header b{font:bold 28px Arial;color:#ffdb44;letter-spacing:-1px}header span{margin-left:auto}
+nav{border-bottom:1px solid #34363a;gap:24px}nav button{padding:10px 0;border:0;background:none;border-radius:0;border-bottom:3px solid transparent;color:#b3b8c4}
+nav button[aria-pressed=true]{border-color:#ffda44;color:#ffe077}main{padding-block:22px 50px}
+h1,h2,h3,p{margin:0}h1{font-size:21px;font-weight:600}h2{font-size:18px}h3{font-size:16px}p{margin:6px 0;overflow-wrap:anywhere}small,header span,.muted{color:#afb5c3;font-size:13px}
+button,select{border:1px solid #41444d;background:#252830;border-radius:7px;padding:7px 12px;color:inherit;font:inherit;cursor:pointer}
+button:hover,select:hover{color:#ffda44}a{color:#ffdf69;text-underline-offset:4px}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #ffda44}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}.half{grid-template-columns:repeat(2,minmax(0,1fr))}
+article,.card{background:#1b1d22;border:1px solid #33363f;padding:17px;border-radius:13px;margin-bottom:14px;min-width:0}
+.controls{margin:0 0 15px;gap:8px}label{display:inline-flex;align-items:center;gap:5px}input{accent-color:#f6cc43}input[type=range]{width:115px}
+.stage{background:#fff;border-radius:9px;margin-bottom:13px;overflow:hidden}.stage svg{display:block;width:100%;height:clamp(350px,58vh,670px)}
+.row{justify-content:space-between}.tag{display:inline-block;font-size:13px;background:#38311e;color:#ffe18a;padding:2px 8px;border-radius:5px}
+.a{color:#73d4ff}.b{color:#ff98aa}.warn{color:#ffdfa1}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:8px 4px;border-bottom:1px solid #333740;text-align:right;overflow-wrap:anywhere}td:first-child,th:first-child{text-align:left}
+th{color:#b4bac5;font-weight:400}.wide{text-align:left}.wide td,.wide th{text-align:left}.wide{table-layout:fixed}
+img{display:block;width:100%;max-height:485px;object-fit:contain;background:white;border-radius:6px;margin:12px 0}
+details summary{cursor:pointer;color:#ffde70}section>h2{margin-bottom:12px}.catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.catalog img{height:210px}.catalog article{margin:0}code{color:#b1bed0;font-size:13px}.controls select{max-width:100%}
+@media(max-width:940px){.grid{grid-template-columns:1fr;gap:0}.catalog{grid-template-columns:1fr 1fr}.stage svg{height:52vh}}
+@media(max-width:600px){header,nav,main{padding-inline:12px}nav{gap:0;justify-content:space-between}nav button{font-size:13px}header{gap:5px 12px}header span{width:100%;margin:0}h1{font-size:17px}article,.card{padding:12px}.catalog{grid-template-columns:1fr}select,button{padding:6px}td,th{font-size:12px;padding:7px 2px}.controls{font-size:13px}.stage svg{height:420px}main{padding-top:12px}}
+</style></head><body>
+<header><b>DAPS</b><h1></h1><span></span></header>
+<nav aria-label="复核内容"><button>轮廓叠图</button><button>拆件与冲突</button><button>返修追踪</button><button>图稿索引</button></nav>
+<main><p class="warn" id="notice"></p>
+<section id="alignment"><div class="grid"><article>
+<div class="controls"><select id="sheet" aria-label="图号"></select><span class="a">A</span><select id="first" aria-label="基准视图"></select><span class="b">B</span><select id="second" aria-label="对照视图"></select></div>
+<div class="stage"></div>
+<div class="controls"><label>混合 <input id="mix" type="range" min="0" max="100" value="50"></label><label><input type="checkbox" id="flip">镜像 B</label><label><input type="checkbox" id="lines" checked>基准线</label><label><input type="checkbox" id="tint" checked>分色</label></div>
+<p class="muted">镜像只用于比较外形。判断左右与挂点时，请还原原图。</p>
+</article><div><article id="numbers"></article><article id="full"></article></div></div></section>
+<section hidden id="checks"></section><section hidden id="impact"></section><section hidden id="archive"></section>
+</main>
+<script>
+const {report:r,fields,names,topics,urls}=/*SET_DATA*/null;
+const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const join=v=>esc(v.join('、')||'无');
+const heading=(s,tag)=>'<div class="row"><h2>'+esc(s)+'</h2><span class="tag">'+esc(tag)+'</span></div>';
+const card=(body)=>'<article>'+body+'</article>';
+const pic=(id,label)=>urls[id]?'<a href="'+esc(urls[id])+'" target="_blank" rel="noopener"><img alt="'+esc(label)+'" src="'+esc(urls[id])+'"></a>':'';
+const table=(head,rows,cls='')=>'<table class="'+cls+'"><thead><tr>'+head.map(s=>'<th>'+esc(s)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(s=>'<td>'+esc(s)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+$('h1').textContent=r.name+' · 设定集复核';
+$('header span').textContent='0.1.4　/　标准图 '+r.standard.passed+' / '+r.standard.required+'　'+(r.standard.confirmed?'已有范围确认':'待确认');
+$('#notice').textContent=r.stale?'复核单已过期。请按当前图稿重新标记。':'';
+const tabs=all('nav button');
+function tab(i){tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));all('main>section').forEach((s,j)=>s.hidden=i!==j)}
+tabs.forEach((b,i)=>b.onclick=()=>tab(i));tab(0);
+const sheet=$('#sheet'),one=$('#first'),two=$('#second'),flip=$('#flip'),mix=$('#mix');
+const group=()=>r.groups[Number(sheet.value)];
+function layer(g,v,index,opacity){
+ const [x,y,x1,y1]=v.box,scale=800/v.span,dx=440-v.center*scale,dy=38-v.top*scale;
+ const transform=index&&flip.checked?'translate(880 0) scale(-1 1) ':'';
+ const tint=$('#tint').checked?' filter="url(#tone'+index+')"':'';
+ const shape=v.region?'<polygon points="'+v.region.map(p=>p.join(',')).join(' ')+'"/>':'<rect x="'+x+'" y="'+y+'" width="'+(x1-x)+'" height="'+(y1-y)+'"/>';
+ return '<g opacity="'+opacity+'" style="mix-blend-mode:multiply" transform="'+transform+'translate('+dx+' '+dy+') scale('+scale+')"><clipPath id="box'+index+'">'+shape+'</clipPath><image clip-path="url(#box'+index+')" href="'+esc(urls[g.id])+'" width="'+g.image.w+'" height="'+g.image.h+'"'+tint+'/></g>';
+}
+function render(){
+ const g=group(),a=g.views[one.value],b=g.views[two.value],weight=Number(mix.value)/100;
+ const guides=$('#lines').checked?g.keys.filter(k=>a.ratios[k]!=null).map((k,i)=>{
+   const y=38+a.ratios[k]*8;
+   return '<path d="M0 '+y+'H880" stroke="#20425a" stroke-width="1.4" stroke-dasharray="6 5"/><text x="12" y="'+(y-5)+'" font-size="19" fill="#153047">'+fields[k]+'</text>';
+ }).join(''):'';
+ const defs='<defs><filter id="tone0" color-interpolation-filters="sRGB"><feColorMatrix values=".3 .6 .1 0 0 .18 .36 .06 0 .4 .05 .1 .02 0 .83 0 0 0 1 0"/></filter><filter id="tone1" color-interpolation-filters="sRGB"><feColorMatrix values=".05 .1 .02 0 .83 .3 .6 .1 0 0 .18 .36 .06 0 .4 0 0 0 1 0"/></filter></defs>';
+ $('.stage').innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 880" role="img" aria-label="按中轴与高度等比叠图">'+defs+'<rect width="880" height="880" fill="white"/>'+layer(g,a,0,Math.min(1,2-2*weight))+layer(g,b,1,Math.min(1,2*weight))+guides+'</svg>';
+ const rows=g.keys.map(k=>{
+  const x=a.ratios[k],y=b.ratios[k],delta=x===null||y===null?null:Number((100*((b.y[k]-b.top)/b.span-(a.y[k]-a.top)/a.span)).toFixed(2));
+  return [fields[k],x??'—',y??'—',delta===null?'—':(delta>0?'+':'')+delta];
+ });
+ $('#numbers').innerHTML=heading('位置偏差',g.image.ticket)+'<p class="muted">从发顶向下量到'+(g.id==='06'?'颏尖':'接地面')+'，全段记为 100%。正值表示 B 更低。</p>'+table(['标记','A · '+names[a.name]+' %','B · '+names[b.name]+' %','差值（百分点）'],rows)+'<p class="muted">横线表示不可比。定位为人工读图估计，大小差异仅供复看。</p>';
+}
+function choose(){
+ const g=group();
+ for(const s of [one,two])s.replaceChildren(...g.views.map((v,i)=>new Option(names[v.name],i)));
+ two.value=g.views.findIndex(v=>v.name==='back')>0?g.views.findIndex(v=>v.name==='back'):1;
+ mix.value=50;flip.checked=false;
+ $('#full').innerHTML=heading('对齐底图',g.image.w+' × '+g.image.h)+pic(g.id,g.image.ticket)+'<p class="muted">点击查看原尺寸。单独核对 T 姿与侧面短缩，不从放大图推算身高。</p>';
+ render();
+}
+if(r.groups.length){
+ sheet.replaceChildren(...r.groups.map((g,i)=>new Option(g.id+(g.id==='06'?' 头部':' 全身'),i)));
+ sheet.onchange=choose;for(const el of [one,two,flip,mix,$('#lines'),$('#tint')])el.oninput=render;
+ choose();
+}else $('#alignment').innerHTML=card('暂无可用的定位记录。先核对底图和复核单。');
+const noteHtml=Object.entries(topics).map(([k,v])=>card('<h3>'+v+'</h3><p>'+esc(r.notes[k]||'待看图')+'</p>')).join('');
+const conflicts=r.conflicts.map(c=>card(heading(topics[c.topic],c.ids.join(' · '))+'<p>'+esc(c.issue)+'</p><p class="warn">'+esc(c.action)+'</p>')).join('');
+$('#checks').innerHTML='<div class="grid half"><div>'+heading('核对记录','目检')+noteHtml+'</div><div>'+heading('冲突与复查',r.conflicts.length+' 项')+(conflicts||'<p>尚未登记冲突，不能据此签收。</p>')+card('00 原画'+pic('00','00 原画'))+'</div></div>';
+const before=r.previous,changed=r.impacts[0]?.id;
+const pair=before?'<div class="grid half">'+card(heading('返修前',before.ticket)+pic('old','返修前'))+card(heading('当前稿',r.images[changed].ticket)+pic(changed,'当前稿'))+'</div>':'';
+const refs=r.impacts.map(m=>card(heading('改图影响',m.ticket||m.id)+'<p>直接依赖　'+join(m.direct)+'</p><p>间接依赖　'+join(m.indirect)+'</p><p>'+esc(m.advice)+'</p>'+
+  (m.references.length?table(['任务','登记输入','状态'],m.references.map(x=>[x.ticket,x.file,x.state+(x.origin==='existing'?' · 导入记录':'')]),'wide'):'<p class="muted">当前项目没有其他任务直接登记这张输入。</p>')+
+  (m.extensions.length?'<p class="warn">需核标准版本　'+join(m.extensions)+'</p><small>没有绑定当前确认版本，不能由此推断直接使用了旧图。</small>':''))).join('');
+const byRef=new Map();
+for(const x of r.indexes.old){const key=x.used+' → '+x.current;if(!byRef.has(key))byRef.set(key,[]);byRef.get(key).push(x.index)}
+$('#impact').innerHTML=pair+card(heading('图集内的版本差异',byRef.size+' 组')+table(['记录 → 当前任务','保留旧引用的文件'],[...byRef].map(([k,v])=>[k,v.join('、')]),'wide')+'<p class="muted">先核原件、复选用途和旧交付的使用范围。这里不会替换文件。</p>'+r.indexes.unread.map(f=>'<p>另查 '+esc(f)+'</p>').join(''))+
+ card(heading('其他任务的旧输入',r.outdated.length+' 条')+table(['任务','旧输入 → 当前','依据'],r.outdated.map(x=>[x.target,x.used+' → '+x.current,(x.origin==='existing'?'导入时的计划':'任务输入')+(x.sameBytes?' · 同字节':'')]),'wide')+'<p class="muted">已有图导入时的计划输入不能证明实际绘制过程。</p>')+refs;
+const states={ready:'可准备',blocked:'等待上游',profile:'待补档案',prepared:'已备单',review:'待复核',pass:'已目检',stale:'待重核版本',broken:'归档异常',revise:'待返修'};
+$('#archive').innerHTML='<p class="muted">点击查看原图。目检与创作者确认分开记录。过期图不在此作为新输入展示。</p><div class="catalog">'+card(heading('00','原画')+pic('00','原画'))+r.statuses.map(x=>card(heading(x.ticket||x.id,states[x.state])+pic(x.id,x.id)+(x.holds.length?'<p>'+join(x.holds)+'</p>':''))).join('')+'</div>';
+</script></body></html>

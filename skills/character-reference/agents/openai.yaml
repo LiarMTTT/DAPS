@@ -1,0 +1,4 @@
+interface:
+  display_name: "角色设定图"
+  short_description: "从一张立绘制作设定集，优先用 GPT Image，也可交给 ComfyUI 等自定义工作流"
+  default_prompt: "使用 $character-reference，从这一张全身立绘提取角色特征，制作完整设定集，按视角检查并保留出图记录。"

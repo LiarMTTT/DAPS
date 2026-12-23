@@ -1,0 +1,76 @@
+{
+  "schema": "daps.project.plan.1",
+  "project": {
+    "id": "demo",
+    "title": "示例 · 角色动作",
+    "version": "01"
+  },
+  "scope_basis": "",
+  "handoff": {
+    "source": "",
+    "current": "待核对母图、工程版本和已认可的动作。",
+    "next_step": "核实本轮范围，再登记真实交付文件。",
+    "rollback": "",
+    "notes": "复制本模板后按实际情况填写。示例没有签收记录。"
+  },
+  "items": [
+    {
+      "id": "blink",
+      "track": "Live2D",
+      "part": "左眼",
+      "action": "半程闭合与回零",
+      "skill": "daps-live2d",
+      "inputs": [
+        "输入/左眼.png"
+      ],
+      "gates": [
+        "visual",
+        "motion",
+        "target",
+        "creator"
+      ]
+    },
+    {
+      "id": "elbow",
+      "track": "3D",
+      "part": "左肘",
+      "action": "屈肘",
+      "skill": "daps-topology-optimization",
+      "inputs": [
+        "输入/左肘.blend"
+      ],
+      "gates": [
+        "visual",
+        "motion",
+        "reopen",
+        "creator"
+      ]
+    },
+    {
+      "id": "cuff",
+      "track": "3D",
+      "part": "袖口",
+      "action": "屈肘时收束",
+      "skill": "character-modeling",
+      "depends_on": [
+        "elbow"
+      ],
+      "gates": [
+        "motion",
+        "creator"
+      ]
+    },
+    {
+      "id": "cape",
+      "track": "3D",
+      "part": "披风",
+      "action": "急停回摆",
+      "skill": "character-modeling",
+      "scope": "parked",
+      "gates": [
+        "motion",
+        "creator"
+      ]
+    }
+  ]
+}

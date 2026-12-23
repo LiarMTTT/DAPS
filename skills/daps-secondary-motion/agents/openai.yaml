@@ -1,0 +1,4 @@
+interface:
+  display_name: "DAPS · 衣发跟随"
+  short_description: "分层检查发束、袖摆、裙摆和挂件的滞后、回弹与接触，交回可复位的对照证据"
+  default_prompt: "用 $daps-secondary-motion 在同一动作上逐件开关衣发跟随，找出首个异常、最差帧与复位偏差。"

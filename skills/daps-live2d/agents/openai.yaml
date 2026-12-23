@@ -1,0 +1,4 @@
+interface:
+  display_name: "DAPS · Live2D 角色制作与返修"
+  short_description: "从分层原画接手 Live2D 工程，检查关键形、动作曲线、遮罩和运行包"
+  default_prompt: "用 $daps-live2d 接手当前角色，先复现指定姿势的问题，检查原画分层、变形和实际播放，保留可回退版本。"

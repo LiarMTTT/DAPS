@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAPS · 第一次看模型</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141519;color:#f5f4ee;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;color-scheme:dark}
+main{max-width:1100px;margin:auto;padding:28px 30px 45px}header,.line,.switch{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{border-bottom:1px solid #42444d;padding-bottom:14px;font-size:14px;color:#bcc1ce}
+header b{color:#ffda39;font:900 24px/1.25 Arial,sans-serif;letter-spacing:-1px}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.22;letter-spacing:.01em;margin:28px 0 10px}h2{font-size:19px;margin:20px 0 6px}p{margin:4px 0 12px;color:#c6cad5}
+.panel{display:grid;grid-template-columns:1fr 325px;gap:28px;align-items:start;margin-top:22px}
+figure{border:1px solid #484b53;background:#21242a;border-radius:10px;overflow:hidden;margin:0}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;padding:14px 18px 0}
+i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}
+svg{width:100%;display:block;max-height:465px;touch-action:pan-y;cursor:ew-resize}
+figcaption{border-top:1px solid #444851;padding:13px 18px 18px}input{accent-color:#ffda39}
+input[type=range]{width:100%;margin:10px 0 0;cursor:pointer}
+button{font:inherit;cursor:pointer;border:1px solid #565964;background:transparent;color:inherit;min-height:44px;text-align:left;padding:8px 12px;border-radius:6px}
+button[aria-pressed=true]{background:#ffda39;color:#16171b;border-color:#ffda39;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid #abddfc;outline-offset:4px}
+button:hover{border-color:#ffda39}.line button{min-height:34px;padding:3px 10px;font-size:14px}
+output,.num{font:14px ui-monospace,monospace;font-variant-numeric:tabular-nums}
+aside h2:first-child{margin-top:0}.choice{display:grid;gap:8px;margin-top:12px}
+.num{display:inline-block;width:36px}label{cursor:pointer;padding:9px 0;font-size:15px;display:inline-flex;align-items:center;gap:7px}input[type=checkbox]{width:18px;height:18px;margin:0}
+#answer{border-top:1px solid #454953;margin-top:13px}#answer h2{color:#ffda39}footer{color:#b7bdca;font-size:14px;padding:20px 0 0}
+@media(max-width:800px){main{padding:16px}.panel{grid-template-columns:1fr;gap:15px}svg{max-height:315px}h1{margin-top:18px}.choice{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.choice button{font-size:14px;text-align:center;padding:7px 2px}.num{display:none}.legend{font-size:13px;gap:12px}.switch{flex-wrap:wrap}.line button{min-height:40px}}
+</style>
+<main>
+<header><b>DAPS</b><span>角色建模　/　第一次看模型</span></header>
+<h1>折角还在，改到哪一片了？</h1>
+<p>试着把黄色前片中间的硬折修顺，同时保留蓝色后片。切换两种改法，看看侧面发生了什么。</p>
+<div class="panel">
+<figure>
+<div class="legend"><span><i style="background:#ffda50"></i>前片 · 目标</span><span><i style="background:#8ebefa"></i>后片 · 保护</span><span id="oldLabel">虚线 · 原轮廓</span></div>
+<svg id="view" viewBox="0 0 520 385" role="img" aria-label="两片手绘四边面控制网的同机位对照">
+<defs><pattern id="grid" patternUnits="userSpaceOnUse" width="25" height="25"><path d="M25 0H0V25" fill="none" stroke="#ffffff" opacity=".075"/></pattern></defs>
+<rect width="520" height="385" fill="url(#grid)"/><path d="M260 4V381" stroke="#c2cbdf" opacity=".18" stroke-dasharray="3 5"/>
+<g id="parts"></g></svg>
+<figcaption>
+<div class="line"><button data-angle="0">正面</button><button data-angle="55">斜侧</button><button data-angle="90">侧面</button><output id="degree" for="angle">55°</output></div>
+<input type="range" id="angle" min="0" max="90" value="55" aria-label="改变观察角度">
+</figcaption></figure>
+<aside>
+<h2>对照三个版本</h2>
+<div class="choice"><button data-sample="0" aria-pressed="true"><span class="num">01</span>原样</button>
+<button data-sample="1" aria-pressed="false"><span class="num">02</span>只改后片</button>
+<button data-sample="2" aria-pressed="false"><span class="num">03</span>只改前片</button></div>
+<h2>单独看一层</h2>
+<div class="switch"><label><input type="checkbox" id="back" checked>显示后片</label><label><input type="checkbox" id="wire" checked>显示布线</label></div>
+<section id="answer" aria-live="polite"><h2 id="result"></h2><p id="explain"></p></section>
+</aside></div>
+<footer>这份原创练习只用两片各 12 个四边面的曲面，演示视角与部件归属。正式返修时，请 AI 把要改的部件单独显示，再放回原模型比较。</footer>
+</main>
+<script>
+'use strict';
+// Explicit, hand-authored control rows. Each row holds left, crest and right points.
+const front=[
+ [[-54,28,15],[-18,22,36],[19,26,22]],
+ [[-58,78,30],[-17,74,55],[26,76,33]],
+ [[-57,127,42],[-12,127,66],[33,125,43]],
+ [[-49,183,115],[-3,183,142],[39,180,119]],
+ [[-36,242,68],[7,239,91],[44,236,72]],
+ [[-19,300,74],[18,300,93],[48,295,77]],
+ [[8,357,78],[31,362,91],[51,350,80]]
+];
+const back=[
+ [[-68,29,-42],[-16,20,-17],[48,27,-36]],
+ [[-74,80,-48],[-14,72,-25],[58,78,-45]],
+ [[-79,132,-58],[-10,126,-33],[67,127,-55]],
+ [[-78,187,-69],[-6,181,-45],[74,181,-67]],
+ [[-71,246,-83],[0,240,-59],[79,241,-82]],
+ [[-59,309,-98],[11,302,-77],[83,297,-100]],
+ [[-34,363,-116],[25,369,-100],[82,357,-117]]
+];
+const corrected=[[-49,183,55],[-3,183,80],[39,180,59]];
+const misplaced=[[-78,187,-103],[-6,181,-79],[74,181,-101]];
+const $=id=>document.getElementById(id);
+const choices=[...document.querySelectorAll('[data-sample]')];
+let sample=0;
+function draw(){
+ const angle=+$('angle').value,a=angle*Math.PI/180;
+ $('degree').textContent=angle+'°';
+ for(const b of document.querySelectorAll('[data-angle]'))b.setAttribute('aria-pressed',+b.dataset.angle===angle);
+ for(const b of choices)b.setAttribute('aria-pressed',+b.dataset.sample===sample);
+ const pt=([x,y,z])=>[260+1.32*(x*Math.cos(a)+z*Math.sin(a)),y];
+ const line=points=>points.map(p=>pt(p).join(',')).join(' ');
+ let svg='';
+ const layer=(original,change,palette)=>{
+  const rows=original.slice();if(change)rows[3]=change;
+  for(let i=0;i<6;i++)for(let j=0;j<2;j++){
+   const face=[rows[i][j],rows[i][j+1],rows[i+1][j+1],rows[i+1][j]];
+   const fill=palette[j];
+   svg+='<polygon points="'+line(face)+'" fill="'+fill+'" stroke="'+($('wire').checked?'#17202f':fill)+'" stroke-width="1.35"/>';
+  }
+  if(change)for(let k of [0,2])svg+='<polyline points="'+line(original.map(r=>r[k]))+'" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="6 4"/>';
+ };
+ if($('back').checked)layer(back,sample===1?misplaced:null,['#89baf8','#568aca']);
+ layer(front,sample===2?corrected:null,['#ffdd57','#d99c37']);
+ $('parts').innerHTML=svg;
+ $('oldLabel').hidden=sample===0||angle===0||(sample===1&&!$('back').checked);
+ $('result').textContent=['先从斜侧看','改到了保护区','目标部件已改变'][sample];
+ $('explain').textContent=angle<8?'三个版本的正面投影几乎重合。拖动角度，看向前突出的部分。':[
+ '沿着黄色前片从上往下看，中段有一排突然向前凸出。先关掉后片，再试两种改法。',
+ '后片移开了，前片的折角仍在。先退回原样，重新定位要改的那一排。',
+ '前片中段回到上下两排之间，后片位置保留。再转到正面检查轮廓，确认其他角度也符合要求。'
+ ][sample];
+}
+for(const b of choices)b.onclick=()=>{sample=+b.dataset.sample;draw()};
+for(const b of document.querySelectorAll('[data-angle]'))b.onclick=()=>{$('angle').value=b.dataset.angle;draw()};
+for(const id of ['angle','back','wire'])$(id).oninput=draw;
+let drag;
+$('view').onpointerdown=e=>{drag=[e.clientX,+$('angle').value];$('view').setPointerCapture(e.pointerId)};
+$('view').onpointermove=e=>{if(drag){$('angle').value=drag[1]+(e.clientX-drag[0])*120/$('view').clientWidth;draw()}};
+$('view').onlostpointercapture=()=>{drag=null};
+draw();
+</script></html>

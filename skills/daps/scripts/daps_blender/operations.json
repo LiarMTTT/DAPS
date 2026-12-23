@@ -1,0 +1,165 @@
+{
+  "schema": "daps.blender.routes.1",
+  "routes": {
+    "brief": [
+      "DAPS",
+      "plan",
+      "reference + scope + protected regions"
+    ],
+    "capture_intent": [
+      "BlendRelay",
+      "observe",
+      "get_scene_info / inspect_scene / capture_viewport"
+    ],
+    "checkpoint": [
+      "BlendRelay",
+      "save_barrier",
+      "create_scene_checkpoint"
+    ],
+    "map_hits": [
+      "Research",
+      "observe",
+      "viewport.capture / viewport.raycast / mesh.selection.query / mesh.selection.derive / mesh.selection.inspect"
+    ],
+    "review_seam": [
+      "DAPS",
+      "offline_read",
+      "daps_blender.seams.inspect"
+    ],
+    "precision_pick": [
+      "DAPS",
+      "offline_read",
+      "daps_blender.pick_blender.inspect / daps_blender.selection.review"
+    ],
+    "inspect_topology": [
+      "Research",
+      "observe",
+      "mesh.inspect / mesh.boundary.inspect / mesh.validate"
+    ],
+    "mesh_diagnose": [
+      "DAPS",
+      "offline_read",
+      "daps-mesh-repair / mesh_review scan"
+    ],
+    "mesh_highlight": [
+      "DAPS",
+      "offline_copy",
+      "daps-mesh-repair / review.blend and indexed markers"
+    ],
+    "mesh_correct": [
+      "DAPS",
+      "offline_copy",
+      "daps-mesh-repair / mesh_review fix --plan"
+    ],
+    "mesh_recheck": [
+      "DAPS",
+      "offline_read",
+      "daps-mesh-repair / reopen candidate and rescan"
+    ],
+    "sample_surface": [
+      "MeshWorkbench",
+      "offline_read",
+      "surface.capture / sculpt.Surface.point"
+    ],
+    "fit_candidate": [
+      "MeshWorkbench",
+      "offline_copy",
+      "geometry.move / sculpt.set_layer"
+    ],
+    "geometry_preview": [
+      "Research",
+      "transaction",
+      "mesh.edit / mesh.batch.execute"
+    ],
+    "weight_preview": [
+      "Research",
+      "transaction",
+      "mesh.weights.edit"
+    ],
+    "uv_preview": [
+      "Research",
+      "transaction",
+      "transaction.begin / mesh.batch.execute / mesh.uv.inspect / transaction.rollback"
+    ],
+    "uv_audit": [
+      "DAPS",
+      "offline_read",
+      "uv_audit.audit"
+    ],
+    "uv_patch": [
+      "DAPS",
+      "offline_copy",
+      "uv_console trial / review"
+    ],
+    "uv_plan": [
+      "DAPS",
+      "offline_read",
+      "daps-uv-texture / uv_workflow plan"
+    ],
+    "uv_layout": [
+      "DAPS",
+      "offline_copy",
+      "daps-uv-texture / uv_workflow layout"
+    ],
+    "texture_set": [
+      "DAPS",
+      "offline_read",
+      "daps-uv-texture / paint_set draft / prepare"
+    ],
+    "check_set": [
+      "DAPS",
+      "offline_read",
+      "daps-uv-texture / paint_set check"
+    ],
+    "build_copy": [
+      "DAPS",
+      "offline_copy",
+      "daps-uv-texture / uv_workflow build"
+    ],
+    "verify_copy": [
+      "DAPS",
+      "offline_read",
+      "daps-uv-texture / uv_workflow verify"
+    ],
+    "stage_preview": [
+      "Research",
+      "transaction",
+      "library.inspect / library.append / object.lookdev.inspect / viewport.capture"
+    ],
+    "read_preview": [
+      "Research",
+      "observe",
+      "scene.inspect / object.lookdev.inspect / mesh.uv.inspect / viewport.capture"
+    ],
+    "texture_brief": [
+      "DAPS",
+      "plan",
+      "texture_job prepare"
+    ],
+    "paint": [
+      "Artist",
+      "external",
+      "authorized painting or image tool"
+    ],
+    "paint_check": [
+      "DAPS",
+      "offline_read",
+      "texture_job check / check --bound"
+    ],
+    "bind_copy": [
+      "DAPS",
+      "offline_copy",
+      "uv_console bind / assemble"
+    ],
+    "face_reference": [
+      "OmniFaceRig",
+      "isolated_research",
+      "metadata / sample inspection"
+    ],
+    "visual_accept": [
+      "Artist",
+      "decision",
+      "specific revision + decision + evidence"
+    ]
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "version": "0.4.0",
+  "asset": "",
+  "source": {
+    "file": "",
+    "sha256": "",
+    "host": "",
+    "scene": "",
+    "object": "",
+    "unitsAxes": "",
+    "pose": "",
+    "modifiers": []
+  },
+  "target": "",
+  "references": [],
+  "working": {
+    "file": "",
+    "sha256": ""
+  },
+  "parts": [
+    {
+      "name": "",
+      "route": "",
+      "diagnosis": "",
+      "decision": "",
+      "locked": [],
+      "dependencies": [],
+      "formReview": {
+        "features": [],
+        "study": [],
+        "views": [],
+        "primary": null,
+        "details": null,
+        "surface": null,
+        "discrepancies": [],
+        "returnTo": "",
+        "nextSelection": "",
+        "hair": {
+          "stage": "",
+          "target": "",
+          "reference": [],
+          "intentionalTurns": [],
+          "coverage": {"left": [], "right": []},
+          "layers": [],
+          "firstDeviation": "",
+          "before": "",
+          "after": "",
+          "targetChanged": null,
+          "remaining": []
+        }
+      },
+      "edits": [
+        {
+          "step": "M00",
+          "selector": "",
+          "expectedCount": null,
+          "actualCount": null,
+          "bounds": [],
+          "parameters": {},
+          "before": "",
+          "after": "",
+          "evidence": [],
+          "failure": "",
+          "revertTo": ""
+        }
+      ]
+    }
+  ],
+  "handoff": {
+    "changed": [],
+    "faceMapping": "",
+    "materialSlots": [],
+    "uvLayers": [],
+    "templates": [],
+    "rebake": [],
+    "actions": []
+  },
+  "checks": {
+    "geometry": {
+      "result": "待测",
+      "sha256": "",
+      "proof": [],
+      "reason": ""
+    },
+    "visual": {
+      "result": "待测",
+      "sha256": "",
+      "proof": [],
+      "reason": ""
+    },
+    "motion": {
+      "result": "待测",
+      "sha256": "",
+      "proof": [],
+      "reason": ""
+    },
+    "uv": {
+      "result": "待测",
+      "sha256": "",
+      "proof": [],
+      "reason": ""
+    },
+    "texture": {
+      "result": "待测",
+      "sha256": "",
+      "proof": [],
+      "reason": ""
+    },
+    "reopen": {
+      "result": "待测",
+      "sha256": "",
+      "proof": [],
+      "reason": ""
+    },
+    "target": {
+      "result": "待测",
+      "sha256": "",
+      "proof": [],
+      "reason": ""
+    }
+  },
+  "openIssues": [],
+  "next": "",
+  "signoff": {
+    "decision": null,
+    "by": null,
+    "date": null
+  }
+}

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'">
+<title>DAPS · UV 驾驶台</title>
+<style>
+:root{color-scheme:dark;--bg:#111619;--panel:#191f23;--edge:#31393e;--text:#ecf0ef;--muted:#a2b0b6;--gold:#ffce47;--green:#6de0c5;--red:#ff796a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+body,main{height:100dvh}
+main{display:grid;grid-template-rows:auto 1fr auto}
+header,footer,.row,.tools,.wrap{display:flex;align-items:center;gap:8px}
+header{height:64px;padding:0 22px;border-bottom:1px solid var(--edge);gap:16px;background:#151a1d}
+.brand{font:bold italic 26px Arial;letter-spacing:-2px;color:var(--gold)}
+h1,h2,p{margin:0}h1{font-size:16px;font-weight:600}h2{font-size:14px;letter-spacing:.04em}
+small,.meta,footer,p{font-size:12px;color:var(--muted)}
+code,.digits,output{font:13px/1.55 Consolas,monospace;font-variant-numeric:tabular-nums}
+.meta{letter-spacing:.08em}code{color:#c5cfd2}
+.grow{flex:1;min-width:0}.wrap{flex-wrap:wrap}
+button,input,select,.btn{background:#242c31;border:1px solid #384249;border-radius:5px;color:inherit;font:inherit;font-size:13px;min-height:32px;padding:5px 11px;cursor:pointer}
+button:hover,.btn:hover,select:hover{background:#354148;border-color:#69787f}
+button:focus-visible,input:focus-visible{outline:2px solid var(--green)}
+button:disabled{opacity:.38;cursor:default}
+button.on{color:var(--green);background:#1a3935;border-color:#397366}
+.primary{color:#101819;background:var(--gold);font-weight:650;border-color:transparent}
+.primary:hover{background:#ffdb79}
+input{cursor:text;min-width:0}
+section{display:grid;grid-template-columns:minmax(0,1fr) 322px;min-height:0}
+aside{overflow:auto;background:var(--panel);border-left:1px solid var(--edge);scrollbar-width:thin;scrollbar-color:#455257 transparent}
+article{display:grid;padding:17px 19px;gap:11px;border-bottom:1px solid var(--edge)}
+.num{font:12px Consolas,monospace;color:var(--gold);margin-right:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
+.stat{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.stat b{font:15px Consolas,monospace}
+.viewport{position:relative;min-height:0;background-color:#101518;background-image:linear-gradient(#ffffff07 1px,transparent 1px),linear-gradient(90deg,#ffffff07 1px,transparent 1px);background-size:36px 36px;background-position:center;overflow:hidden}
+#model{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.tools,.legend,.float{position:absolute;left:16px;padding:5px;background:#141a1de8;border:1px solid var(--edge);border-radius:7px}
+.tools{top:15px;gap:3px;max-width:calc(100% - 32px);flex-wrap:wrap}
+.tools button{background:transparent;border-color:transparent;color:#c2cdd2;min-height:28px;padding:3px 10px}
+.tools button.on,.tools button:hover{background:#344047;color:white}
+.float{left:auto;right:16px;bottom:16px}
+.legend{bottom:16px;gap:14px;font-size:12px;color:#d6dedf;padding:8px 12px;pointer-events:none}
+i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+#msg{position:absolute;top:68px;left:50%;transform:translateX(-50%);padding:7px 14px;background:#333022;color:#ffdc84;border-radius:5px;pointer-events:none;max-width:90%}
+#msg:empty{display:none}
+#hits,#edges{display:flex;gap:5px;flex-wrap:wrap;max-height:128px;overflow:auto}
+#hits:empty,#edges:empty{display:none}
+#hits button,#edges button{padding:3px 7px;font-size:12px;min-height:26px}
+#info,#qa{overflow-wrap:anywhere;white-space:pre-line}
+#atlas{display:block;width:100%;max-width:350px;aspect-ratio:1;background:#11181c;cursor:crosshair}
+#uv[hidden], [hidden]{display:none!important}
+.warn{color:var(--red)}.gold{color:var(--gold)}.aqua{color:var(--green)}
+footer{justify-content:space-between;gap:15px;padding:9px 20px;border-top:1px solid var(--edge);background:#151a1d}
+label{display:flex;align-items:center;gap:5px}
+@media(max-width:960px){section{grid-template-columns:minmax(0,1fr) 285px}header{gap:10px;padding:0 13px}.meta,header code,.wide{display:none}.legend{bottom:60px}.tools button{padding:3px 6px}article{padding:14px}.tools{left:10px}.tools,.legend{max-width:calc(100% - 20px)}}
+@media(max-width:720px){main,body{height:auto}header{height:auto;min-height:52px;padding:10px;flex-wrap:wrap;gap:7px}header button,.btn{padding:5px 8px}header .brand{font-size:21px}section{display:block}.viewport{height:65dvh;min-height:420px}aside{border:0;overflow:visible}.legend{left:9px;gap:9px;bottom:9px;padding:6px}.float{bottom:48px;right:9px}.tools{top:8px}footer{display:block}#msg{top:90px;width:max-content}article{padding:16px 19px}.stats{max-width:450px}#atlas{margin:auto}}
+</style>
+<main>
+<header><span class="brand">DAPS</span><h1>UV 驾驶台</h1><span class="meta">/　BLENDER</span><b id="name" class="aqua"></b><code id="token"></code><span class="grow"></span>
+<button id="load">读入选区</button><input id="file" type="file" accept=".json" hidden>
+<button id="save" class="primary">导出选区 ↓</button></header>
+<section>
+<div class="viewport">
+<canvas id="model" aria-label="正交网格视图"></canvas>
+<div class="tools" id="views"><button data-view="0,0">正面</button><button data-view="45,0">斜视</button><button data-view="90,0">侧面</button><button data-view="180,0">背面</button><button data-view="0,-40">仰视</button><button id="fit">全貌</button><button id="focus">聚焦</button></div>
+<div id="msg" role="status"></div>
+<div class="legend row"><span><i style="background:#62dbc2"></i>选区</span><span><i style="background:#ffce47"></i>锁区</span><span><i style="background:#ff7764"></i>试缝</span><span id="problems" hidden>蓝 · 开边　红 · 异常</span></div>
+<div class="float row"><button id="wire">线框</button><button id="risk">查错</button><button id="solo">隔离</button><button id="shot" title="下载当前视图">取图</button></div>
+</div>
+<aside>
+<article><div class="row"><h2><span class="num">01</span>网格状态</h2><span class="grow"></span><small class="aqua" id="status"></small></div>
+<div id="stats" class="stats"></div><p id="origin"></p>
+<div id="issues" hidden class="row"><select id="issue" aria-label="异常类别" class="grow"></select><button id="prev">上一处</button><button id="next">下一处</button></div>
+<p id="issueInfo" class="gold" hidden></p><button id="neighbors" hidden>只看异常邻面</button></article>
+<article id="uv" hidden><h2>UV 与回贴</h2><p id="qa"></p>
+<p id="notes" class="gold" hidden></p>
+<div class="row" id="islands" hidden><select id="islandList" class="grow" aria-label="选择 UV 岛"></select><button id="pickIsland">选中整岛</button></div>
+<div class="row" id="atlases" hidden><select id="atlasList" class="grow" aria-label="图集"></select><button id="locate">定位试片</button></div>
+<div class="wrap"><button id="gray">灰模</button><button id="checker">方向格</button><button id="paint">底色</button><button id="light">打光</button></div>
+<canvas id="atlas" width="540" height="540" aria-label="UV 图集"></canvas><p>点击岛内查看对应面，红色区域需要复查。</p></article>
+<article><h2><span class="num">02</span>表面探针</h2>
+<div class="row"><input type="number" min="0" step="1" placeholder="输入面号" class="grow" id="face" aria-label="面号"><button id="jump">定位</button><button id="probe">导出探针</button></div>
+<p id="info">点击模型查看穿过该点的表面，按从近到远排列。</p>
+<div id="hits"></div><div id="edges"></div></article>
+<article><div class="row"><h2><span class="num">03</span>选区与试缝</h2><span class="grow"></span><button id="undo">撤销</button><button id="redo">重做</button></div>
+<div id="modes" class="row"><button data-mode="single" class="grow on">点选</button><button class="grow" data-mode="add">加减面</button><button class="grow" data-mode="seam">追边</button></div>
+<p id="hint"></p>
+<div class="row"><button id="grow" class="grow">扩一圈</button><button id="shrink" class="grow">收一圈</button><button id="fill" class="grow">连通片</button></div>
+<label><small>相邻面夹角上限</small><input id="angle" class="grow" style="cursor:pointer;accent-color:#6de0c5" type="range" min="0" max="180" value="55"><output id="degrees">55°</output></label>
+<div class="wrap"><button id="lock">锁定选区</button><button id="unlock">解除锁定</button><button id="clear">清空选面</button><button id="resetSeams">清空试缝</button></div>
+<input id="part" placeholder="部位名称，如 头部 / 眼睑" maxlength="120" aria-label="部位名称">
+<div id="count" class="digits aqua"></div>
+<p>扩选遇到开边、多面共边、异常绕序、试缝或锁区即停。试展开前请检查遮挡和边界。</p></article>
+</aside>
+</section>
+<footer><span>拖动旋转　·　滚轮缩放　·　右拖平移　·　Shift 加减面<span class="wide">　·　F 聚焦　·　Esc 结束追边</span></span><code id="cam"></code></footer>
+</main>
+<script>
+'use strict';
+const data=/*MESH_PACKET*/null;
+</script>
+<script>/*DESK_SCRIPT*/</script>
+</html>

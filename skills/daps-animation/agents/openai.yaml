@@ -1,0 +1,4 @@
+interface:
+  display_name: "DAPS · 三维角色动作"
+  short_description: "在角色副本上设计关键姿势、动作曲线和 IK 控件，复查重定向、弧线、接地与回零"
+  default_prompt: "用 $daps-animation 在绑定副本上做可编辑的动作，检查 IK、过渡、足底和回读，区分创作与动作迁移。"
