@@ -42,6 +42,24 @@ desktop.ini
 *.jpg
 *.jpeg
 *.webp
+
+# Only documentation figures reviewed for the README.
+!/assets/showcase/board.png
+!/assets/showcase/collar.jpg
+!/assets/showcase/expression.png
+!/assets/showcase/face.png
+!/assets/showcase/hair-wire.png
+!/assets/showcase/hair.jpg
+!/assets/showcase/library.png
+!/assets/showcase/lighting.jpg
+!/assets/showcase/mesh.png
+!/assets/showcase/motion.png
+!/assets/showcase/reference.jpg
+!/assets/showcase/rig.png
+!/assets/showcase/shading.jpg
+!/assets/showcase/skin.jpg
+!/assets/showcase/smile.png
+
 *.tga
 *.exr
 *.mp4
