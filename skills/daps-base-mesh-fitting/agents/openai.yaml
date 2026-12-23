@@ -1,4 +1,4 @@
 interface:
-  display_name: "DAPS · 标准素体拟合"
-  short_description: "按体型、身高和多视角设定拟合素体与角色脸型，复查原绑定、接颈、表情和 UV"
-  default_prompt: "用 $daps-base-mesh-fitting 对照原素体与已选设定，在独立副本拟合体型或脸型，保留原图、UV 和绑定，重开复查后交回。"
+  display_name: "Base Mesh Fitting · 素体拟合"
+  short_description: "用已有素体拟合脸型与身材 · Fit faces, bodies and neck seams"
+  default_prompt: "用 $daps-base-mesh-fitting 对照原素体与已选设定，在独立副本拟合体型或脸型，保留原图、UV 和绑定，重开复查后交回。 / Fit a copy to the reference. Keep the UVs and rig, then reopen and check it."

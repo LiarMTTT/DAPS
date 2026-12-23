@@ -1,4 +1,4 @@
 interface:
-  display_name: "DAPS 子技能 · 网格纠错与高亮"
-  short_description: "在 Blender 定位问题点、边和面，分层高亮，保留原件并复查精修副本"
-  default_prompt: "用 $daps-mesh-repair 检查这份模型，按类别高亮问题点、边和面，只在独立副本上处理已确认的问题并复查。"
+  display_name: "Mesh Repair · 网格纠错"
+  short_description: "定位坏面和穿插，在副本试修复查 · Find and repair mesh defects"
+  default_prompt: "用 $daps-mesh-repair 检查这份模型，按类别高亮问题点、边和面，只在独立副本上处理已确认的问题并复查。 / Highlight defects by type. Repair only confirmed problems on a copy and rescan."

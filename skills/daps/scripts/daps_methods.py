@@ -3,6 +3,7 @@ from functools import lru_cache
 import re
 
 BOOK = 'references/techniques.md'
+EN_BOOK = 'references/techniques.en.md'
 ANCHOR = re.compile(r'^<a id="([a-z][a-z0-9-]*)"></a>[ \t]*$', re.M)
 FIELDS = {'做法':'action', '复查':'check', '失败处理':'fallback'}
 
@@ -22,25 +23,30 @@ def version(root, owner):
 
 
 @lru_cache(maxsize=32)
-def book(root, owner):
+def book(root, owner, lang='zh'):
     folder = root / owner
-    path = folder / BOOK
+    english = lang == 'en'
+    path = folder / (EN_BOOK if english else BOOK)
+    heading = (r'\*\*Task\*\*\s+(.+?)\s+\*\*Stage\*\*\s+(.+)' if english else
+               r'\*\*工序\*\*\s+(.+?)\s+\*\*阶段\*\*\s+(.+)')
+    fields = {'Procedure':'action', 'Check':'check', 'If it fails':'fallback'} if english else FIELDS
+    files_label = '**Local files**' if english else '**本地配套**'
     ensure(path.resolve() == path.absolute() and path.is_relative_to(root), '方法页路径异常 '+owner)
     sections = ANCHOR.split(path.read_text(encoding='utf8'))
     items, routes = {}, {}
     for key, block in zip(sections[1::2], sections[2::2]):
         lines = [s.strip() for s in block.splitlines() if s.strip()]
         ensure(len(lines) in (6,7) and lines[0].startswith('## ') and key not in items, '方法格式错误 '+owner+'/'+key)
-        header = re.fullmatch(r'\*\*工序\*\*\s+(.+?)\s+\*\*阶段\*\*\s+(.+)',lines[1])
+        header = re.fullmatch(heading,lines[1])
         ensure(header, '缺少工序或阶段 '+key)
         tasks, stages = (re.findall(r'`([\w-]+)`',s) for s in header.groups())
         ensure(tasks and stages, '方法没有目标 '+key)
         detail = dict(id=key, title=lines[0][3:], skill=owner, tasks=tasks, stages=stages)
-        for line,(label,name) in zip(lines[2:5],FIELDS.items()):
+        for line,(label,name) in zip(lines[2:5],fields.items()):
             prefix = '**'+label+'**'
             ensure(line.startswith(prefix) and line[len(prefix):].strip(), '缺少'+label+' '+key)
             detail[name]=line[len(prefix):].strip()
-        ensure(lines[5].startswith('**本地配套**'),'缺少本地配套 '+key)
+        ensure(lines[5].startswith(files_label),'缺少本地配套 '+key)
         local=re.findall(r'\[([^\]]+)\]\(([^)]+)\)',lines[5])
         ensure(local,'空的本地配套 '+key)
         detail['files']=[]
@@ -62,16 +68,16 @@ def book(root, owner):
     return items,routes
 
 
-def lookup(root, owner, task, stage, *, brief=False):
+def lookup(root, owner, task, stage, *, brief=False, lang='zh'):
     """One local section only. An absent or broken guide never changes project state."""
     try:
-        items,routes=book(root,owner)
+        items,routes=book(root,owner) if lang=='zh' else book(root,owner,lang)
         key=routes[(task,stage or '2D')]
         data=items[key][0]
         prefix='' if owner=='daps' else '../'+owner+'/'
         number=version(root,owner)
         ensure(number, '缺少专项版本 '+owner)
-        choice=dict(available=True,id=key,skill=owner,version=number,title=data['title'],path=prefix+BOOK+'#'+key)
+        choice=dict(available=True,id=key,skill=owner,version=number,title=data['title'],path=prefix+(EN_BOOK if lang=='en' else BOOK)+'#'+key)
         if not brief:
             choice.update({name:data[name] for name in ('action','check','fallback','records')})
             choice['files']=[prefix+f for f in data['files'] if (root/owner/f).is_file()]

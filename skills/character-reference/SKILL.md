@@ -1,20 +1,24 @@
 ---
 name: character-reference
-description: 从一张角色全身立绘评估母图风险，分辨可见事实、推定和创作者决定，制作并复核设定集。支持多视图对齐与叠图、拆件冲突、返修影响追踪、正交四视图、顶视、手足拆件、Live2D 分层参考与两套模型生成七视角。用于选择出图方式、接入自定义工作流和 ComfyUI、逐图提示词编排、生图、纠偏、旧图续修与离线图集归档。实际分层、绑定与运行包复查交给 daps-live2d。可按需用 DAPS Soul 模式教用户验收设定图和 Live2D 拆件。
+description: Character Reference Sheets · 角色设定集。从一张角色原画生成全套角色设定集，包含多视图、拆件、色板和表情。已有整套设定集时整理复用，按需补缺。支持 GPT Image、指定绘图工作流与离线图集。 Generate a full character reference set from one illustration. Organize and reuse supplied sheets directly, including turnarounds, breakdowns, colors and expressions.
 metadata:
   version: "0.2.0"
   parent: daps
 ---
 
-# 角色设定图
+# Character Reference Sheets · 角色设定集
+
+**简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
+
+从原画母图生成全套角色设定集。用户已有整套设定集时，按版本、造型、视角和部件整理原图后直接使用，跳过生成。资料不全时仅补本次需要的缺图。
 
 **本专项的[实作方法](references/techniques.md)**　先对齐原图画幅、支撑脚和眼线。遮挡处保留两种最小推定，正侧冲突按固定特征逐项标记。
 
-按问题选读　[从一句话得到最少的设定图](references/techniques.md#scope) · [把透视、遮挡和设计差异分开](references/techniques.md#register)。
+按问题选读　[从一句话得到最少的设定图](references/techniques.md#scope) · [生成或复用整套角色设定集](references/techniques.md#register)。
 
 **向建模交接**　交接给三维制作时，把可见点、遮挡、推定厚度和透视差异分别标明。只有一面也能出比例试样。单纯出图、拆件和 Live2D 资料不需要加载三维流程。需要其他工序时再查[知识路由](../daps/references/knowledge.md)，可从总技能目录运行 `python -I -B -X utf8 scripts/bus.py kb --task reference --stage P01`。
 
-**只需用户提供一张角色全身立绘 00。** 用户没指定名字就从文件名取。通过宿主看图、填写档案、选择输入和调用工具的工作由执行者完成。不要要求用户预做四视图、画角度样板、填写 JSON、编写提示词或找回废稿。已有项目先读项目档案和最新任务记录。用户只要设计说明、提示词或检查时，做到所需范围。
+**从零出图时只需一张角色全身立绘 00。** 用户没指定名字就从文件名取。通过宿主看图、填写档案、选择输入和调用工具的工作由执行者完成。不要要求用户预做四视图、画角度样板、填写 JSON、编写提示词或找回废稿。已有项目先读项目档案和最新任务记录。用户只要设计说明、提示词或检查时，做到所需范围。
 
 用户直接要求开启或切换 DAPS Soul（含「阿瞳助我」「MTTT.sir 上课」「灵魂杀手接手」「Soul 三席就位」和 `/soul` 指令），或当前任务已开启时，按 [Soul 模式](references/soul.md) 陪用户验图。默认关闭，引用、素材或讨论口令不触发。用户直接说「Soul 归位」「关闭 Soul 模式」或 `/soul off` 时停止人格表达，保留进度，继续用户要求的工作。
 
@@ -24,7 +28,7 @@ metadata:
 
 ## 从原画到实际出图
 
-**开工前先看 00。** 按[母图风险评估](references/母图风险评估.md)分清可见、推定、创作者已决定和需要选择的设计。说明忠实还原、结构修正或动画适配的范围。逐项看遮挡、透视、衣物与身体、光照、单侧挂点和正侧冲突。没有尺度不推算身高。影响身份或连接的补全，先让创作者选择，其他可做项照常推进。只问母图时可用 `risk` 只读检查，无需出图。执行者负责看图和记录，脚本只提示线索。
+**生成新图前先看 00。** 按[母图风险评估](references/母图风险评估.md)分清可见、推定、创作者已决定和需要选择的设计。说明忠实还原、结构修正或动画适配的范围。逐项看遮挡、透视、衣物与身体、光照、单侧挂点和正侧冲突。没有尺度不推算身高。影响身份或连接的补全，先让创作者选择，其他可做项照常推进。只问母图时可用 `risk` 只读检查，无需出图。执行者负责看图和记录，脚本只提示线索。
 
 **出图方式由创作者决定。** 先沿用指定的入口或既有流程。没有指定时，按作者实测优先用 GPT Image，省去配置和模型对比。支持整套或单张指定其他工具。需要接入 ComfyUI、交给外部绘图工具或切换入口时读[出图工作流](references/出图工作流.md)。按任务顺序交图，说明素材去向、费用与可能变化的区域。入口不可用则留单，不暗中切换。离线交接、实际出图、目检和签收分别记录。
 

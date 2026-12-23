@@ -1,0 +1,32 @@
+---
+name: daps-mesh-assessment
+description: Assess mesh structure, density, edge flow and deformation at any stage. Compare repair, retopology and rebuilding on original, imported or generated geometry.
+metadata:
+  version: "0.1.1"
+  parent: daps
+---
+
+# Mesh Assessment · 网格体评估
+
+[简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
+
+Assess any mesh or selected region during construction, revision or handoff. Check dimensions, connectivity, density, face budget and edge flow against its purpose. For a static object, examine surfaces, seams and assembly clearance. For deformation, check the intended poses, weights and shape keys. Import review is one use case.
+
+Answer which parts of this revision are worth keeping for the intended use. Review a saved file directly or take a handoff after import, before rigging, after repeated failed repairs or when the budget changes. Assess without modifying the source or signing off for the artist. With screenshots alone, describe visible evidence, missing views and limits on judging connectivity.
+
+Confirm whether the request is an assessment or an approved repair. Include UV changes, shape-key preservation and reweighting in the estimate for the head, body, clothing and hair. Only test repairs on a matching copy when authorized.
+
+[Compare costs](references/techniques.en.md#budget) · [Assess mesh structure and deformation](references/techniques.en.md#accept) · [Test a bend before retopology](references/techniques.en.md#salvage). See the [library guide](../daps/references/knowledge.en.md) or run `python -I -B -X utf8 scripts/bus.py kb --task assess --stage P02 --lang en` from DAPS.
+
+## Gather evidence that can change the decision
+
+1. Recover the use case, closest camera, device, budget, required actions, protected regions and available sources. Ask only for a missing choice that affects the decision. Preserve originals and approvals. Start with inexpensive checks.
+2. Follow [intake and scanning](references/intake.md) to load the related meshes in the background. Compare the control mesh, evaluated modifiers and real export. Match clay, wireframe and textured views. Rule out textures, bone axes, weights, drivers, modifiers and viewport settings before recommending retopology. Use [mesh repair](../daps-mesh-repair/SKILL.en.md) to localize defects.
+3. Trace **every region affected by each key**, including hair curls, eyelids, cuffs, knee correctives and folding props. For unkeyed regions use planned actions, selections or vertex groups. Check how subdivisions support silhouettes, creases and intermediate shapes. Compare flow along movement with neighbors and similar regions. See [geometry and coverage](references/geometry.md).
+4. Reproduce the hardest action. Test neutral, intermediate and end values of single keys, adjacent combinations, extremes and reset. Record the first failure and worst pose. Disable drivers or physics only on an authorized copy. Density, triangle fraction, high-valence poles and static counts prioritize inspection. Preserve dense regions of unknown purpose.
+
+## Recommend what to keep
+
+Use the [cost comparison](references/intake.md#如何取舍) per component. A close-up face, distant still and real-time avatar have different requirements. Exclude past time and token costs from future benefit. If major forms are unusable or downstream rework clearly exceeds rebuilding, recommend stopping the repair. Identify salvageable assets, evidence and the smallest restart.
+
+Give the decision, scope, strongest evidence, dependencies to protect, options and cost ranges, gaps and next step. Label automated, visual and motion evidence separately. When evidence conflicts, limit expansion and choose one discriminating sample. Stop at advice for an assessment-only request. Start [topology work](../daps-topology-optimization/SKILL.en.md) or other edits only when authorized.

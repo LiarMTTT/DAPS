@@ -1,0 +1,207 @@
+# DAPS
+
+[简体中文](README.md) · **English**
+
+**DAPS** stands for **Digital Art Production Pipelines**.<br>
+I built these **14 Skills** to help artists make 3D and Live2D characters with an AI assistant.
+
+Give GPT Image one original illustration to recreate the character and the art style, then generate a complete set of character reference sheets.
+
+With DAPS Skills, you can use those views with Hunyuan or Tripo to generate a retopologized low-poly model, build from scratch, or fit an existing base mesh to the reference sheets.
+
+**3D is the main focus of development. Live2D is a separate branch, and its results are currently below expectations.**
+
+**Free for individuals, including commercial use.** [Licensing](#licensing) · [WeChat / Alipay](#support) · [Afdian](https://ifdian.net/a/MTTTsir)
+
+## Sapphy in NPR + PBR
+
+The first panel shows Sapphy under default soft lighting in Blender. The other three show the same model after the [Technical Art (TA) Skill](skills/daps-technical-art/SKILL.en.md) converted it to **NPR + PBR**.
+
+<a href="assets/showcase/shading-en.jpg"><picture>
+  <source media="(max-width: 560px)" srcset="assets/showcase/shading-mobile-en.jpg">
+  <img src="assets/showcase/shading-en.jpg" alt="Sapphy, from the original soft-light render to TA02 light, TA03 standard and TA04 custom NPR + PBR">
+</picture></a>
+
+Non-photorealistic rendering (NPR) keeps the graphic shadows on the face and hair. Physically based rendering (PBR) gives cloth and metal distinct reflections. [Compare the close-ups](#technical-art)
+
+[Workflows](#workflows) · [Get started](#get-started) · [All 14 Skills](#choose-a-skill) · [More examples](#examples) · [Offline library](#library-and-project-board) · [Version 1.0.0](CHANGELOG.en.md)
+
+## Workflows
+
+[![Character reference sheet workflow](assets/showcase/MTTT.sir-角色设定集生产流程图-2026-12-18.png)](assets/showcase/MTTT.sir-角色设定集生产流程图-2026-12-18.png)
+
+[![3D character production roadmap](assets/showcase/MTTT.sir-3D角色制作路线图-2026-12-20.png)](assets/showcase/MTTT.sir-3D角色制作路线图-2026-12-20.png)
+
+## Get started
+
+1. On the repository home page, select **Code → Download ZIP**. Unzip it and copy all 14 folders inside [`skills/`](skills/) into your AI assistant’s Skills directory. When upgrading, move the previous version outside that directory to avoid duplicate Skills.
+2. Keep `daps` and its 13 specialists side by side. Reload Skills in your assistant. Each folder contains `SKILL.md` in Chinese and `SKILL.en.md` in English. Both use the same scripts.
+3. Describe what you want to make. Attach artwork if you have it, or work on a copy of your project. Try typing `$daps` followed by one of these requests.
+
+| What you have | What to ask |
+| --- | --- |
+| Just an idea | I’ve never modeled before. Help me design a bust. Let’s settle the face and hair first. What references do we need? |
+| One front view | I want to make this character in 3D. Mark the proportions, eye line and hairline. Give me two options for the parts of the profile we can’t see. |
+| A rigged character | Match these new proportions. Keep the face, expressions and rig. Show me the front and side views before and after. |
+
+Bring your own image tool for illustration and Blender for 3D work. You only need a browser to read the [offline library](#library-and-project-board). The example characters, base meshes and project files are separate from DAPS.
+
+## Choose a Skill
+
+Call [DAPS · 数字艺术生产管线](skills/daps/SKILL.en.md) with either name, for example `$daps Character Modeling` or `$daps 角色建模`.
+
+### 3D
+
+#### Design and modeling
+
+[See the head turnaround and face fit](#from-illustration-to-3d-head)
+
+- **[Character Reference Sheets · 角色设定集](skills/character-reference/SKILL.en.md)** Generate [a full set of character sheets](skills/character-reference/references/techniques.en.md#register) from one illustration. If you have a complete set, organize it and use it directly.
+- **[Character Modeling · 角色建模](skills/character-modeling/SKILL.en.md)** Model a character by hand, including the face, body, hands, feet, [hair](skills/character-modeling/references/techniques.en.md#strand), clothing and accessories.
+- **[Mesh Assessment · 网格体评估](skills/daps-mesh-assessment/SKILL.en.md)** Assess mesh structure, polygon count, edge flow and [deformation](skills/daps-mesh-assessment/references/techniques.en.md#salvage). For an existing model, identify what can be reused.
+- **[Base Mesh Fitting · 素体拟合](skills/daps-base-mesh-fitting/SKILL.en.md)** Fit a head or body to new proportions and check neck seams and expressions. [Compare fits from the same starting head](skills/daps-base-mesh-fitting/references/techniques.en.md#face)
+- **[General Modeling · 通用建模](skills/daps-general-modeling/SKILL.en.md)** Model any object [by hand](skills/daps-general-modeling/references/techniques.en.md#block). Use it on its own, alongside other Skills or when no specialist covers the task.
+
+#### Meshes, textures and rendering
+
+[Mesh inspection](#inspecting-generated-models) · [Lighting tests](#technical-art)
+
+- **[Retopology · 拓扑优化](skills/daps-topology-optimization/SKILL.en.md)** Rebuild the mesh with [clean quad topology](skills/daps-topology-optimization/references/techniques.en.md#flow).
+- **[Mesh Repair · 网格纠错](skills/daps-mesh-repair/SKILL.en.md)** Highlight bad faces, intersections and broken edges, then test a local repair on a copy. [Tell an opening from a hole](skills/daps-mesh-repair/references/techniques.en.md#scan)
+- **[UV & Textures · UV 与纹理](skills/daps-uv-texture/SKILL.en.md)** Unwrap meshes, paint missing texture regions and track moving seams. [Separate mesh stretch from texture drift](skills/daps-uv-texture/references/techniques.en.md#strain)
+- **[Technical Art · 技术美术](skills/daps-technical-art/SKILL.en.md)** Test lighting, bake materials and adjust the response of skin, eyes, hair, cloth and accessories. [Change one variable at a time](skills/daps-technical-art/references/techniques.en.md#same)
+
+#### Rigging, animation and physics
+
+- **[Rigging & Skinning · 骨骼与蒙皮](skills/daps-rigging/SKILL.en.md)** Set joints, axes, IK and weights. [Check weights across layers](skills/daps-rigging/references/techniques.en.md#layer)
+- **[3D Animation · 三维动作](skills/daps-animation/SKILL.en.md)** Create key poses, adjust timing and check hand and foot contacts after retargeting. [Adapt a wrist target to a new arm length](skills/daps-animation/references/techniques.en.md#reach)
+- **[Physics Tuning · 物理调试](skills/daps-physics-tuning/SKILL.en.md)** Tune [dynamic bones, cloth simulation and collisions](skills/daps-physics-tuning/references/techniques.en.md#solve) for hair, clothing and accessories.
+
+### Live2D
+
+[Live2D expressions](#live2d-expressions)
+
+- **[Live2D · 二维角色制作](skills/daps-live2d/SKILL.en.md)** Handle 2D layers, masks, mesh keyforms, parameter combinations and runtime playback. [Inspect a blink halfway through](skills/daps-live2d/references/techniques.en.md#rig)
+
+## Examples
+
+### Technical art
+
+The standard conversion brought out the weave in Sapphy’s tie but made her look like she was wearing lipstick. The second pass kept the clothing and hardware intact while softening the redness around the mouth and the texture of the skin. The lighting is identical in both shots.
+
+![Sapphy in close-up before and after the lip and skin correction](assets/showcase/skin-en.jpg)
+
+With the correction in place, the front, side and back lights show how well the eyes read in shadow and how the hair catches light against the headset.
+
+![Same front view under three lighting setups](assets/showcase/lighting-en.jpg)
+
+The [TA Skill](skills/daps-technical-art/SKILL.en.md) uses **TA01** to check lighting, missing textures, color and transparency. **TA02** makes a light adjustment, **TA03** adds close-up material detail and **TA04** gives separate control over skin, eyes and lighting. These are Blender stills.
+
+### From illustration to 3D head
+
+In the front view, Sunako Kirishiki’s bangs obscure her temples. The six views on the left establish how far the hair sits from the eyes and where it starts at the crown. The diagram on the right separates the locks for modeling.
+
+![Six reference views and a breakdown of the hair layers](assets/showcase/reference-en.jpg)
+
+The face was automatically fitted from an existing Willa head model. From left to right you can see the target illustration, the original model and a fit constrained by several views.
+
+![Target expression, Willa head and multi-view fit](assets/showcase/face.png)
+
+We compared four fitting methods. At ten heights along the jaw in the front view, the root mean square error fell from **3.29 to 1.13 pixels**. The fit kept the UVs, bone axes and weights. The three-quarter view still shows a difference around the eyes.
+
+### Inspecting generated models
+
+These two meshes came from Tripo and Hunyuan. Yellow circles locate the affected area on the textured model. Yellow lines mark intersections after isolating the faces. A belt ornament sunk into the cloth calls for a repair. Trim designed to overlap can stay.
+
+![Mesh inspection of belt ornaments and trim on two generated characters](assets/showcase/mesh.png)
+
+Assess what can be kept, repair a copy, then check the UVs again. Favor quads in the editable mesh and avoid unnecessary triangles. If the engine needs triangles, triangulate the export copy and replay the motion.
+
+### Live2D expressions
+
+Separate brow, eye and mouth layers allow a wink, a smile with closed eyes, a toothy grin and an open-mouth smile to use different shapes. Moving between them exposes problems with the eyelashes, mouth corners, teeth and tongue.
+
+![Six expression tests on a front-facing Live2D prototype](assets/showcase/expression.png)
+
+<details>
+<summary>Compare the two smiles up close</summary>
+
+![Mouth, face and brow details for two smiles](assets/showcase/smile.png)
+
+The prototype uses 55 parts and 16 parameters. We compared 101 mouth positions on the opening and closing paths. This test covers the front-facing features and their playback. The full head and shoulders, face tracking and target application need their own checks.
+
+[Layers and occlusion](skills/daps-live2d/references/techniques.en.md#layers) · [Parameter paths](skills/daps-live2d/references/techniques.en.md#motion) · [Runtime playback](skills/daps-live2d/references/techniques.en.md#runtime)
+
+</details>
+
+## Library and project board
+
+The [character library](skills/daps/references/library/README.md) covers 16 stages from the brief to delivery. Browse by [symptom](skills/daps/references/library/00-使用与检索/Q-按问题排查.md) or [follow one illustration through revisions](skills/daps/references/library/07-跨阶段专题/A5-单图示例与跨阶段返修.md). All 14 Skills and their 82 practical methods have English editions. The original research, some detailed references, the offline viewer and the project board are in Chinese. See the [English lookup guide](skills/daps/references/knowledge.en.md).
+
+Open `skills/daps/references/library/打开知识库.html` in a browser to read the library offline.
+
+![Offline library with stages, methods, tests and sources](assets/showcase/library.png)
+
+Try a lookup with Python 3.11 or later from the repository root. Both commands are read-only and work without Blender.
+
+~~~sh
+python -I -B -X utf8 skills/daps/scripts/bus.py kb "The collar pattern stretches when I raise an arm" --lang en
+python -I -B -X utf8 skills/daps/scripts/bus.py plan dynamic-uv --stage P09 --lang en
+~~~
+
+The first finds the [UV stretch check](skills/daps-uv-texture/references/techniques.en.md#strain). The second lists the procedure, checks and local tools. For another issue, change the quoted text and look at `primary.plan`. You can also specify the task and stage directly with `kb --task dynamic-uv --stage P09 --lang en`. The `--lang en` flag selects the English Skill and method. Research records and some tool notes remain in Chinese.
+
+<details>
+<summary>Try three other lookups and see the offline project board</summary>
+
+| Query | Suggested method |
+| --- | --- |
+| I have one illustration and no model | [Match the camera and proportions](skills/character-modeling/references/techniques.en.md#camera) |
+| The wrong lock of hair behind the ear was edited | [Identify the lock that actually changed](skills/character-modeling/references/techniques.en.md#hair) |
+| Hair swings into the face after a sudden stop | [Test each physics layer separately](skills/daps-physics-tuning/references/techniques.en.md#isolate) |
+
+The [project board](skills/daps/references/project.md#使用离线制作台) keeps work, technical checks and artist approval separate. After a weight edit at the left elbow, for example, it reminds you to replay the bend and inspect the cuff. This board comes from the [sample plan](skills/daps/assets/project-plan.example.json).
+
+![Project board with tasks for the left eye, elbow, cuff and cape](assets/showcase/board.png)
+
+</details>
+
+## Tools and feedback
+
+- **3D work.** This version was tested in Blender 5.3.1 in background mode. Some image operations need Pillow. Get the [four optional helpers](skills/daps/references/blender.md) separately. For Mesh Highlight, install the dedicated Blender add-on ZIP.
+- **2D work.** Node.js 22.15+ is recommended for the atlas and Live2D scripts.
+- **Report a problem.** In [Issues](https://github.com/LiarMTTT/DAPS/issues), include the DAPS and Skill versions, application version, shortest steps to reproduce and comparison images. For motion, include the frame, camera and areas to protect. Keep client projects, accounts and credentials private.
+
+<details>
+<summary>Check versions, test installation and build the two ZIP files</summary>
+
+Run these commands at the repository root. The last checks the archives in memory. To write them, append `--out` followed by a new directory outside the repository.
+
+~~~sh
+python -I -B -X utf8 skills/daps/scripts/bus.py list
+python -I -B -X utf8 skills/daps/scripts/bus.py kb-check
+python -I -B -X utf8 tests/check_bundle.py
+python -I -B -X utf8 scripts/release.py
+~~~
+
+Version 1.0.0 should list 13 specialists and report `verified` for library integrity. The tests cover 14 Skills, 50 tasks, 82 methods and 162 task and stage combinations. The Skill archive and the Blender add-on both exclude showcase images and QR codes.
+
+</details>
+
+## Licensing
+
+**DAPS is free for individuals, including commercial use.** You can take paid commissions, sell models you create and use your work in a game you publish yourself. You don’t need to buy a separate DAPS license for any of these uses.
+
+Teams, studios and companies need a separate license for commercial production. These terms cover DAPS’s own content. Independently licensed components, third-party tools and assets keep their own terms. See [third-party notices](THIRD_PARTY_NOTICES.md#third-party-notices).
+
+## Support
+
+If you see potential in this project or it’s helped you with your creative work, you can support further development through WeChat Pay, Alipay or [Afdian](https://ifdian.net/a/MTTTsir). Any amount is welcome. Give only what you can afford, and take care of yourself first. Thank you.
+
+| WeChat Pay | Alipay |
+| :---: | :---: |
+| [<img src="assets/support/wechat.png" alt="Enlarge the WeChat Pay code" width="232">](assets/support/wechat.png) | [<img src="assets/support/alipay.png" alt="Enlarge the Alipay code" width="232">](assets/support/alipay.png) |
+
+Click a code to enlarge it. Contributions are optional and separate from team licenses and paid services. Keep payment screenshots and personal details out of public issues.
+
+[Back to top](#daps) · [简体中文](README.md) · DAPS by MTTT.sir

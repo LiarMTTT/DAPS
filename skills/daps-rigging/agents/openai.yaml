@@ -1,4 +1,4 @@
 interface:
-  display_name: "DAPS · 角色骨骼与蒙皮"
-  short_description: "创建带四肢 IK 的动画、UE 和 VRC 骨架副本，复查关节轴、蒙皮与目标端映射"
-  default_prompt: "用 $daps-rigging 在独立副本建立所需预设与四肢 IK，核对蒙皮和导出骨，逐链试动并交回未验证项。"
+  display_name: "Rigging & Skinning · 骨骼与蒙皮"
+  short_description: "设置骨架、四肢 IK、权重与导出骨 · Rig, skin and verify joints"
+  default_prompt: "用 $daps-rigging 在独立副本建立所需预设与四肢 IK，核对蒙皮和导出骨，逐链试动并交回未验证项。 / Build the requested rig and limb IK on a copy. Test each chain, weights and export bones."

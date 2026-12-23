@@ -1,12 +1,14 @@
 ---
 name: daps-mesh-repair
-description: DAPS 的模型精修子技能。用于 Blender 中检查网格、按类别高亮错误点与边面、查找穿插和坏面、聚焦选取问题区域，或在独立副本上局部修复并复扫。适合接手 Tripo、混元等生成网格和已有 UV 的角色。纯贴图补绘交给 daps-uv-texture。
+description: Mesh Repair · 网格纠错。DAPS 的模型精修子技能。用于 Blender 中检查网格、按类别高亮错误点与边面、查找穿插和坏面、聚焦选取问题区域，或在独立副本上局部修复并复扫。适合接手 Tripo、混元等生成网格和已有 UV 的角色。纯贴图补绘交给 daps-uv-texture。 Inspect and highlight mesh defects, intersections and broken faces in Blender. Test local repairs on a copy and rescan.
 metadata:
   version: "0.2.0"
   parent: daps
 ---
 
-# DAPS 子技能 · 网格纠错与高亮
+# Mesh Repair · 网格纠错
+
+**简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
 
 **本专项的[实作方法](references/techniques.md)**　先隐藏干扰层，把设计开口从非流形结果里分离。局部试修前记点序和接缝，修后复查方向、自交、形态键与 UV。
 
@@ -16,7 +18,7 @@ metadata:
 
 从 [DAPS 总技能](../daps/SKILL.md) 接收模型版本、对象、部位、允许的修改和保护范围。只要求查错或高亮时，交付定位工程、证据和原因。需要返修时另建候选，保留原件。项目里出现多个模型或同名物体，分别核对版本。不要把视图中的亮点直接当成删点清单。
 
-判断整件是否值得继续投入时，应先查 `daps-model-assessment`。无坏面但过密、三角走线妨碍变形，或需保留键值对照时，交给 `daps-topology-optimization`。本技能继续负责几何缺陷定位和小范围修复。
+判断整件是否值得继续投入时，应先查 `daps-mesh-assessment`。无坏面但过密、三角走线妨碍变形，或需保留键值对照时，交给 `daps-topology-optimization`。本技能继续负责几何缺陷定位和小范围修复。
 
 **编辑时的拓扑复查。** 有前后两个版本时，用 `plan topology-check` 先区分新增问题、源件遗留和预期开口。非游戏引擎用途非必要不用三角面。不要为清零强制合并原件三角面，必要例外记录位置、原因与变形检查。渲染用三角划分、导出副本和编辑源面分开核对。获准修复后回查原问题和相邻区域。
 

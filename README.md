@@ -1,67 +1,93 @@
 # DAPS
 
-**AI 当力工，你负责纠偏和验收。**　[版本 1.0.0](CHANGELOG.md)　·　[微信 / 支付宝赞助](#赞助)　·　[爱发电](https://ifdian.net/a/MTTTsir)
+**简体中文** · [English](README.en.md)
 
-[上手](#第一次使用)　[技能](#按问题找专项)　[效果图](#制作实测)　[知识库](#知识库与制作台)　[授权](#使用范围)
+**DAPS** 是 **Digital Art Production Pipelines**（数字艺术生产管线）的缩写。<br>
+我把自己用 AI 制作 3D 和 Live2D 角色的流程整理成了 **14 个 Skill**。
 
-![DAPS · Digital Art Production Pipelines by MTTT.sir。夏菲在同一斜侧机位下的轻度着色、标准材质和渲染特调](assets/showcase/shading.jpg)
+给 AI 一张原画母图，让 GPTimage 完成画风和角色复刻，并且生成全套的角色图像设定集。
 
-**同一个夏菲模型，同一个 Blender 机位。** 从左到右，先看领带的织纹，再看脸颊的明暗，最后看银发边缘和肩甲上的蓝色反光。[看材质与布光对照](#技术美术)
+不管是直接用设定集的多视图搭配混元/Tripo 生成拓扑后的低模，还是直接从零开始，还是用手头的素体搭配设定集拟合网格，都可以通过 Skill 完成。
 
-DAPS 是一套让创作者和 AI 协作制作角色的技能与工具。拿一张立绘，可以从角色设定和大形开始。有现成模型，可以保留骨架和贴图做拟合。角色已经能动，只在转头时穿帮，也可以直接从出问题的那一帧开始。
+**目前主力开发 3D 方向。Live2D 是独立的二维分支，目前效果不佳。**
 
-仓库里有 **1 个总 Skill、13 个专项 Skill**，以及配套的 Blender 脚本、Live2D 制作方法、离线知识库和项目制作台。下方的图来自不同项目和制作阶段。示例角色、素体和原始工程不随包提供。
+**个人使用免费，含[个人商用](#使用范围)。** [扫码赞助](#赞助) · [爱发电](https://ifdian.net/a/MTTTsir)
 
-## 第一次使用
+## 夏菲的 NPR + PBR 渲染对比
 
-1. 在仓库首页选择 **Code → Download ZIP**。解压后打开 [`skills/`](skills/)，将里面的 14 个文件夹一起放进 AI 工具支持的技能目录。升级前保留旧版。
-2. 确认 `daps`、`character-modeling` 等目录彼此同级，各自包含 `SKILL.md`。按宿主说明重新加载技能。可以先让 AI 列出本次实际读取的 DAPS 版本和专项。
-3. 选一句接近你手头情况的话，把立绘、工程副本或出现问题的截图一起交给它。只想查资料可以直接看[知识库](#知识库与制作台)。
+第一张是夏菲在 Blender 里的默认柔光渲染。后三张是用 [TA（技术美术）Skill](skills/daps-technical-art/SKILL.md) 把同一个模型转成 **NPR + PBR** 后的效果。
 
-| 手里有什么 | 可以直接这样说 |
+<a href="assets/showcase/shading.jpg"><picture>
+  <source media="(max-width: 560px)" srcset="assets/showcase/shading-mobile.jpg">
+  <img src="assets/showcase/shading.jpg" alt="夏菲同机位对比，原始默认柔光、TA02 轻度转换、TA03 标准转换和 TA04 渲染特调">
+</picture></a>
+
+脸和头发保留动画里的分块明暗（NPR），衣料和金属则按各自的材质反光（PBR）。[看面部近景和灯光对比](#技术美术)
+
+[制作流程](#制作流程) · [快速开始](#快速开始) · [14 个 Skill](#按任务选-skill) · [更多案例](#制作案例) · [离线知识库](#知识库与制作台) · [版本 1.0.0](CHANGELOG.md)
+
+## 制作流程
+
+[![角色设定集生产流程图](assets/showcase/MTTT.sir-角色设定集生产流程图-2026-12-18.png)](assets/showcase/MTTT.sir-角色设定集生产流程图-2026-12-18.png)
+
+[![3D 角色制作路线图](assets/showcase/MTTT.sir-3D角色制作路线图-2026-12-20.png)](assets/showcase/MTTT.sir-3D角色制作路线图-2026-12-20.png)
+
+## 快速开始
+
+1. 在仓库首页点 **Code → Download ZIP**，解压后把 [`skills/`](skills/) 里的 14 个文件夹一起放进 AI 工具的技能目录。升级时把旧版备份到技能目录外，避免重复加载。
+2. 保持 `daps` 和其他 13 个文件夹同级，然后在 AI 工具里重新加载 Skill。每个文件夹里都有中文 `SKILL.md` 和英文 `SKILL.en.md`，两种语言共用一套脚本。
+3. 把想做的事告诉 AI。有图就附图，有工程就用副本。可以直接输入 `$daps`，再接下面任意一句。
+
+| 现有材料 | 可以直接这样说 |
 | --- | --- |
-| 一个想法，没学过建模 | 用 DAPS 帮我做一个半身角色。我想先看脸和发型，帮我列出第一轮要确定的特征和最少要画的图。 |
-| 一张正面立绘 | 先把头身、眼线和发际线标出来。侧脸看不准的地方给两种方案，先别做衣服细节。 |
-| 一个可用的角色模型 | 保住原来的脸、表情和骨架，按这套设定改比例。先给我同机位的正侧面对照。 |
-| 一个要返修的动作 | 人物抬手时领口花纹被拉长了。先定位最严重的一帧，查清是网格、权重还是贴图，别改原件。 |
+| 一个想法 | 我没学过建模，想做一个半身角色。先帮我定脸和发型，看看还要补哪几张图。 |
+| 正面立绘 | 想把她做成 3D。先标出头身比、眼线和发际线。侧脸看不准的地方给我两种方案。 |
+| 已绑模型 | 保留这张脸、表情和骨架，按新设定改身材。先给我看改前、改后的正面和侧面。 |
 
-## 按问题找专项
+示例角色、素体和原始工程不随包提供。画图需要接入你能用的绘图工具，三维制作需要 Blender。只查[知识库](#知识库与制作台)用浏览器就够了。
 
-总技能 [DAPS](skills/daps/SKILL.md) 会根据用途和已有材料选择工序。可以直接点名专项，也可以从下面的例子找到操作步骤。
+## 按任务选 Skill
 
-### 角色设定与建模
+[DAPS · 数字艺术生产管线](skills/daps/SKILL.md) 支持中英文调用，例如 `$daps Character Modeling` 或 `$daps 角色建模`。
 
-[看头部六视图、脸型拟合和手工发束](#从立绘到头部模型)
+### 3D
 
-- **[角色设定图](skills/character-reference/SKILL.md)**　从母图整理多视图、拆件和表情参考，标出看不见的结构。[侧脸和正面为什么对不上](skills/character-reference/references/techniques.md#register)
-- **[角色建模](skills/character-modeling/SKILL.md)**　确定相机、比例、轮廓和角色辨识点，确认这一轮该改哪里。[先核头身和衣发大形](skills/character-modeling/references/techniques.md#mass)
-- **[接手评估](skills/daps-model-assessment/SKILL.md)**　检查外来模型，比较沿用、局修、重铺和重做的成本。[用关节试姿判断能否保留](skills/daps-model-assessment/references/techniques.md#salvage)
-- **[素体拟合](skills/daps-base-mesh-fitting/SKILL.md)**　用现有头身匹配目标脸型、骨段和轮廓，检查颈口与表情。[用同一原头比较拟合方案](skills/daps-base-mesh-fitting/references/techniques.md#face)
-- **[手工建模](skills/daps-manual-modeling/SKILL.md)**　从单片起网，挤出、桥接、调截面，制作发束、衣片和道具。[只改耳前这一束](skills/daps-manual-modeling/references/techniques.md#strand)
+#### 角色设定与建模
 
-### 网格与画面
+[看头部六视图和脸型拟合](#从立绘到头部模型)
 
-[看网格高亮](#接手生成模型)　·　[看领口返修](#动作中的领口返修)　·　[看材质试光](#技术美术)
+- **[Character Reference Sheets · 角色设定集](skills/character-reference/SKILL.md)**　从一张原画生成[全套角色设定集](skills/character-reference/references/techniques.md#register)。已有整套设定集时，整理好直接使用。
+- **[Character Modeling · 角色建模](skills/character-modeling/SKILL.md)**　角色特化的手工建模，制作头脸、身体、手足、[头发](skills/character-modeling/references/techniques.md#strand)、服装和配饰。
+- **[Mesh Assessment · 网格体评估](skills/daps-mesh-assessment/SKILL.md)**　评估网格结构、面数、布线和[变形表现](skills/daps-mesh-assessment/references/techniques.md#salvage)。接手模型时可判断哪些部分能沿用。
+- **[Base Mesh Fitting · 素体拟合](skills/daps-base-mesh-fitting/SKILL.md)**　用现有头身匹配目标脸型、骨段和轮廓，检查颈口与表情。[用同一原头比较拟合方案](skills/daps-base-mesh-fitting/references/techniques.md#face)
+- **[General Modeling · 通用建模](skills/daps-general-modeling/SKILL.md)**　[手工建模](skills/daps-general-modeling/references/techniques.md#block)的全局兜底，可独立制作各类物件，也可与其他 Skill 混合使用。
 
-- **[拓扑优化](skills/daps-topology-optimization/SKILL.md)**　检查走线、密度和新增三角面，比较改线前后的变形。[固定骨架和姿势测折角](skills/daps-topology-optimization/references/techniques.md#pose)
-- **[网格纠错](skills/daps-mesh-repair/SKILL.md)**　高亮退化面、交穿和断边，在副本试修并复扫。[区分设计开口与破洞](skills/daps-mesh-repair/references/techniques.md#scan)
-- **[UV 与纹理](skills/daps-uv-texture/SKILL.md)**　切缝、展开、补绘图集，追查错位、接缝和动作中的纹样变形。[分清几何拉伸与图案滑移](skills/daps-uv-texture/references/techniques.md#strain)
-- **[TA 技术美术](skills/daps-technical-art/SKILL.md)**　试光、分区着色、烘焙和渲染特调，分别控制脸、眼、头发、衣料与配件。[只变一个条件看效果](skills/daps-technical-art/references/techniques.md#same)
+#### 网格与画面
 
-### 绑定与表演
+[看网格高亮](#接手生成模型)　·　[看材质试光](#技术美术)
 
-[看两种回望和衣发跟随](#回望与衣发跟随)　·　[看 Live2D 表情](#live2d-表情)
+- **[Retopology · 拓扑优化](skills/daps-topology-optimization/SKILL.md)**　把网格拓扑成[干净的四边面](skills/daps-topology-optimization/references/techniques.md#flow)。
+- **[Mesh Repair · 网格纠错](skills/daps-mesh-repair/SKILL.md)**　高亮退化面、交穿和断边，在副本试修并复扫。[区分设计开口与破洞](skills/daps-mesh-repair/references/techniques.md#scan)
+- **[UV & Textures · UV 与纹理](skills/daps-uv-texture/SKILL.md)**　切缝、展开、补绘图集，追查错位、接缝和动作中的纹样变形。[分清几何拉伸与图案滑移](skills/daps-uv-texture/references/techniques.md#strain)
+- **[Technical Art · 技术美术](skills/daps-technical-art/SKILL.md)**　试光、分区着色、烘焙和渲染特调，分别控制脸、眼、头发、衣料与配件。[对比试光效果](skills/daps-technical-art/references/techniques.md#same)
 
-- **[骨骼与蒙皮](skills/daps-rigging/SKILL.md)**　设骨位、轴向、IK 和权重，检查衣袖粘连、肩部塌陷和手腕扭曲。[查跨层权重](skills/daps-rigging/references/techniques.md#layer)
-- **[三维动作](skills/daps-animation/SKILL.md)**　设计关键姿势和节奏，迁移动作后核对接触点与落脚。[按臂长迁移手腕目标](skills/daps-animation/references/techniques.md#reach)
-- **[衣发跟随](skills/daps-secondary-motion/SKILL.md)**　给长发、袖摆、裙摆和挂件加跟随，查急停回弹和穿插。[侧发钻肩时分层回放](skills/daps-secondary-motion/references/techniques.md#isolate)
-- **[Live2D](skills/daps-live2d/SKILL.md)**　独立处理二维分层、遮罩、网格关键形、参数联动与运行包复播。[眨眼时检查中间关键形](skills/daps-live2d/references/techniques.md#rig)
+#### 绑定、动作与物理
 
-## 制作实测
+- **[Rigging & Skinning · 骨骼与蒙皮](skills/daps-rigging/SKILL.md)**　设骨位、轴向、IK 和权重，检查衣袖粘连、肩部塌陷和手腕扭曲。[查跨层权重](skills/daps-rigging/references/techniques.md#layer)
+- **[3D Animation · 三维动作](skills/daps-animation/SKILL.md)**　设计关键姿势和节奏，迁移动作后核对接触点与落脚。[按臂长迁移手腕目标](skills/daps-animation/references/techniques.md#reach)
+- **[Physics Tuning · 物理调试](skills/daps-physics-tuning/SKILL.md)**　给头发、服装和需要物理支持的配饰调试[动骨、布料模拟和碰撞](skills/daps-physics-tuning/references/techniques.md#solve)。
+
+### Live2D
+
+[看 Live2D 表情](#live2d-表情)
+
+- **[Live2D · 二维角色制作](skills/daps-live2d/SKILL.md)**　独立处理二维分层、遮罩、网格关键形、参数联动与运行包复播。[眨眼时检查中间关键形](skills/daps-live2d/references/techniques.md#rig)
+
+## 制作案例
 
 ### 技术美术
 
-**夏菲的衣服有了织纹，嘴线却快看不见了。** 为了找出原因，先固定原灯、相机和着色方式，单独修正嘴周、皮肤纹理和法线。对照下图的嘴角、鼻梁和脸颊，可以看到这一步在换灯之前做了什么。
+标准版给夏菲加了布料织纹和皮肤细节，但嘴唇看起来像涂了口红。特调版保留衣服和配件的材质，减轻嘴周的红色和皮肤纹理。对比时，灯光和机位都没动。
 
 ![夏菲正面近景。左侧为 TA03，右侧在相同灯光下保留嘴线、减轻鼻梁高光和嘴周红晕](assets/showcase/skin.jpg)
 
@@ -69,68 +95,27 @@ DAPS 是一套让创作者和 AI 协作制作角色的技能与工具。拿一�
 
 ![TA04 同一正面机位下的正面主光、侧光与逆光](assets/showcase/lighting.jpg)
 
-[TA 专项](skills/daps-technical-art/SKILL.md)保留四种做法。**TA01** 用头部试片排查原色、法线和透明层，**TA02** 保留轻度卡通明暗，**TA03** 把皮肤、衣料和金属分开烘焙与着色，**TA04** 继续调肤质、虹膜、银发和布光。这里确认的是 Blender 静帧效果，进引擎和连续动作要另测。
+[TA Skill](skills/daps-technical-art/SKILL.md) 里的 **TA01** 用于试光和检查缺图、错色、透明层。首图里的 **TA02** 适合轻度调整，**TA03** 适合需要看清织纹和金属细节的近景，**TA04** 可以单独调肤质、眼神和灯光。这里展示的是 Blender 静帧。
 
 ### 从立绘到头部模型
 
-**先画清楚侧面，再决定发束怎么分。** 桐敷沙子的头部参考保留了六个视角。正面看刘海分缝，侧面看眼尾和鬓角的空隙，顶视图看发束从哪里长出来。右边的拆解图把发顶、刘海、侧发和后发分开，方便逐件制作。
+桐敷沙子的刘海在正面挡住了鬓角。做 3D 时，需要知道鬓角和眼尾相隔多远，发束从头顶哪里长出来。左边的六视图用来对位置，右边把头发拆开，方便分束建模。
 
 ![桐敷沙子头部六视图和发型内外层拆解](assets/showcase/reference.jpg)
 
-**有合适的素体，可以保留原来的绑定。** 下图从左到右依次是目标神态、Willa 原头、多视角联合拟合。先看眼裂、嘴角和下颌，再用侧脸、闭眼和低头姿势复查。
+这张脸是从现成的 Willa 头模自动化拟合出来的。左边是目标原画，中间是原头，右边是用多个视角共同约束脸型后的结果。
 
 ![原画、Willa 原型、联合拟合结果三栏同屏对照](assets/showcase/face.png)
 
 这一例比较了四种拟合方法。沿正面下颌轮廓取十个高度测量，下颌轮廓的均方根误差从 **3.29 像素降至 1.13 像素**。模型沿用了原 UV、骨轴和权重。斜侧眼部仍有偏差，这个数字只说明下颌的贴合程度。
 
-**手工建模接着做发型。** 角色建模先定主束走向和遮挡范围，手工建模再调控制网。下图是发型 R9 的侧面、正面和斜侧面。脸型已确认，发型仍在复核。
-
-![手工发型 R9 的三视角实渲，可以比较靠近脸颊的两级鬓角和发饰](assets/showcase/hair.jpg)
-
-<details>
-<summary>看鬓角线框与局部返修的取舍</summary>
-
-![R8 与 R9 双侧控制网对照，单独显示两束鬓发](assets/showcase/hair-wire.png)
-
-旧版的长束在眼尾高度突然变窄。把这一段接顺后，侧面 80 个采样点的平均绝对偏差从 5.78 mm 降至 1.46 mm。但另一套覆盖全发型的 92 点检查从 2.87 mm 变成 3.05 mm，额前鼓度和冠部两侧还要再看。
-
-[查清实际改到哪一束](skills/character-modeling/references/techniques.md#hair) · [检查共用截面与扭折](skills/daps-manual-modeling/references/techniques.md#strand-proof)
-
-</details>
-
 ### 接手生成模型
 
-**网格高亮以后，先看相交的两层各是什么。** 下图用 Tripo 和混元的两份角色模型做检查。黄色圆环定位到贴图上的问题，隔离相邻面后，黄色线段显示实际交线。腰饰嵌进衣料和本来就要搭接的包边，处理方式不同。
+用网格纠错 Skill 检查 Tripo 和混元生成的两份模型。左边的黄圈标出问题位置，隔离相邻面后，黄线标出网格相交的地方。腰饰陷进了衣服需要修，原本就要搭接的包边则可以保留。
 
 ![Tripo 与混元的腰饰和包边，分别展示贴图定位与隔离后的网格交线](assets/showcase/mesh.png)
 
 这条路线先评估可复用的部分，再在副本里修网、复查 UV。可编辑源网格优先保留四边面，非必要不用三角面。目标引擎需要三角化时，在导出副本上做并复测动作。
-
-### 回望与衣发跟随
-
-**同样是回头看一眼，犹豫和果断差在哪？** 在同一份 R06 模型上，先错开头和肩的起动时间，再逐层打开袖摆、长发与后裙的跟随。下图按两段动作的起点对齐，能看到同一时刻的转身进度。
-
-![同一角色的犹豫回望和果断回望并排试播](assets/showcase/motion.png)
-
-<details>
-<summary>看全身绑定、肘部改线和长发穿裙排查</summary>
-
-![全身绑定检查界面，左侧显示骨架，右侧比较两种走线下的肘部折角](assets/showcase/rig.png)
-
-- **绑定**　64 根控制骨和对应的变形骨分开。重开后检查 325 帧，同一处肘部改线在垂手时折角减小，屈肘时反而增大。两种姿势都要保留。
-- **衣发跟随**　调整后裙方向和活动余量，再逐帧检查。长发与后裙疑似相交的面从最多 376 对降到最多 2 对。继续追查发现，16 个标为裙装的面实际连接着发束。把 32 个点改绑回发梢后，这一组候选归零。
-
-[复查变形](skills/daps-topology-optimization/references/techniques.md#pose) · [分层重放跟随](skills/daps-secondary-motion/references/techniques.md#isolate)
-
-</details>
-
-### 动作中的领口返修
-
-**领口上的紫色细边，怎么一转身就变成了宽带？** 左右都是第 329 帧。看金属扣下方，沿着紫边一直看到腋下。这个案例只调整了 133 个点的蒙皮权重，网格、UV、动作和 12 张贴图都保持原样。
-
-![第 329 帧同一机位的领口。左侧紫边拉宽，右侧调整权重后变细](assets/showcase/collar.jpg)
-
-复播 421 帧，受影响领边的最大拉伸从 **12.393 倍降至 1.879 倍**。调整前的峰值在第 329 帧，调整后在第 328 帧。右手和左袖仍有各自的拉伸、压缩问题。
 
 ### Live2D 表情
 
@@ -171,7 +156,7 @@ python -I -B -X utf8 skills/daps/scripts/bus.py plan dynamic-uv --stage P09
 | --- | --- |
 | 只有一张立绘，没有模型 | 角色建模 · [先确定相机与比例](skills/character-modeling/references/techniques.md#camera) |
 | 耳前鬓角没改，耳后反而动了 | 角色建模 · [核对真正被修改的发束](skills/character-modeling/references/techniques.md#hair) |
-| 转身急停后鬓角甩进脸里 | 衣发跟随 · [分层重放并比较时间轨迹](skills/daps-secondary-motion/references/techniques.md#isolate) |
+| 转身急停后鬓角甩进脸里 | 物理调试 · [分层重放并比较时间轨迹](skills/daps-physics-tuning/references/techniques.md#isolate) |
 
 [离线制作台](skills/daps/references/project.md#使用离线制作台)分别记录制作、专项复核和创作者确认。比如左肘的权重改过，下一次打开工程就知道还要回看袖口屈肘。下图由仓库内的[示例计划](skills/daps/assets/project-plan.example.json)导出。
 
@@ -203,16 +188,18 @@ python -I -B -X utf8 scripts/release.py
 
 ## 使用范围
 
-DAPS 自有内容对个人非商业使用全部免费。用这套方案接单、制作付费资产或用于团队商业生产，请先另行办理商业授权。独立适用开放许可的组件、第三方工具和素材遵循各自许可，详见[随附组件与外部资料](THIRD_PARTY_NOTICES.md)。
+**个人使用 DAPS 的全部内容都免费，包括商用。** 你可以接委托、出售自己制作的模型，或把角色用在自己发行的游戏里，无需另购 DAPS 授权。
+
+团队、工作室和企业使用 DAPS 进行商业生产，需另行授权。这些说明适用于 DAPS 自有内容。独立许可的组件、第三方工具和素材遵循各自条款，详见[随附组件与外部资料](THIRD_PARTY_NOTICES.md)。
 
 ## 赞助
 
-如果 DAPS 帮你完成了第一个角色，或者少返工了一次，欢迎通过[爱发电](https://ifdian.net/a/MTTTsir)或下方收款码支持后续开发。金额随意，感谢支持。
+如果你觉得这个项目的前景有潜力，或者帮助到了你的创作，可以通过微信、支付宝 或[爱发电](https://ifdian.net/a/MTTTsir)赞助支持后续的开发。金额随意，量力而行，先照顾好自己。谢谢。
 
 | 微信 | 支付宝 |
 | :---: | :---: |
 | [<img src="assets/support/wechat.png" alt="微信赞助 DAPS，点击查看大图" width="232">](assets/support/wechat.png) | [<img src="assets/support/alipay.png" alt="支付宝赞助 DAPS，点击查看大图" width="232">](assets/support/alipay.png) |
 
-点击图片可查看大图。赞助完全自愿，不影响个人使用，也不包含商业授权或付费服务。请勿在 Issues 中公开付款截图或个人信息。
+点击收款码可以放大。赞助完全自愿，与团队商用授权和付费服务分开。请勿在 Issues 中公开付款截图或个人信息。
 
-[返回顶部](#daps)
+[返回顶部](#daps) · [English](README.en.md) · DAPS by MTTT.sir

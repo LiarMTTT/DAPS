@@ -1,4 +1,4 @@
 interface:
-  display_name: "DAPS 子技能 · UV 拆分与纹理补全"
-  short_description: "按部位拆 UV、新绘或补绘，复查跨缝取样、动作拉伸与导出后的材质"
-  default_prompt: "用 $daps-uv-texture 接手当前模型，保留已确认区域，完成需要的 UV 拆分和纹理补全，在 Blender 复核接边与光照。有动作时逐帧检查拉伸，再按指定平台回读。"
+  display_name: "UV & Textures · UV 与纹理"
+  short_description: "展开 UV、补绘纹理、检查动作拉伸 · Unwrap, paint and check seams"
+  default_prompt: "用 $daps-uv-texture 接手当前模型，保留已确认区域，完成需要的 UV 拆分和纹理补全，在 Blender 复核接边与光照。有动作时逐帧检查拉伸，再按指定平台回读。 / Keep approved regions intact. Check UVs and texture seams, then replay motion and verify the target import."

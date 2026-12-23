@@ -1,0 +1,46 @@
+---
+name: daps-rigging
+description: Build or inspect Blender character rigs, IK controls, skin weights and export skeletons for animation, Unreal Engine or VRChat.
+metadata:
+  version: "0.2.0"
+  parent: daps
+---
+
+# Rigging & Skinning · 骨骼与蒙皮
+
+[简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
+
+Take over at P11. Work on an authorized copy. Preserve the project, rig, actions, UVs, textures, locked groups and shape keys. Separate edit, test and export paths as the project specifies. For diagnosis, return observations, causes and proposed corrections only.
+
+Disable secondary motion. Test pivots, weights and helper bones separately in a fixed pose. Check the body first, then add clothing one layer at a time. If the fold persists with sound binding, use the same motion for a P08 topology sample. The destination determines permitted influences and export bones.
+
+[Joint centers](references/techniques.en.md#center) · [Volume loss](references/techniques.en.md#volume) · [Weight leakage](references/techniques.en.md#layer) · [Export bones](references/techniques.en.md#export) · [Rig presets](references/techniques.en.md#profile). See [library routing](../daps/references/knowledge.en.md) or run `python -I -B -X utf8 scripts/bus.py kb --task rig-check --lang en` from DAPS.
+
+## Build or inspect the rig
+
+1. Read the P08 rest pose, mesh correspondence, landmarks, character sides, units and facing. Record motion limits, protected areas, influence cap and test actions. Reproduce a failure on the matching rig first.
+2. Place the root, pelvis, spine, neck, head and limb joints. Add required fingers, twists, sleeves, hair and helpers. Record heads, tails, axes, parenting, constraint spaces and root motion. Rotate along each long axis and verify the actual mirrored direction. Transform neighboring axes to a common space before comparing them.
+3. Separate animation controls and export deform bones. Establish membership from parts, geometry on both sides and existing selections. List allowed bones for each region before blending. Clear unweighted points, cross-side leakage and unrelated influences. Normalize to the target limit while preserving protected weights and groups.
+4. For an independent, unbound single mesh, [bind_copy.py](scripts/bind_copy.py) takes explicit bones and vertex weights and builds FK controls, deform bones, constraints and skinning. Existing rigs, drivers, shape keys, shared data, non-identity transforms or modifier stacks need a copy adapted to the original dependencies. Validate those separately.
+
+## Presets with IK
+
+For Unreal Engine, VRChat or animation follow [presets and handoff](references/presets.md). All three need movable hand and foot targets and elbow and knee poles. Make separate destination copies from the same master. Keep actions and distinguish controls from output bones. For third-party rigs, confirm sides, chains, axes and reference pose. Require an explicit mapping before pairing.
+
+Use the original FK check for FK rigs. Send IK curves and limb solving to [3D Animation](../daps-animation/SKILL.en.md). Send hair and clothing response to [Physics Tuning](../daps-physics-tuning/SKILL.en.md).
+
+## Isolate the cause
+
+| Symptom | Inspect | Retest |
+| --- | --- | --- |
+| Reversed limb or twisted wrist | Rest axes, constraint spaces, inheritance, double transforms | Hold weights fixed. Rotate one joint locally and change one pose parameter at a time. |
+| Arm pulls the waist or legs cross-drive | Region, opposite-side weights and parent | Compare vertex IDs, effective bones and travel. Watch head and waist during arm motion and the support leg during a lift. |
+| Stuck armhole, sleeve sweeping a skirt, exposed skin | Body, bands, sleeve, cuff and trim separately | Match poses and compare axes, transition weights and follow-through. Inspect all sides and close-ups. Keep initial contacts separate from new face pairs. |
+| Toes below ground or foot slide | Lowest sole height separately from support-point travel | Tune liftoff and landing order, then check intermediates, worst frame and reset. Test shoe swaps and shared foot controls separately. |
+| Sharp compression fold with sound pivots and weights | Loop spacing, seams and garment allowance | Compare local flow under the same motion. Send mesh changes to topology and retest UVs, weights, keys and materials. |
+
+## Handoff
+
+Test single bones from rest, then arms down, halfway, horizontal, overhead, bent elbows, wrist rotation and reset. Add hips, knees, soles, fingers and props as required. Keep the camera, time and action fixed with physics off. Save improvements and regressions. Judge intersection reports against designed contact, visibility and occlusion.
+
+Use [rig verification](references/verification.md). Return mapping, source and candidate hashes, joint tests, region lists, full motion and faulty frames. In a clean import check textures, coordinates, joints, weights, duration, motion and reset. List tested and missing A01–A08 cases and leave untested targets pending. The artist decides visual acceptance.

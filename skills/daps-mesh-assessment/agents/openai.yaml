@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mesh Assessment · 网格体评估"
+  short_description: "评估网格结构、面数、布线与变形 · Assess meshes and deformation"
+  default_prompt: "用 $daps-mesh-assessment 只读评估当前网格体的结构、布线与形变。 / Assess the current mesh and its deformation without editing."

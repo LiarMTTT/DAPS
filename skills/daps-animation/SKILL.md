@@ -1,25 +1,29 @@
 ---
 name: daps-animation
-description: 为已绑定的 3D 角色制作、衔接或检查可编辑动作。用于 Blender 手工 K 帧、动作曲线、抬臂和回望表演、手脚 IK、接地、动作迁移及同一动作的 GLB 或 FBX 回放对照。分开诊断骨架、插值、接触与目标端差异。
+description: 3D Animation · 三维动作。为已绑定的 3D 角色制作、衔接或检查可编辑动作。用于 Blender 手工 K 帧、动作曲线、抬臂和回望表演、手脚 IK、接地、动作迁移及同一动作的 GLB 或 FBX 回放对照。分开诊断骨架、插值、接触与目标端差异。 Animate a rigged 3D character in Blender. Check keyframes, IK, contacts, retargeting and GLB or FBX playback.
 metadata:
   version: "0.2.0"
   parent: daps
 ---
 
-# 三维角色动作
+# 3D Animation · 三维动作
 
-**本专项的[实作方法](references/techniques.md)**　按时间锚定接地和握持，先关跟随检查主动作。跨体型时分开校准根运动、手脚可达和节奏，重导后仍按相同时间比较。
+**简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
+
+本专项负责主动作、节奏和接触。头发、服装及活动配饰的动骨与模拟交给[物理调试](../daps-physics-tuning/SKILL.md)，禁止用顶点或形态键动画替代物理。
+
+**本专项的[实作方法](references/techniques.md)**　按时间锚定接地和握持，先关物理检查主动作。跨体型时分开校准根运动、手脚可达和节奏，重导后仍按相同时间比较。
 
 按问题选读　[从接触事件排关键姿势](references/techniques.md#curve) · [跨比例迁移动作](references/techniques.md#reach) · [验证交付动作的时间与落点](references/techniques.md#playback)。
 
-**主动作与接触**　先关掉衣发跟随，对照支撑脚、握持锚点和转身前后帧。跨体型迁移先核参考姿态与骨长，分开记录漂移和原动画的节奏问题。需要其他工序时再查[知识路由](../daps/references/knowledge.md)，可从总技能目录运行 `python -I -B -X utf8 scripts/bus.py kb --task motion-check`。
+**主动作与接触**　先关掉物理调试，对照支撑脚、握持锚点和转身前后帧。跨体型迁移先核参考姿态与骨长，分开记录漂移和原动画的节奏问题。需要其他工序时再查[知识路由](../daps/references/knowledge.md)，可从总技能目录运行 `python -I -B -X utf8 scripts/bus.py kb --task motion-check`。
 
 先读角色用途、已确认的表演、动作范围、控制器版本、源动作与目标环境。用途不明时保留选择。诊断只读，制作在独立副本进行。沿用项目缓存和输出目录，保护原始动作、形态键、静态网格和权重。
 
 ## 表演和衔接
 
 1. 分清原创关键姿势、已有动作清理、重定向和程序化目标。记录帧率、单位、根运动、支撑时段、接触物与回零要求。已有角色先看[动画和引擎预设](../daps-rigging/references/presets.md)。不要把原有 FK 动作直接挂到 IK 副本。
-2. 先关闭附加跟随，排预备、起势、接触、停顿、收势和余量。抬臂先看重心、肩、肘、腕、掌指的先后，再看袖口。回望先比较头、肩与身体启动顺序，控制停顿和超调。未绑定眼神或表情时说明缺口。
+2. 先关闭物理解算，排预备、起势、接触、停顿、收势和余量。抬臂先看重心、肩、肘、腕、掌指的先后，再看袖口。回望先比较头、肩与身体启动顺序，控制停顿和超调。未绑定眼神或表情时说明缺口。
 3. 用姿势剪影和原速播放看意图。对同一姿势做节奏对照时保留共同的起止和关键姿势。每段交界既要位置连续，也要检查速度、角速度、衣摆余振与手脚接触。停住才把切线拉平，持续运动要保留速度。单独检查最后一帧接下一段第一帧时是否重复停留。
 4. 主动作保留原生稀疏关键帧和可编辑曲线。[motion_curves.py](scripts/motion_curves.py) 处理非等间隔通道、插值与参考系转换。旋转先消除跨周跳变和四元数符号反转，中间帧仍要看肩肘与手腕的实际轨迹。线性对照沿用完全相同的键和时刻。加速度用于定位急变，不能替人判断表演自然度。
 
@@ -31,4 +35,4 @@ metadata:
 
 ## 交回
 
-按[主动作检查](references/verification.md)交回原件和候选摘要、实际曲线、首个异常及峰值、原速和慢放入口。需要衣发时交给[分层跟随](../daps-secondary-motion/SKILL.md)，再把最终同版文件导出到干净工程，核对帧率、偏移、骨名、材质、网格、蒙皮与回零。保留视觉判断与平台实测的边界。
+按[主动作检查](references/verification.md)交回原件和候选摘要、实际曲线、首个异常及峰值、原速和慢放入口。需要衣发时交给[物理调试](../daps-physics-tuning/SKILL.md)，再把最终同版文件导出到干净工程，核对帧率、偏移、骨名、材质、网格、蒙皮与回零。保留视觉判断与平台实测的边界。

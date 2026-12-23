@@ -1,12 +1,14 @@
 ---
 name: daps-live2d
-description: 制作、接手和返修 Live2D 角色。适用于从已确认的设定交接分层 PSD、核对素材挂接与遮罩、规划网格关键形、制作试播动作、诊断眨眼口型和转头问题、复查导出及运行包。只画 L01–L05 静态参考时使用 character-reference。
+description: Live2D · 二维角色制作。制作、接手和返修 Live2D 角色。适用于从已确认的设定交接分层 PSD、核对素材挂接与遮罩、规划网格关键形、制作试播动作、诊断眨眼口型和转头问题、复查导出及运行包。只画 L01–L05 静态参考时使用 character-reference。 Make or repair Live2D layers, masks, keyforms, expressions and parameter motion. Verify runtime exports and playback.
 metadata:
   version: "0.1.1"
   parent: daps
 ---
 
-# Live2D 角色制作与返修
+# Live2D · 二维角色制作
+
+**简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
 
 **本专项的[实作方法](references/techniques.md)**　从出错姿势回查图层、遮罩和关键形，再把运行包引用与实际播放分开。二维角色按自身参数和画布复核。
 

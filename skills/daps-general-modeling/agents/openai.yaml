@@ -1,0 +1,4 @@
+interface:
+  display_name: "General Modeling · 通用建模"
+  short_description: "独立建模或与其他专项混用 · General modeling and fallback"
+  default_prompt: "用 $daps-general-modeling 按现有尺寸与参考建模，保留其他专项已完成的部分。 / Model the object to scale and preserve work from the other Skills."

@@ -1,4 +1,0 @@
-interface:
-  display_name: "DAPS · 模拟人工建模"
-  short_description: "在 Blender 分步起网、挤出与修形，核对选区、截面和局部前后变化"
-  default_prompt: "用 $daps-manual-modeling 复核目标部件的真实选区和截面，在授权范围内局部试做，交回改动、保护区和回退点。"

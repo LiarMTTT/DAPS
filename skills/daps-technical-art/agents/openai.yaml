@@ -1,4 +1,4 @@
 interface:
-  display_name: "DAPS · 技术美术"
-  short_description: "为角色试光、分区着色与烘焙，保留四套方案，按同机位对照定位材质与灯光问题"
-  default_prompt: "用 $daps-technical-art 在副本上对照角色受光，保留已有服饰质感，先查清脸部明暗变化来自哪一层。"
+  display_name: "Technical Art · 技术美术"
+  short_description: "试光、转换 NPR + PBR 材质并对照渲染 · Compare shading and lighting"
+  default_prompt: "用 $daps-technical-art 在副本上对照角色受光，保留已有服饰质感，先查清脸部明暗变化来自哪一层。 / Compare lighting on a copy. Keep the garments intact and isolate the layer changing the face."

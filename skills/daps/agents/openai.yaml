@@ -1,4 +1,4 @@
 interface:
-  display_name: "DAPS · 数字美术制作总技能"
-  short_description: "按症状查询内置知识库，分配角色造型、拟合、网格、材质与动作等专项"
-  default_prompt: "用 $daps 看看哪些资产可以直接做，哪几处值得优先投入。说明可省工序和风险，制作深度与顺序由我决定。"
+  display_name: "DAPS · 数字艺术生产管线"
+  short_description: "选择制作工序，查询方法和项目进度 · Route work and track revisions"
+  default_prompt: "用 $daps 看看哪些资产可以直接做，哪几处值得优先投入。说明可省工序和风险，制作深度与顺序由我决定。 / Show what can be made with our assets, what to prioritize and which steps we can skip."

@@ -1,12 +1,14 @@
 ---
 name: daps-base-mesh-fitting
-description: 在 Blender 中登记和拟合可编辑的标准素体。用于 Anime 体型对照、身高与关节中心校准、控制笼修形、按角色设定拟合脸型与眉眼口鼻、多视角对照、头身分件接头与焊接、衔接曲线拟合、面角 UV 和边界法线配对、原材质校验、眼口形态键、关节屈伸与体素肌肉复测。支持从已授权的无头素体独立建样、重开核对和交回 DAPS，不代签美术验收。
+description: Base Mesh Fitting · 素体拟合。在 Blender 中登记和拟合可编辑的标准素体。用于 Anime 体型对照、身高与关节中心校准、控制笼修形、按角色设定拟合脸型与眉眼口鼻、多视角对照、头身分件接头与焊接、衔接曲线拟合、面角 UV 和边界法线配对、原材质校验、眼口形态键、关节屈伸与体素肌肉复测。支持从已授权的无头素体独立建样、重开核对和交回 DAPS，不代签美术验收。 Fit a reusable body or head to reference views. Check proportions, facial identity, neck seams, UVs, rig, shape keys and joint motion.
 metadata:
   version: "0.3.0"
   parent: daps
 ---
 
-# 标准素体拟合
+# Base Mesh Fitting · 素体拟合
+
+**简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
 
 **本专项的[实作方法](references/techniques.md)**　先记录单位、静置骨架、接口和点序。用同版截面校准体型，脸型只试局部深度。缺映射时保留源件，另测转移结果。
 
@@ -36,6 +38,6 @@ metadata:
 ## 遇到失败
 
 - 原件不匹配、骨点或左右不明、颈口分支、形变互相驱动时，停在登记与定位。建立经过核对的中性副本后另开计划。不要按最近顶点跨眼睑、唇缘、指缝或不同模板搬运编号。
-- 变形异常时，分开看静置形状、环线、骨轴、原始蒙皮和约束。每次只改一个条件。试动后检查整段受力区，不能只看接口距离。布线练习转到[多标准肌肉网格](../daps-manual-modeling/references/muscle-flow.md)，蒙皮和控制器转到[骨架与权重](../daps-rigging/SKILL.md)。
+- 变形异常时，分开看静置形状、环线、骨轴、原始蒙皮和约束。每次只改一个条件。试动后检查整段受力区，不能只看接口距离。布线练习转到[多标准肌肉网格](../character-modeling/references/muscle-flow.md)，蒙皮和控制器转到[骨架与权重](../daps-rigging/SKILL.md)。
 - 换网、焊接、拆缝或改变点序时，另开拓扑版本并刷新所有对应关系。检查[UV 与纹理](../daps-uv-texture/SKILL.md)和后续动作。已确认的资产和用户前台工程保持原状。
 - 自动结果只允许 `needs_visual_review`，签收为空。静态拟合、造型、身份、完整动作、贴图、目标端和再分发资格各自记录。内部量具不进入展示工程，通用技能内不放外购网格和讲解图。

@@ -1,4 +1,4 @@
 interface:
-  display_name: "角色建模"
-  short_description: "从想法、立绘或现成模型起步，统筹角色造型、拟合、分件和返修复核"
-  default_prompt: "使用 $character-modeling 按现有输入起步，先查头身和发型轮廓，再分配拟合与局部建模，核对返修目标和实际变化。"
+  display_name: "Character Modeling · 角色建模"
+  short_description: "手工制作角色的头脸、身体、头发和服装 · Model characters by hand"
+  default_prompt: "用 $character-modeling 按设定直接制作或修改角色网格。 / Build or edit the character mesh from these references."

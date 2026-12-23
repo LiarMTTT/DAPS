@@ -1,4 +1,0 @@
-interface:
-  display_name: "DAPS · 模型接手评估"
-  short_description: "按用途与实际动作评估模型，比较局部修补、保形重铺、重新起模和暂停投入的成本"
-  default_prompt: "用 $daps-model-assessment 只读评估这份模型。按计划动作检查所有变形区，列出值得保留的部分，比较修补、重铺和重新起模。"

@@ -1,12 +1,14 @@
 ---
 name: daps-technical-art
-description: 为角色做 Blender 技术美术试光、NPR 与 PBR 分区着色、材质烘焙和渲染特调。用于 TA01 至 TA04 方案选择、已有材质还原、光照和贴图问题定位、同机位单项对照与文件核验。仅有设定图时先确定试片和缺失输入。
+description: Technical Art · 技术美术。为角色做 Blender 技术美术试光、NPR 与 PBR 分区着色、材质烘焙和渲染特调。用于 TA01 至 TA04 方案选择、已有材质还原、光照和贴图问题定位、同机位单项对照与文件核验。仅有设定图时先确定试片和缺失输入。 Convert character materials to NPR + PBR in Blender, test lighting, diagnose shading, bake textures and compare same-camera renders with TA01–TA04.
 metadata:
   version: "0.2.0"
   parent: daps
 ---
 
-# DAPS · 技术美术
+# Technical Art · 技术美术
+
+**简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
 
 **本专项的[实作方法](references/techniques.md)**　沿用选定的 TA 档位与色彩管理。把原法线、受限法线试片和全着色分开比较，轮换侧光与眼睑状态。描边和透明通道先读当前 Shader。
 

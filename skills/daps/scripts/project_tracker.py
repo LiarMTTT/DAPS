@@ -14,6 +14,7 @@ import json
 from math import floor, isfinite
 import re
 
+from daps_names import owner as canonical_skill
 from project_store import fingerprint, relative_name
 
 SCHEMA = "daps.project.1"
@@ -110,6 +111,7 @@ def item_spec(row, skills):
     identifier(row["id"])
     for key in ("track", "part", "action", "skill"):
         text(row[key], key)
+    row = dict(row,skill=canonical_skill(row["skill"]))
     require(row["skill"] in skills, "未知专项　" + row["skill"])
     gates = strings(row["gates"], "验收要求")
     require(set(gates) <= GATES.keys(), "验收项可选 " + "、".join(GATES))
@@ -302,7 +304,7 @@ def _delivery(state, row, rows, event, files, handback):
     receipt = {}
     if "receipt" in event:
         from project_receipts import collect_receipt
-        receipt = collect_receipt(files.root, event["receipt"], row["skill"], handback)
+        receipt = collect_receipt(files.root, event["receipt"], canonical_skill(row["skill"]), handback)
         require(receipt["status"] in ("needs_visual_review", "needs_playback_review",
                                       "recommendation_only", "pass"),
                 "本次交回仅为待查计划、证据不足或失败记录，不能登记为已制作。请登记意见或返修")

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import unicodedata
+import daps_names as aliases
 from functools import lru_cache
 
 try:
@@ -83,7 +84,11 @@ def path_for(page):
     return 'references/library/' + page['path']
 
 
-def stage_hint(stage):
+def stage_hint(stage,task=None):
+    if task in ('mesh','shape-review'):
+        return dict(stage=stage, title='通用建模', page='../daps-general-modeling/references/techniques.md',
+                    action='按物件尺寸建立主体和接口，局部起网、挤出、桥接或开孔。混用专项时共享尺度和保护区。',
+                    check='比较轮廓、厚度、装配间隙和可动范围。', evidence='method')
     cfg = route_map()['stages'][stage]
     _, pages = catalog()
     page = pages[stage]
@@ -103,7 +108,7 @@ def for_plan(task, start=None, stage=None):
                       'base':'P04', 'model':'P02'}
             stage = origin.get(start, options[0])
         need(stage in options, '阶段与工序不匹配')
-        return dict(stage_hint(stage), query='kb --task '+task+' --stage '+stage)
+        return dict(stage_hint(stage,task), query='kb --task '+task+' --stage '+stage)
     except (ValueError, OSError, KeyError, TypeError) as err:
         return dict(available=False, reason=str(err))
 
@@ -167,7 +172,8 @@ def navigation(owners):
         ui = (DAPS.parent/name/'agents/openai.yaml').read_text(encoding='utf8')
         label = re.search(r'(?m)^  display_name: "(.+)"$',ui)
         need(label, '缺少名称 '+name)
-        names[name] = label[1].split(' · ')[-1]
+        need(label[1] == aliases.LABELS[name], '名称与路由不一致 '+name)
+        names[name] = label[1]
     need(methods is not None,'缺少实作方法模块')
     guide=methods.projection(DAPS.parent,owners,cfg['tasks'],*catalog())
     return dict(stages=cfg['stages'],tasks=cfg['tasks'],owners=owners,names=names,**guide)
@@ -183,6 +189,8 @@ def validate(owners):
         read(f,index['files'])
     view = local('打开知识库.html').read_text(encoding='utf8')
     block = re.search(r'<script type="application/json" id="daps-navigation">(.*?)</script>',view)
+    need(set(owners.values()) == set(aliases.DEFAULT) and
+         all(owners.get(t)==s for s,t in aliases.DEFAULT.items()), 'Skill 名称与默认工序不一致')
     nav = navigation(owners)
     need(block and json.loads(block[1]) == nav, '离线导航与当前专项或路由不一致')
     for task, stages in cfg['tasks'].items():
@@ -300,7 +308,7 @@ def result(state, **kw):
 def choice(task, stage, owners, trigger=()):
     skill = owners[task]
     present = (DAPS.parent/skill/'SKILL.md').is_file()
-    return dict(task=task, skill=skill, installed=present, stage=stage, matched=list(trigger),
+    return dict(task=task, skill=skill, display_name=aliases.LABELS[skill], installed=present, stage=stage, matched=list(trigger),
                 method=practice(skill,task,stage,brief=True) if present else None,
                 skill_path=('../'+skill+'/SKILL.md' if skill!='daps' else 'SKILL.md') if present else None,
                 plan='plan '+task+(' --stage '+stage if stage else ''))
@@ -311,6 +319,9 @@ def recommend(owners, primary, alternatives, key=None):
     if not stage:
         return result('specialist_only' if primary['installed'] else 'missing_specialist',
                       primary=primary, knowledge=None, alternatives=[])
+    if not key and primary['task'] in ('mesh','shape-review'):
+        return result('matched' if primary['installed'] else 'missing_specialist',
+                      primary=primary, alternatives=alternatives, knowledge=stage_hint(stage,primary['task']))
     index, pages = catalog()
     page = pages[stage]
     cfg = route_map()['stages'][stage]
@@ -334,9 +345,34 @@ def recommend(owners, primary, alternatives, key=None):
                   primary=primary, alternatives=alternatives, knowledge=knowledge,
                   reference=item, related_tasks=[t for t in cfg['handoff'] if t!=primary['task']])
 
+def collaborators(primary, text, owners):
+    """Only include requested partners in a mixed modeling task. Never schedule simultaneous edits."""
+    value = focus(normalized(text))
+    general = 'daps-general-modeling'
+    if (primary['skill'] in ('daps', 'daps-live2d') or
+            not re.search(r'混用|混合|配合|结合|一起|同时|混搭|协作|搭配|联合|[+&]|combine|alongside|together|both|blend|mix|with|and', value)):
+        return []
+    selected = {primary['skill']: primary}
+    cfg = route_map()['tasks']
+    for sid, en, zh, task, *_ in aliases.SKILLS:
+        if sid in selected or sid in ('daps','daps-live2d'):
+            continue
+        labels = (sid, normalized(en), normalized(zh))
+        if not any(x in value for x in labels):
+            continue
+        if any(re.search(r'(?:不用|别用|不调用|不要用|without|donotuse)'+re.escape(x),value) for x in labels):
+            continue
+        selected[sid] = choice(task,next(iter(cfg[task]),None),owners)
+    return list(selected.values()) if general in selected and len(selected)>1 else []
+
+
 def query(owners, query='', *, stage=None, skill=None, task=None, record_id=None, limit=3, find=None):
     cfg = route_map()
     text = normalized(query)
+    skill = aliases.owner(skill) if skill else None
+    task = aliases.TASK_ALIASES.get(task,task)
+    raw_query = query
+    called = None
     need(1 <= limit <= 8, '返回数量范围为 1–8')
     need(len(query)<=2048 and (find is None or 0 < len(find.strip()) <= 120), '检索内容为空或过长')
     need(not (skill and task) and (not skill or skill in owners.values())
@@ -359,10 +395,20 @@ def query(owners, query='', *, stage=None, skill=None, task=None, record_id=None
         stage,text = text.upper(),''
     if not (task or skill):
         direct = text.removeprefix('$')
-        if direct in owners.values():
-            skill,text = direct,''
-        elif direct in owners:
-            task,text = direct,''
+        if direct in owners:
+            task, text = direct, ''
+        elif direct in aliases.TASK_ALIASES:
+            task, text = aliases.TASK_ALIASES[direct], ''
+        else:
+            called, request = aliases.call(query)
+            if called:
+                skill, text, query = called, normalized(request), request
+                if called in ('daps-physics-tuning', 'daps-rigging', 'daps-animation') and re.search(
+                        r'live2d|cubism|二维皮套',focus(text)):
+                    # A 2D target uses the Live2D parameter system, even after a named 3D operation.
+                    called = skill = 'daps-live2d'
+            elif request != query:
+                query, text = request, normalized(request)
     if text in ('daps知识库','知识库','角色建模知识库','知识库目录','阶段目录'):
         text=''
     if not text and not (skill or task or stage):
@@ -374,11 +420,13 @@ def query(owners, query='', *, stage=None, skill=None, task=None, record_id=None
         raise ValueError('未知记录，请传入完整 ID')
     if not (stage or skill or task) and re.search(r'语言模型|大模型训练|模型微调|推理显存|显卡驱动|训练显存|llm|大模型部署',text):
         return result('outside_library',primary=None,knowledge=None,alternatives=[])
-    if not (stage or skill or task) and re.search(r'背景箱子|远景道具|背景道具|普通道具|背景墙|柜门|剪辑视频|茶壶|花瓶|静物|桌椅|椅子|板凳|建筑模型',text):
-        if not re.search(r'角色|人形|拓扑|uv|坏面|反面|网格|材质|手工|挤出|桥接|走线|绑定',text):
-            return result('outside_library',primary=None,knowledge=None,alternatives=[],
-                          suggestion='按用途选择原生操作或 scope，无需角色知识。')
+    if not (stage or skill or task) and re.search(r'剪辑视频|视频剪辑|video editing',text):
+        return result('outside_library',primary=None,knowledge=None,alternatives=[])
     has_question = bool(text)
+    # Match English phrases before stripping spaces. Exact task IDs, filters and --find remain literal.
+    if has_question and re.search(r'[a-z]{3}', text) and not re.search(r'[\u3400-\u9fff]', text):
+        from daps_english import symptom
+        text = normalized(symptom(query))
     text = focus(text)
     # An explicit filter narrows the question. It must never supply a match on its own.
     scope = {t:[s for s in stages if not stage or s==stage]
@@ -398,6 +446,9 @@ def query(owners, query='', *, stage=None, skill=None, task=None, record_id=None
             got=matches(rule,text)
             if got:
                 offer(rule['task'], rule['stage'], rule['rank'], got)
+    if not ranked and skill and not stage and (called or not has_question):
+        default = aliases.DEFAULT[skill]
+        offer(default, next(iter(scope[default]),None), 1)
     if not ranked and not has_question:
         if stage:
             entry=cfg['stages'][stage]
@@ -441,6 +492,10 @@ def query(owners, query='', *, stage=None, skill=None, task=None, record_id=None
     reply = recommend(owners,out[0],out[1:],record_id)
     if record_id:
         reply['methods']=related_methods(owners,key=record_id,limit=limit)
+    if not (record_id or stage or task) and (not skill or called):
+        mixed = collaborators(out[0],raw_query,owners)
+        if mixed:
+            reply['collaboration'] = mixed
     if not has_question and not record_id and (skill or task or stage):
         reply['routes'] = scope
     if out[0]['task']=='delivery-review' and text:
@@ -464,14 +519,55 @@ def query(owners, query='', *, stage=None, skill=None, task=None, record_id=None
     return reply
 
 
+def english_methods(answer):
+    """Select English guidance for CLI display without changing routing or research evidence."""
+    if not methods:
+        return
+    if (answer.get('knowledge') or {}).get('evidence')=='method':
+        answer['knowledge'].update(
+            title='General Modeling', page='../daps-general-modeling/references/techniques.en.md',
+            action='Build to scale. Shape the volume and interfaces. Respect protected parts when combining Skills.',
+            check='Check the profile, thickness, fit, clearances and range of travel.')
+    if answer.get('library') and 'guide' in answer['library']:
+        answer['library']['guide'] = 'references/knowledge.en.md'
+    for item in (answer, answer.get('primary'), *answer.get('alternatives', ()),
+                 *answer.get('collaboration', ()), *answer.get('inspect_separately', ()), *answer.get('methods', ())):
+        if not item:
+            continue
+        if item.get('skill_path') and (DAPS.parent/item['skill']/'SKILL.en.md').is_file():
+            item['skill_path'] = item['skill_path'].replace('SKILL.md', 'SKILL.en.md')
+        if item.get('plan') and not item['plan'].endswith(' --lang en'):
+            item['plan'] += ' --lang en'
+        original = item.get('method', item)
+        if not original or not original.get('available'):
+            continue
+        stage = item.get('stage') or (item.get('knowledge') or {}).get('stage')
+        translated = methods.lookup(DAPS.parent, original['skill'], item['task'], stage,
+                                    brief='action' not in original, lang='en')
+        if translated.get('id') == original['id']:
+            original.update(translated)
+        else:
+            original['translation_missing'] = True
+    if 'notice' in answer:
+        answer['notice'] = ('Check research, examples, licenses and measurements against this project. '
+                            'Leave unknowns blank. Respect scope, protected areas and Skill rules. '
+                            'A lookup neither performs work nor grants approval.')
+    if answer.get('state') == 'project_status':
+        answer['suggestion'] = ('Read existing project records. Use project status for progress. '
+                                'Save a new project board only when requested.')
+    if answer.get('state') == 'no_match':
+        answer['suggestion'] = 'Try a part and a symptom, or use --task and --stage without a question.'
+
+
 def register(sub, owners):
     sub.add_parser('kb-check',help='核验内置知识文件和引用，不请求外部链接')
     p=sub.add_parser('kb', aliases=['route'],allow_abbrev=False,
                      help='从部位和症状、阶段、工序、专项或记录 ID 查知识和执行入口')
     p.add_argument('query',nargs='?',default='',help='问题、阶段号或记录 ID，留空查看阶段目录')
     p.add_argument('--stage',type=str.upper,choices=STAGES)
-    p.add_argument('--skill',choices=sorted(set(owners.values())))
-    p.add_argument('--task',choices=sorted(owners))
+    p.add_argument('--lang', choices=('zh', 'en'), default='zh', help='Language for Skill and method links')
+    p.add_argument('--skill',type=aliases.owner,choices=sorted(set(owners.values())))
+    p.add_argument('--task',type=lambda name: aliases.TASK_ALIASES.get(name,name),choices=sorted(owners))
     p.add_argument('--id',dest='record_id',type=str.upper,help='读取单条记录及来源')
     p.add_argument('--limit',type=int,default=3,help='候选数，默认 3，最多 8')
     p.add_argument('--find',help='在内置 Markdown 中按字面搜索，返回少量段落和路径')

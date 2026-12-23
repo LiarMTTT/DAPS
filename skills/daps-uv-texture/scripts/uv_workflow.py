@@ -7,7 +7,7 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 SHARED = HERE / "_shared"
 if not SHARED.is_dir():
-    SHARED = HERE.parents[1] / "daps-manual-modeling" / "scripts"
+    SHARED = HERE.parents[1] / "daps-general-modeling" / "scripts"
 sys.path[:0] = [str(HERE), str(SHARED)]
 
 import bpy

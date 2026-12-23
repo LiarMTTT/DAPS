@@ -30,7 +30,7 @@ python -B skills/daps/scripts/bus.py handback review.json --source work.blend
 blender --factory-startup --disable-autoexec --offline-mode work.blend --python skills/daps/scripts/daps_blender/pick_panel.py -- --daps-request request.json
 ```
 
-只运行所需的命令。省去 `--object` 和 `--request` 可以先看对象名。后台命令从空白进程只读打开副本，输出路径必须是新 JSON 文件。带入请求时工作副本的活动物体须与请求相同。完整包从 `skills/daps-manual-modeling/scripts/uv_mesh.py` 读取共用模块。请保留同级专项位置。
+只运行所需的命令。省去 `--object` 和 `--request` 可以先看对象名。后台命令从空白进程只读打开副本，输出路径必须是新 JSON 文件。带入请求时工作副本的活动物体须与请求相同。完整包从 `skills/daps-general-modeling/scripts/uv_mesh.py` 读取共用模块。请保留同级专项位置。
 
 | `daps.pick.request.1` 字段 | 如何取得 |
 | --- | --- |

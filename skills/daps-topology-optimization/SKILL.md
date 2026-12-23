@@ -1,12 +1,14 @@
 ---
 name: daps-topology-optimization
-description: 在 Blender 编辑过程中只读核对拓扑，比较编辑前后新增三角、退化面、开边、绕向和依赖变化。用于四边面优先的局部布线、过度细分、三角扇、密度突变、带形态键的重拓扑、可回退的试改、形态键和绑定对照、同动作逐帧折角与伸缩复测。适用于角色、服装、道具等任意部位。去留评估由 daps-model-assessment 负责，坏面高亮和试修由 daps-mesh-repair 负责。
+description: Retopology · 拓扑优化。将网格重拓扑成干净的四边面，按轮廓和形变方向铺设边环。支持编辑前后检查、局部重铺、形态键与绑定迁移复查。 Rebuild clean quad topology. Check edge flow, shape keys and deformation before and after edits.
 metadata:
   version: "0.2.0"
   parent: daps
 ---
 
-# 拓扑优化与变形复测
+# Retopology · 拓扑优化
+
+**简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
 
 **本专项的[实作方法](references/techniques.md)**　先把源网格、求值网格和导出件分别统计。按目标变形选试片，用映射、动作和回零决定是否采用。
 
@@ -24,8 +26,8 @@ metadata:
 
 | 实际情况 | 处理 |
 | --- | --- |
-| 多处走线混乱、用途不明、修补不断扩大 | 先由 `daps-model-assessment` 比较继续修、保形重铺和重建，暂缓后续贴图与绑定 |
-| 退化面、破洞、错层或穿插 | 先排查真实缺陷。按需交给 `daps-mesh-repair` 定位，缺壁、开口和手工重铺交给 `daps-manual-modeling` |
+| 多处走线混乱、用途不明、修补不断扩大 | 先由 `daps-mesh-assessment` 比较继续修、保形重铺和重建，暂缓后续贴图与绑定 |
+| 退化面、破洞、错层或穿插 | 先排查真实缺陷。按需交给 `daps-mesh-repair` 定位，缺壁、开口和手工重铺交给 `daps-general-modeling` |
 | 未绑定，选区平坦且无受保护属性 | 用[静态候选工具](references/operations.md)生成局部动作计划。比较换对角线、合并三角与移除中心点的目的，核对候选后只在副本试做 |
 | 已有简单相对形态键 | 对完整四三角扇，可用[带键的局部试片](references/patch.md)证明中心点是否在所有允许形态下仍然冗余。只交回单对象样件，原场景保持不动 |
 | 弯曲面、关键折线、驱动、绑定或其他受保护依赖 | 保留高模与原键。按[人工重铺与复测](references/patch.md#人工重铺与复测)在独立低模上规划新走线，逐项迁移或重做依赖。不能为了运行脚本剥掉保护数据 |

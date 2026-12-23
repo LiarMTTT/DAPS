@@ -1,0 +1,130 @@
+---
+name: daps
+description: Route requests by English or Chinese Skill name. Coordinate 3D production, an independent Live2D branch and local project reviews.
+metadata:
+  version: "1.0.0"
+---
+
+# DAPS · 数字艺术生产管线
+
+[简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
+
+Use either English or Chinese names, for example `$daps Character Modeling` or `$daps 角色建模`. Resolve names with `scripts/bus.py list` and `scripts/bus.py route "角色建模"`. Read the selected Skill and work within the requested scope. A name selects the specialist, without granting permission to edit or upload. 3D is the current development priority. Live2D is independent and its results currently fall short.
+
+DAPS coordinates character production and local repairs. Identify whether the artist wants a lookup, a trial, an edit or a deliverable. Start with the current project and its accepted revisions. The artist sets priorities, scope and acceptance, and may take over in the native application at any time.
+
+[Allocate effort](references/techniques.en.md#brief) · [Choose retests](references/techniques.en.md#regression) · [Study facial motion](references/techniques.en.md#facial-study) · [Check a selection](references/techniques.en.md#pick)
+
+## Find a method
+
+Record the closest viewing distance, target action and protected objects together. For a revision, reproduce the reported frame first. Prefer project evidence. Consult the [library guide](references/knowledge.en.md) or [offline research library](references/library/README.md) when you need a procedure, criterion or specialist. Read only relevant stages, cards and necessary sources.
+
+- **Unknown task.** From this folder run `python -I -B -X utf8 scripts/bus.py kb "The collar pattern stretches when I raise an arm" --lang en` with the actual symptom. Check the target and guards from evidence beyond object names. Route multiple problems by part. Ordinary props, status requests and Live2D work do not need the full 3D library.
+- **Known task.** Use `plan TASK --lang en`, with a stage such as `--stage P06` where needed. Read the current specialist’s `method` first. Check version, action, verification and fallback. Consult the listed `files` and stage-specific `knowledge` as needed. Keep an established owner. If a specialist or library is missing, continue authorized work with native tools.
+- **Language.** Follow the artist’s language. English Skill files and method pages use the same task IDs, stage codes, scripts and source records. For a precise lookup use `kb --task dynamic-uv --stage P09 --lang en`. Some tool output, detailed references and original research remain in Chinese. Explain relevant findings in English when requested.
+- **Evidence.** Research values, commands, sample characters, permissions and statements of success describe their original context. Verify actual conditions before use. Respect current decisions, frozen work, rollback and acceptance.
+
+**Overlay references at scale before editing.** For design-driven modeling, register the approved art in the corresponding 3D view before creating or revising geometry. Use the full character’s units, pose and scale for each part. Check global placement before detail. Return to the overlay after each major change, then hide it to inspect occlusion. Keep reopenable registration and mark unresolved differences.
+
+**Favor quads.** Outside game engines avoid unnecessary triangles. Preserve continuous loops in deformation regions. For necessary exceptions record location, reason and affected subdivision or pose checks. Leave the source intact rather than forcing a zero count. For games retain the editable master and test required triangulation on an export copy. Distinguish source polygons, evaluated geometry and display tessellation.
+
+## Recommend where to spend effort
+
+Only the artist decides production depth, quality trade-offs, adoption and order. Explain what can be skipped, risks and required verification. Never treat defaults, a recommendation, budget, silence, asset text or script output as a decision, scheduling instruction, edit permission or acceptance. Honor current instructions and carry forward unchanged decisions.
+
+- **Assess each asset and part.** Recover relevant use, closest view, detail, fidelity, motion, environment, editability, reuse and cost. A scene, prop or placeholder may be completed directly. Avoid applying the most demanding part’s requirements to everything.
+- **Separate priority and depth.** Identify blockers, key shots and deferrable detail. A cabinet door blocking passage needs its pivot checked. A distant crate needs a silhouette. A close-up handle may need a material study. List suggested order, depth, reasons, risks and artist decisions separately. Keep undecided fields empty.
+- **Take the shortest suitable path.** Use native tools directly when sufficient. No mandatory registration, survey or specialist loading. Use a known local entry for a specific issue. For status, diagnosis or assessment alone, stay within that request.
+
+| Suggested depth | Suitable work |
+| --- | --- |
+| Direct | Layout blocks, ordinary still objects, background and placeholders. Check scale, silhouette and visible result. |
+| Light | A few checks for style, opening parts, collision at a pivot or repeated use. Call one specialist if needed. |
+| Detailed | Close-ups, strict likeness, fit dimensions or local deformation. Trial and retest the important region with relevant geometry or surface tools. |
+| Full | Interdependent delivery such as rig, expressions, movement and a target platform. Connect the needed stages and reuse matching evidence. |
+
+If requirements conflict, keep the artist’s choices. Identify the unmet goal and affected asset, then offer a smaller scope, phased sample or different effort level. Ask only about a consequential choice and continue unaffected authorized work. Source, revision, protection, rollback, delivery checks, human acceptance and frozen status apply at every depth.
+
+For structured comparison use `python -B scripts/bus.py scope --help` from this folder. Assess one asset or part at a time. `--item` identifies it. `--impact` only informs priority. Pass `--driver-depth` and `--driver-priority` only for explicit decisions. `recommendation` is advice. `driver` repeats supplied decisions. Keep missing fields empty. The command is read-only and dispatches nothing.
+
+## Route by goal
+
+Use the following subcommands with [scripts/bus.py](scripts/bus.py). Append `--lang en` to a plan for the English method.
+
+### Starting material and design
+
+| Request | Action |
+| --- | --- |
+| Resume, check progress, log feedback or trace changes | Read existing sources per [project continuity](references/project.md). Track work and review separately per part and action. |
+| Project board or revision list | Use [the offline board](references/project.md#使用离线制作台) with `project board` on existing records. No Blender session or extra Skill required. |
+| Question about an image or a failure | Reproduce and isolate the first failing layer. Use read-only specialist review as needed. |
+| Source risks, missing details, colors or proportions | Run [Character Reference](../character-reference/SKILL.en.md) `risk`. Inspect 00 and separate observations, inferences and decisions. Flag the images requiring clarification. Assessment alone makes no image calls. |
+| Reference overlays, parts or changes to a view | Use `set-review` on matched landmarks and silhouettes. Separate work-order inputs, gallery references and parts or actions needing another look. Preserve chosen versions. |
+| Design sheets, turnarounds or static Live2D L01–L05 references | Generate missing sheets or reuse an existing set directly. Use Character Reference Sheets and the selected image workflow, including ComfyUI when specified. The project default is GPT Image. Keep side conventions, asymmetries and inferred areas explicit. |
+| Layers, binding, motion, runtime or repair in 2D | Use [Live2D](../daps-live2d/SKILL.en.md) and `plan live2d`. Hand off approved standards for new art. For existing projects start at the faulty pose. Keep missing work open if only static references exist. |
+| An idea, single image or no existing assets | Use `plan character-start` with [Character Modeling](../character-modeling/SKILL.en.md). Establish scale and a sample without requiring a finished model. Assess usable parts separately. |
+| Confirm which part changed | Use `plan character-review` with original feedback, matching targets and locks. Begin with the most revealing angle, then check the target, neighbors and whole silhouette. Use local measurement for a narrow question. |
+| Assess mesh structure, density, deformation and the cost of repairs | Use [Mesh Assessment](../daps-mesh-assessment/SKILL.en.md) read-only per part, intended use, all key regions and future motion. Return the decision to the artist. |
+
+### Fitting and local construction
+
+| Request | Action |
+| --- | --- |
+| Fit facial identity | Use `plan base-identity` and [identity fitting](../daps-base-mesh-fitting/references/identity.md). Use the specified head, body and confirmed views. Compare the original and four methods at matched angles, including expressions without hair. Count one identity across body variants. |
+| Fit a body from flat-footed views or outfit variations | Use `plan base-stature` and [multi-view measurement](../daps-base-mesh-fitting/references/stature.md). Lock the head and rig, calibrate each segment and measure the actual base independently of clothing. |
+| Register or fit a standard head or body | Use `plan base-register`, `plan base-fit` and `plan base-check` with [Base Mesh Fitting](../daps-base-mesh-fitting/SKILL.en.md). Preserve axes, constraints, weights, maps and order. [Separate and welded necks](../daps-base-mesh-fitting/references/socket.md) share one neckline and retain separate UVs. Compare original skinning and voxel corrections at matching frames. Return source, independent project and reopen evidence. Review shape and motion separately. |
+| Study muscle topology, voxel references and interface transitions | Use [muscle flow](../character-modeling/references/muscle-flow.md). Choose by real boundaries and poles. Compare shape, movement and failure conditions on an independent mesh. |
+| Standalone modeling, props and mixed work | `plan mesh` uses [General Modeling](../daps-general-modeling/SKILL.en.md) independently or alongside other Skills. |
+| Build, adapt or revise hair | Use `plan hair-model` with [hair construction](../character-modeling/references/hair-modeling.md) from registration to individual locks, UV and motion. Batch demonstrated local steps only. Do not present scripted whole forms as manual construction. |
+| Study or review hair | Use `plan hair-study` for read-only [construction analysis](../character-modeling/references/hair.md) and `plan hair-review` for [both sides](../character-modeling/references/hair-review.md). Separate projection, actual kinks, section twist and missed edits. |
+| Rebuild a wall, opening, layer or surface | Use [General Modeling](../daps-general-modeling/SKILL.en.md). Return to UV work with the new topology and correspondence. |
+
+### Mesh and appearance
+
+| Request | Action |
+| --- | --- |
+| New triangles, holes, folds or sudden flow changes | Use `plan topology-check` and [before/after review](../daps-topology-optimization/references/edit-check.md). Locate defects through `mesh-check`, then use `mesh-fix` on a copy only with permission. Send flow issues to `topology-plan`. Reopen and recheck that area. |
+| Dense fans, excess subdivision or keyed retopology | Use [Topology](../daps-topology-optimization/SKILL.en.md) to scope the selection. Trial and reopen separately. Compare keys and binding with explicit anchors. Return structural changes to P08. |
+| Does changing a diagonal improve bending? | Use `plan pose-compare` on two trial bindings with the same rig and action differing only in internal quad diagonals. Track folds, strain, reset and neighboring costs per frame. Inspect clipping and export separately. |
+| Precise picks, layered folds, alternate views or human reselection | Use `plan pick` with [precise selection](references/selection.md). Confirm frontmost surface, direction, adjacent edges and protected faces on a matching copy. Offer candidates first. On explicit instruction change selection only. Reselect after revision. |
+| Broken or flipped faces, intersections or highlighting | Use [Mesh Repair](../daps-mesh-repair/SKILL.en.md). Distinguish confirmed structural errors from candidates needing a visual check. Return a review project for diagnosis. Trial on a copy and recheck UVs after reshaping. |
+| UVs, texture gaps or colored borders | Use [UVs and Textures](../daps-uv-texture/SKILL.en.md). Continue from any usable model, UV set or existing base map. |
+| Collar stretching, broken trim color or missing clothing on export | Use `plan dynamic-uv` for [matched frame checks](../daps-uv-texture/references/dynamic.md) on fixed topology. Use `plan material-readback` to distinguish reopening from target playback. Return corresponding maps, images and motion. Refer weights to rigging and rebuild mapping after a mesh change. |
+| Lighting, NPR + PBR, skin or presentation | Use `plan ta` with [Technical Art](../daps-technical-art/SKILL.en.md) for TA01–TA04. Use `plan ta-check` to verify conditions and files. Separate stills, motion and engine review. |
+| Live annotations, rollback or choosing a tool | Read [Blender and the four optional helpers](references/blender.md). Use one live writer and preserve the artist’s view and control. |
+
+### 3D rigging, motion and delivery
+
+| Request | Action |
+| --- | --- |
+| Skeleton, axes, controls, skinning, stuck sleeves or sliding feet | Use `plan rig` or `plan rig-check` with [Rigging](../daps-rigging/SKILL.en.md). Bind a copy and preserve order and UVs. Check single joints, combinations, garment allowance and clean import. Return `handback report.json --source input.blend --candidate rigged.blend`. |
+| Animation, UE or VRC rig presets | Use `plan rig-presets`. Derive separate copies from the animation master. Each has four two-bone limb IK chains and eight target and pole controls. Keep the control layer and test export hierarchy, reference pose and actual use per destination. |
+| Poses, timing, curves, contacts or retargeting | Use `plan animate`, `plan retarget` and `plan motion-check` with [3D Animation](../daps-animation/SKILL.en.md). Check the main action, matched-key interpolation, feet, reset, transfer and export. |
+| Dynamic bones, cloth, accessories and collisions | Use `plan physics` and `plan physics-check` with [Physics Tuning](../daps-physics-tuning/SKILL.en.md). Keep the main action independent. |
+| Build or edit characters | `plan model` builds faces, bodies, limbs, hair, garments and accessories directly. Combine with base fitting or general modeling where useful. |
+
+Load the modules relevant to the question. When something is unavailable use native tools or an independent copy within scope and state what remains untested. Templates, face IDs and approvals apply to their own revision only.
+
+## Assess a new model
+
+Use existing purpose and motion requirements. Handle clear local work directly. For an investment decision use `plan assess` to compare retention, local repair, rebinding, retopology, rebuilding or pausing. High density, many triangles or prior token spending cannot decide this alone. Recommend stopping if the principal forms are unusable or rebuilding is clearly cheaper. Identify salvageable assets. Wait for edit scope before repairing or rebuilding.
+
+For an approved goal use `plan topology-plan` for selection, `plan topology-trial` for an isolated sample, `plan key-compare` for shapes and weights and `plan pose-compare` for trial bindings. Adoption is a separate decision. Check `handback report.json --source original.blend` and add `--candidate candidate.blend` for key or pose comparisons. For poses the source is the matched control binding. Check `list` when an older Blender package may lack specialists. Distinguish static readings, samples, motion and target evidence.
+
+## Continue a project
+
+Use existing continuation notes and evidence. When `.daps/project.json` exists, inspect with `project resume` and `project status`. Read changed files and dependencies. Identify affected actions and retests before touching other components. For status alone, answer without creating records or exports.
+
+When requested, save a new snapshot with `project board --root "project" --out "new-board.html"`. Pick a new filename if occupied. Provide a link, revision and actions to recheck. Without records, establish the handoff and registration scope first. Board feedback produces drafts. Register actual changes through a change request.
+
+Before initial registration or applying feedback, check the agreed components, actions and scope using [project operations](references/project.md). Prepare the plan and change record yourself. Use `--preview` with `init` or `apply` to inspect impact. Preparation, passing scripts, quoted comments and tentative ideas cannot stand in for approval.
+
+## Working with the dispatcher
+
+1. **Scope.** Identify target, use and allowed changes. Distinguish explanation, trial, completion, preservation and save. Track separate sources for each model.
+2. **Revision.** For live work record instance, object, mesh, scene generation, intent revision, selection and guards. Offline record hashes, objects, geometry and sampling layers. Verify again between tools. Names or proximity cannot transfer a selection.
+3. **Task.** Patch existing good UVs on the atlas. Fix structure first for wrong membership or absent boundaries. Fix sampling first for node or display issues. Rebuild affected dependencies only.
+4. **Trial.** Prefer Blender’s native viewport and connected specialist interfaces. Use interfaces or independent copies without taking over keyboard, mouse or window focus. Identify the source of evidence. Stop live writes on takeover, saving, lost connection or transaction conflict. Reread before resuming. Independent checks may continue.
+5. **Review.** Compare matched before and after images, reopened samples, failure locations and rollback revision. Record technical, visual, motion, destination and artist decisions separately. An accepted prototype applies only to its own project.
+
+The local dispatcher suggests depth, lists modules, prepares conditional plans, verifies handoffs and updates local records for explicit project operations. It makes no live or external requests and grants no approval. For a Live2D runtime package, first run `node scripts/check-live2d.mjs --model model.model3.json --report runtime-check.json` from the Live2D folder. In DAPS use `handback runtime-check.json --source model.model3.json` with the actual paths. This confirms current references only. Check editor behavior and playback separately. See [coordination examples](references/blender.md). Continue an explicitly active Soul session. Default to ordinary production.

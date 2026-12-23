@@ -37,7 +37,7 @@ def create_sample(base, target):
 
     sys.path.insert(0,str(base/'daps/scripts'))
     from daps_blender import pick_blender as picker, pick_panel
-    require(Path(picker.uv.__file__).resolve() == base/'daps-manual-modeling/scripts/uv_mesh.py',
+    require(Path(picker.uv.__file__).resolve() == base/'daps-general-modeling/scripts/uv_mesh.py',
             'wrong shared module')
     pick_panel.register()
     try:

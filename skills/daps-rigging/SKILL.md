@@ -1,12 +1,14 @@
 ---
 name: daps-rigging
-description: 在 Blender 中为三维角色建立或核对骨架、蒙皮与控制器。内置动画、UE IK Rig、VRChat / VRC Unity Humanoid 预设，共用左右手脚 IK 目标与肘膝方向控件，支持动画母版派生和 FBX 层级交接。用于从局部试绑扩展到全身、检查关节位置和局部轴、修正跨区权重、诊断肩胛塌陷、袖窿粘连、旋腕拧绳、髋膝误跟随和脚底漂移，并对照同动作的可编辑工程与导出回读。只检查时保留原件和现有动作。
+description: Rigging & Skinning · 骨骼与蒙皮。在 Blender 中为三维角色建立或核对骨架、蒙皮与控制器。内置动画、UE IK Rig、VRChat / VRC Unity Humanoid 预设，共用左右手脚 IK 目标与肘膝方向控件，支持动画母版派生和 FBX 层级交接。用于从局部试绑扩展到全身、检查关节位置和局部轴、修正跨区权重、诊断肩胛塌陷、袖窿粘连、旋腕拧绳、髋膝误跟随和脚底漂移，并对照同动作的可编辑工程与导出回读。只检查时保留原件和现有动作。 Build or inspect Blender character rigs, IK controls, skin weights and export skeletons for animation, Unreal Engine or VRChat.
 metadata:
   version: "0.2.0"
   parent: daps
 ---
 
-# 角色骨骼与蒙皮
+# Rigging & Skinning · 骨骼与蒙皮
+
+**简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
 
 **本专项的[实作方法](references/techniques.md)**　轴心、权重和辅助骨分开试。固定同一姿势，裸身先过，再逐层加衣。最大影响数和导出骨集合由目标端决定。
 
@@ -27,7 +29,7 @@ metadata:
 
 用户指定 UE、VRC 或动画时，读取[预设与交接方法](references/presets.md)。三套预设都须带可实际移动的手脚目标和肘膝方向控件。控制骨与输出骨分开。保留原有动作，独立生成各目标副本，避免反复改名。已存在非 DAPS 骨架时先核对角色左右、父子链、局部轴和参考姿态。没有明确映射时不按近邻硬配。
 
-已有 FK 绑定走原来的绑定检查。带 IK 动作另用 [主动作专项](../daps-animation/SKILL.md) 复核曲线与四肢求解。新增或调整衣发响应另交给[跟随专项](../daps-secondary-motion/SKILL.md)。
+已有 FK 绑定走原来的绑定检查。带 IK 动作另用 [主动作专项](../daps-animation/SKILL.md) 复核曲线与四肢求解。头发、衣物与活动配饰的解算交给[物理调试](../daps-physics-tuning/SKILL.md)。
 
 ## 分开试动
 

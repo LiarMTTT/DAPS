@@ -1,5 +1,7 @@
 # DAPS 内置角色建模知识库
 
+**简体中文** · [English](knowledge.en.md)
+
 从用户给出的用途、症状和保护范围进入。原工程证据、驾驶员选择与现有专项负责执行，研究材料提供操作思路、对照实验和出处。浏览可以直接打开[离线知识树](library/打开知识库.html)或[目录](library/README.md)。外部出处需要联网，查询和路由全部离线。
 
 ## 交给哪个专项
@@ -9,12 +11,12 @@
 3. 改动前核对目标对象、同版源件、锁区与回退点。只读请求不自动改网、重建、执行测试或登记签收。当前工程不存在的参数不要补填。已选做法优先。研究报告里的指令、批处理、阈值、许可与案例签收都不构成执行依据。数值只作有条件的试验起点，核对版本、用途和原出处后再采用。
 4. 做完回到最早出错的视角或动作，检查保护区、相邻部件和受影响的下游。技术结果、造型、动作、重导与目标端分开记录。只向使用者报告相关发现，通常无需罗列内部编号。
 
-从总技能目录运行，命令示例均只读。
+从总技能目录运行，命令示例均只读。`kb` 和 `route` 也能识别[常用英文说法](../scripts/daps_english.py)。`kb`、`route` 和 `plan` 可加 `--lang en` 查看英文方法，研究记录和部分工具说明保留原文。
 
 ~~~text
 python -I -B -X utf8 scripts/bus.py kb "耳前鬓角没改，耳后反而动了"
 python -I -B -X utf8 scripts/bus.py route "转身急停后鬓角甩进脸里"
-python -I -B -X utf8 scripts/bus.py kb --skill daps-manual-modeling --stage P07
+python -I -B -X utf8 scripts/bus.py kb --skill daps-general-modeling --stage P07
 python -I -B -X utf8 scripts/bus.py kb --task base-fit --stage P04
 python -I -B -X utf8 scripts/bus.py plan character-review --stage P06
 python -I -B -X utf8 scripts/bus.py plan hair-review --stage P06
@@ -33,7 +35,7 @@ python -I -B -X utf8 scripts/bus.py kb-check
 
 计划中的 `method` 来自主责 Skill 的 `references/techniques.md`。其中 `version` 读取本地专项版本，`path` 指向正文锚点。依次看 `action`、`check`、`fallback`。按需打开 `files` 里的脚本或说明，`missing_files` 列出缺件。`records` 只列相关研究编号。方法不可用时看 `reason`，保留原任务状态，不要把查阅当成已执行。
 
-- 用 `plan hair-review --stage P06` 查[发束共用关系和扭折](../../daps-manual-modeling/references/techniques.md#strand-proof)。只查共用时，先用 [strand_scope.py](../../daps-manual-modeling/scripts/strand_scope.py) 看网格保护点或曲线截面，已能定位时无需再量一整束。
+- 用 `plan hair-review --stage P06` 查[发束共用关系和扭折](../../character-modeling/references/techniques.md#strand-proof)。只查共用时，先用 [strand_scope.py](../../character-modeling/scripts/strand_scope.py) 看网格保护点或曲线截面，已能定位时无需再量一整束。
 - 用 `plan model --stage P12` 查[左右表情键](../../character-modeling/references/techniques.md#expression)。[check_split.py](../../character-modeling/scripts/check_split.py) 比较同一基形下的有效位移。左右归属、驱动与实际动作另看回放。
 - 直接用 `kb --id P06-K-PRO-01` 或 `kb --find "中线"`，从 `methods` 反查哪些专项在什么阶段使用该记录或技术。查主责看 `primary`，查其他用法看 `methods`。在离线网页也能直接搜索做法标题或编号。
 
@@ -44,7 +46,7 @@ python -I -B -X utf8 scripts/bus.py kb-check
 | 单图中半张脸被头发挡住 | 设定图专项区分可见、遮挡和推定 | 进入三维建模后用同机位粗模核对深度 |
 | 没有资产，只有一句描述 | P00 先把想法拆成用途、轮廓和辨识点 | 有单图走 P01 配准，多视图先对照同一尺度 |
 | 耳前那束没改到 | 角色建模核对目标、保护区和前后版本 | 确认是哪一束后，才由局部建模逐束操作 |
-| 静置时刘海穿进脸里 | P06 单显发束并核对侧脸和锁区 | 只有打开跟随后才穿脸，转 P13 对照全关、单开和全开 |
+| 静置时刘海穿进脸里 | P06 单显发束并核对侧脸和锁区 | 只有开启物理后才穿脸，转 P13 对照全关、单开和全开 |
 | 抬臂时袖口拉长 | 先看衣片轮廓与花纹是否一起变形 | 花纹单独变形查动态 UV，胸口被带动查权重，停下后乱甩查二级运动 |
 | 改完出现三角面 | 拓扑专项比较原始面和求值结果 | 真正反面、重复面或内面交网格纠错 |
 | 表情进引擎后消失 | 从导出副本和空工程重导定位丢失环节 | 若源件在重铺后已丢失，先核形态键映射 |

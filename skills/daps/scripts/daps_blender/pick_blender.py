@@ -21,7 +21,7 @@ def _shared():
         skills = root.parents[1]
     else:
         skills = root/'skills'
-    candidates = (skills/'daps-manual-modeling/scripts/uv_mesh.py',
+    candidates = (skills/'daps-general-modeling/scripts/uv_mesh.py',
                   skills/'daps-uv-texture/scripts/_shared/uv_mesh.py')
     script = next((p for p in candidates if p.is_file() and p.resolve() == p), None)
     require(script is not None, 'missing DAPS uv_mesh.py')

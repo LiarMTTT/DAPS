@@ -12,13 +12,14 @@ SCHEMA_CHILD = {
     "daps.identity-fit.1": "daps-base-mesh-fitting",
     "daps.stature-fit.1": "daps-base-mesh-fitting",
     "daps.base-fit.1": "daps-base-mesh-fitting",
-    "daps.assessment.1": "daps-model-assessment",
+    "daps.assessment.1": "daps-mesh-assessment",
     "daps.topology.1": "daps-topology-optimization",
     "daps.keys.1": "daps-topology-optimization",
     "daps.pose-pair.1": "daps-topology-optimization",
     "daps.rig.1": "daps-rigging",
     "daps.motion.1": "daps-animation",
-    "daps.follow.1": "daps-secondary-motion",
+    "daps.follow.1": "daps-physics-tuning",
+    "daps.physics.1": "daps-physics-tuning",
     "daps.live2d.runtime.1": "daps-live2d",
     "daps.uv.build.1": "daps-uv-texture",
     "daps.uv.verify.1": "daps-uv-texture",
@@ -117,7 +118,7 @@ def collect_receipt(root: Path, spec: dict, skill: str, handback: callable) -> d
 
     if candidate is not None:
         declared = (data.get("candidate_sha256") if schema in ("daps.keys.1", "daps.base-fit.1", "daps.identity-fit.1", "daps.stature-fit.1", "daps.pose-pair.1", "daps.rig.1",
-                                                            "daps.motion.1", "daps.follow.1", "daps.uv.dynamic.1") else
+                                                            "daps.motion.1", "daps.follow.1", "daps.physics.1", "daps.uv.dynamic.1") else
                     data.get("files", {}).get("candidate.blend") if schema in ("daps.topology.1", "daps.mesh.result.1") else
                     data.get("files", {}).get("model.blend") if schema == "daps.uv.build.1" else None)
         candidate_rel = candidate.relative_to(root).as_posix()
@@ -128,8 +129,8 @@ def collect_receipt(root: Path, spec: dict, skill: str, handback: callable) -> d
         raise ValueError("素体拟合必须提供 candidate")
     elif schema == "daps.keys.1":
         raise ValueError("形态键对照必须提供 candidate")
-    elif schema in ("daps.pose-pair.1", "daps.rig.1", "daps.motion.1", "daps.follow.1", "daps.uv.dynamic.1"):
-        raise ValueError("动作对照和绑定检查必须提供 candidate")
+    elif schema in ("daps.pose-pair.1", "daps.rig.1", "daps.motion.1", "daps.follow.1", "daps.physics.1", "daps.uv.dynamic.1"):
+        raise ValueError("动作、物理、绑定和动态 UV 检查必须提供 candidate")
 
     before = {rel: fingerprint(root, rel) for rel in expected}
     for rel, digest in expected.items():

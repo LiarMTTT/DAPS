@@ -1,4 +1,6 @@
-# 角色骨骼与蒙皮实作方法
+# Rigging & Skinning · 骨骼与蒙皮
+
+**简体中文** · [English](techniques.en.md)
 
 新绑定依 presets.md 和 verification.md 选骨架。复用既有模型时保留原轴、约束、控制层和静置姿势。
 

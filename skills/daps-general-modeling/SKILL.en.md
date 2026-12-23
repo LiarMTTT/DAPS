@@ -1,0 +1,67 @@
+---
+name: daps-general-modeling
+description: General polygon modeling for standalone objects, props, environments and hard surfaces. Fill gaps in any modeling workflow or combine with other Skills on the same asset.
+metadata:
+  parent: daps
+  version: "0.4.0"
+---
+
+# General Modeling · 通用建模
+
+[简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
+
+Use this Skill for complete objects, local modeling or any geometric work left open by another Skill. A prop, piece of furniture or building needs no character setup. For mixed projects, share the scale, revision, boundary and protected geometry with [Character Modeling](../character-modeling/SKILL.en.md). The character specialist builds the character directly.
+
+[Main forms](references/techniques.en.md#block) · [Cuts](references/techniques.en.md#cut) · [Profile checks](references/techniques.en.md#form-proof). From DAPS use `python -I -B -X utf8 scripts/bus.py kb --task mesh --lang en`.
+
+Inspect the artwork and the actual project first. State the change, what must stay fixed and the revealing view in one sentence. Stop at diagnosis for a diagnosis-only request. Use [Blender access](references/blender.md) for a live scene. Leave the mouse and keyboard with the artist.
+
+For extensive damage or uncertain cost first use [model assessment](../daps-mesh-assessment/SKILL.en.md). For density or deforming loops let [topology](../daps-topology-optimization/SKILL.en.md) define a sample, protections and retest. Rebuild local interfaces, volumes and surfaces by hand, retaining intermediate states. For calibration on one template use [base fitting](../daps-base-mesh-fitting/SKILL.en.md). For low-poly anatomy, volume changes, end rings and three- or five-valence poles separate observation from independent practice per [muscle topology](../character-modeling/references/muscle-flow.md).
+
+## Ground rules
+
+**Overlay the reference before editing.** Align the original in the matching 3D view and check sides, units, pose, landmarks and outline before the first polygon or vertex move. Reuse registered cameras on revisions. Thumbnails, aspect ratios and after-the-fact comparisons cannot establish registration.
+
+**Outside a game engine, avoid unnecessary triangles.** Favor quads on new, patched and revised control meshes. Try rerouting first. For unavoidable triangles record location, reason, impact, subdivision and bending. Keep existing sources untouched. Count temporary evaluation, rendering and measurement tessellation separately. Test engine triangulation on an export copy.
+
+## Build and combine parts
+
+- For a standalone object, set the dimensions, profile and attachment points. Block out the volume, make openings, give shells thickness and add support edges after checking the silhouette.
+- For hard surfaces, size bevels against real dimensions. Preserve moving clearances and leave repeated parts instanced when appropriate.
+- For curved shells, check the [profile and negative space](references/form.md) in several views. Use [section measurements](references/shape-review.md) when needed.
+- For a part that belongs to another asset, lock the receiving geometry. Fit the joint and verify clearance in the assembled object. Return the affected geometry, UV and rig dependencies to their owners.
+
+## Make one reversible edit at a time
+
+Use native point and edge selections, extrusion and reshaping. Test on a real patch, inspect and correct it. Batch only demonstrated repetitions with recorded parameters, selection and rollback. Never describe an entire lock, item or model generated from formulas, section tables or preset vertices as manual work. Never stage intermediate saves or screenshots to simulate process. Scripts may measure, diagnose, read back and log separately. Return to local native tools at each new contour, turn, opening or layer.
+
+1. **Inspect.** Confirm revision, units, axes, pose, modifiers, dependencies and editable region. Match reference, coarse wireframe and untextured solid views. Separate observed, inferred and undecided details.
+2. **Select.** Identify starting edge, direction and endpoint. Verify counts, connections and back side. Reselect if wrong. Save the starting point, protected regions and expected change.
+3. **Edit.** Establish silhouette and volume before bends and supports. Batch only a known section with fixed inputs, pairings, directions and failure checks. Pause and reread on artistic choices, conflicting references, anomalies or human takeover.
+4. **Look.** Verify actual target movement and unchanged protections. Use [refinement](references/refinement.md) to find new bad faces, wrong joins or overreach. Compare before, after and reference. Use front for width and height, profile for depth and oblique for transitions. Add rear, underside, sections or movement midpoints as needed. Name the improvement, remaining offset and evidence. Mark unseen views.
+5. **Recover.** Save failing views and readings. Restore the step’s starting point. Separate camera, geometry, modifiers, weights, drivers and materials. Change one cause per test and repeat the original conditions. Pause dependent work.
+
+## Blender workspace
+
+Review annotations, selections and results in Blender. Leave desktop windows and input devices alone. Bind tools to the same instance and revision, with one live writer. During a transaction avoid simultaneous saves, copies and checkpoints. On takeover stop and reread scene and selection.
+
+For UV work pass matching geometry, face groups, locks and source permissions to [UVs and Textures](../daps-uv-texture/SKILL.en.md). [Static UV trials](references/uv-console.md) can prepare a geometry-only copy in a separate process, select by visible layers and shared edges, and export a versioned selection. Check orientation, islands and joins. Save canvas, mapped preview and full comparison separately. Preserve original UVs, rigs and materials through the full project workflow when required.
+
+For confirmed point displacements or an inner wall from a real boundary ring, [read the workspace](references/console.md), run one trial, diagnose and capture a same-scale wireframe. Return the candidate for review. Allow takeover between batches. Keep trials separate from sources. Use the steps above for other complex work.
+
+## Further guidance
+
+- [Cavity repair](references/cavities.md) covers sealed surfaces, shallow shells, existing walls and through-holes.
+- [Local refinement](references/refinement.md) covers silhouettes, flow, density, bevels and fused objects.
+- [UV handoff](references/uv-texture.md) covers unwrap, missing textures and retesting after geometry changes. Keep project atlas, size and asset constraints.
+- Use [failure examples](references/failures.md) to challenge apparently good results.
+- Coordinate with P00–P15, H01–H09 and A01–A08 as needed. Keep an existing project’s own stages and records. This Skill also works independently.
+- [Soul coaching](references/soul.md) defaults off. Activate, switch or exit only on the current user’s direct request.
+
+## Handoff
+
+Use the [workflow specification](references/workflow.json) for inputs, evidence and failure routes. Copy the [blank record](assets/job.json) into project records when useful, or reuse an equivalent. Log work by component. Follow the [continuation template](assets/NEXT.md) for a reopenable file, object, tests and next action.
+
+Return part revisions, objects and regions actually changed, missed targets and necessary retests. If only the opposite side or a neighbor changed, revisit selection. Recheck mappings after changes in revision, connectivity or order.
+
+Report structure, appearance, deformation, UV and textures, reopen and target results separately. Attach revision and evidence. Mark untested and explain inapplicable items. Record only explicit artistic decisions. Retain new views that explain a choice or error. Resume from the part, evidence and next selection.

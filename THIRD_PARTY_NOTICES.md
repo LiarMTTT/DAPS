@@ -10,6 +10,14 @@ BlendRelay MCP、Blender Research MCP、Mesh Workbench、OmniFaceRig 均为可�
 
 [内置知识库](skills/daps/references/library/README.md)保留原研究的材料摘录、参数、来源和外部资源索引。外部模型、贴图、软件及账号均未随附。使用外部资源前请按具体来源、版本和用途核对其条款。
 
+## Third-party notices
+
+The [offline project board](skills/daps/scripts/project_view.py) embeds the DAPS wordmark and icons. The Lucide and Feather notices below apply to those icons. See the [README](README.en.md#licensing) for the terms covering DAPS’s own content.
+
+BlendRelay MCP, Blender Research MCP, Mesh Workbench and OmniFaceRig are optional [external projects](skills/daps/references/blender.md) obtained separately. DAPS Mesh Highlight is an optional standalone add-on.
+
+The [built-in library](skills/daps/references/library/README.md) contains research excerpts, parameters, sources and resource indexes. External models, textures, applications and accounts are not included. Check terms at each source for the version and intended use.
+
 ## Icon notices
 
 ~~~text

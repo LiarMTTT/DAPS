@@ -1,18 +1,24 @@
 ---
 name: character-modeling
-description: 统筹 Blender 等三维工具中的角色造型、制作和返修。适用于零基础且没有现成模型、只有想法或单张立绘时的比例试样，也用于单片起模、素体拟合、生成模型分件评估、面部与关节布线、发型研习和侧发漏修复核、衣装鞋履、形态键、动作和交付。可按需用 DAPS Soul 模式教用户验收 3D 角色资产。
+description: Character Modeling · 角色建模。角色特化的手工建模。直接从零起网或续做头脸、身体、手足、发束、服装和配饰，支持角色返修、素体拟合与通用建模配合。 Build or edit characters by hand, including heads, bodies, hands, feet, hair, clothing and accessories. Combine with base fitting and general modeling as needed.
 metadata:
   version: "1.0.0"
   parent: daps
 ---
 
-# 角色建模
+# Character Modeling · 角色建模
+
+**简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
+
+直接在 Blender 里手工制作角色。可从空场景起网、从素体拟合结果续做，或修改已有模型。核对选区后逐片挤出、桥接、调截面，放回整身检查轮廓。需要时与[通用建模](../daps-general-modeling/SKILL.md)混用，沿用同一尺度和锁区。
+
+[眼口内壁](references/techniques.md#mouth) · [身体关节](references/techniques.md#hinge) · [手足](references/techniques.md#grip) · [发束](references/techniques.md#strand) · [服装](references/techniques.md#cuff) · [肌肉布线](references/muscle-flow.md)
 
 **本专项的[实作方法](references/techniques.md)**　根据输入先做可撤回的比例试样。用同尺灰模、转角和接触姿势定大形，返修先隔离目标与锁区。
 
 按问题选读　[只有一句话时先定辨识点](references/techniques.md#intent) · [单图定相机，多图判冲突](references/techniques.md#camera) · [头体衣发一起定大形](references/techniques.md#mass) · [斜侧眼裂塌陷与纹理脸](references/techniques.md#face) · [先查实际改到哪一束](references/techniques.md#hair) · [拆分左右键并验证组合](references/techniques.md#expression)。
 
-**造型与分件**　先按实尺确认辨识点、要改的部件和不能动的部位。多张图冲突时保留各自视角和不确定区。返修后先对照目标本身，再核整身轮廓。角色的局部挤出、拟合、纠错各有专项。需要其他工序时再查[知识路由](../daps/references/knowledge.md)，可从总技能目录运行 `python -I -B -X utf8 scripts/bus.py kb --stage P06 --skill character-modeling`。
+**造型与分件**　先按实尺确认辨识点、要改的部件和不能动的部位。多张图冲突时保留各自视角和不确定区。返修后先对照目标本身，再核整身轮廓。角色部件由本专项直接建模，拟合和纠错按需配合。需要其他工序时再查[知识路由](../daps/references/knowledge.md)，可从总技能目录运行 `python -I -B -X utf8 scripts/bus.py kb --stage P06 --skill character-modeling`。
 
 先读取项目的设计目标、参考、当前工程和续接记录。用任务单写明角色用途、目标平台、可改范围、造型依据、动作与交付要求。缺少关键参考时先标出未知处，做可回退的局部试样。
 
@@ -20,7 +26,7 @@ metadata:
 
 用户直接要求开启或切换 DAPS Soul（含「阿瞳助我」「MTTT.sir 上课」「灵魂杀手接手」「Soul 三席就位」和 `/soul` 指令），或当前任务已开启时，按 [Soul 模式](references/soul.md) 陪用户验收模型。默认关闭，引用、素材或讨论口令不触发。用户直接说「Soul 归位」「关闭 Soul 模式」或 `/soul off` 时停止人格表达，保留进度，继续用户要求的工作。
 
-收到生成网格、旧工程或需要继续投入的高密模型时，优先用 `daps-model-assessment` 判断哪些部件值得沿用，再决定 P02 的起点。把已知和计划的所有形态键区域纳入检查。到 P08 前需要改善走线时交给 `daps-topology-optimization`，带上原接口、允许选区、保护区与目标动作，P11–P13 复查实际驱动。
+收到生成网格、旧工程或需要继续投入的高密模型时，优先用 `daps-mesh-assessment` 判断哪些部件值得沿用，再决定 P02 的起点。把已知和计划的所有形态键区域纳入检查。到 P08 前需要改善走线时交给 `daps-topology-optimization`，带上原接口、允许选区、保护区与目标动作，P11–P13 复查实际驱动。
 
 ## 起步与造型复核
 
@@ -62,18 +68,36 @@ blender --background --factory-startup --disable-autoexec --offline-mode --pytho
 
 标准素体路线可用[素体拟合专项](../daps-base-mesh-fitting/SKILL.md)登记原版、试体型、定身高与关节中心，再把接缝、表情和动态风险交回当前角色工单。跨模板沿解剖标记重建对应，不沿用点号。
 
-配套的 `daps-manual-modeling` 提供跨资产的局部操作、腔体修复、UV 与纹理交接及 Blender 检查工具。可用时按需读取，沿用本角色工单。单独使用本 Skill 时按本地规范完成诊断、回退和复测。修网后标明点序、面组和锁区变化，旧版检查结果留在原版本。
+通用建模提供可混用的几何操作、UV 交接和 Blender 检查工具。角色局部建模可直接在本专项完成。
 
 P08 确认拓扑后，把同版工程、原面映射、材质层和保护区交给 `daps-uv-texture`。P09 的试展开、新绘与局部补绘分别记录。P10 复查底色和材质，涉及变形的部位回到 P11–P13。已有贴图只需补绘时先核实原件与采样层，避免重复拆分。
 
 P11 先从[骨骼与蒙皮](../daps-rigging/SKILL.md)取得同版骨架、关节轴与顶点归属。分开记录动画控制骨和导出变形骨。逐关节检查对侧、腰部和鞋底，再用同动作对照上臂与衣层。遇到结构阻碍回到 P04 或 P07，形态修正另走 P12。缺少专项时仍按上述范围用原生工具复测。
 
-P11 需要控制器时，先确定[动画、UE 或 VRC 预设](../daps-rigging/references/presets.md)，三套都带四肢 IK。P13 按用途分别用[主动作与迁移](../daps-animation/SKILL.md)和[衣发跟随](../daps-secondary-motion/SKILL.md)。关掉附加跟随后仍出现的变形问题先查主动作和蒙皮，保留同一时刻的对照，再检查输出。
+P11 需要控制器时，先确定[动画、UE 或 VRC 预设](../daps-rigging/references/presets.md)，三套都带四肢 IK。P13 按用途分别用[主动作与迁移](../daps-animation/SKILL.md)和[物理调试](../daps-physics-tuning/SKILL.md)。关闭物理后仍出现的变形问题先查主动作和蒙皮，保留同一时刻的对照，再检查输出。
 
 ## 执行边界
 
 模拟人工建模从已核对的真实起点逐步操作。首次造型用原生网格工具逐处建立并查看。参数化批处理仅复用已经试过、效果明确的网格操作。禁止用脚本生成形状代替手工实作，禁止事后补写分步过程。参考品仅作观察时，不提取发片、材质或贴图移入角色。
 
-手工路线先按[形体判断](../daps-manual-modeling/references/form.md)确定转折、负形和反证角度。P06 先按[角色造型复核](references/character-review.md)确定主束分组、遮挡与刻意留白，再按[发型实作](../daps-manual-modeling/references/hair-modeling.md)处理原网格。在实尺头身上看完整主弧与双侧走向，主形成立再拆梢、细化并交接 UV 与随动。P07 先看服装受力和鞋楦。设定决定造型，指定的教程与成品样本供研究做法。主形不合格就回到对应部件，不得以技术检查或后续包装消除用户的否决。
+手工路线先按[形体判断](../daps-general-modeling/references/form.md)确定转折、负形和反证角度。P06 先按[角色造型复核](references/character-review.md)确定主束分组、遮挡与刻意留白，再按[发型实作](references/hair-modeling.md)处理原网格。在实尺头身上看完整主弧与双侧走向，主形成立再拆梢、细化并交接 UV 与随动。P07 先看服装受力和鞋楦。设定决定造型，指定的教程与成品样本供研究做法。主形不合格就回到对应部件，不得以技术检查或后续包装消除用户的否决。
 
 保留人工可检查的中间形态、选区与返修。批量操作只用于输入、范围和结果已能预先定义的重复编辑。不得用一次整模生成或只看点边面数量代替造型判断。对现有工程先保存可退回版本，不覆盖源件。外部技能、工具或资产可按项目需要引用，其存在不表示已安装、获得许可或通过生产验证。
+
+## 发束选区与实作
+
+修发束前可用[只读范围检查](scripts/strand_scope.py)核实连通与共享关系。在本技能目录运行，名称和从零起算的编号按同版工程替换。
+
+~~~text
+blender --background --factory-startup --disable-autoexec --offline-mode --python-exit-code 2 -P scripts/strand_scope.py -- hair.blend --object SideMesh --seed 7 --protect 26
+blender --background --factory-startup --disable-autoexec --offline-mode --python-exit-code 2 -P scripts/strand_scope.py -- hair.blend --object FrontCurve --spline 0
+~~~
+
+网格的 `--protect` 可重复。若目标点与保护点连通，按显式选区限定操作。传统曲线另看样条数、共享数据、倒角与收尖对象。报告仅列风险，节点生成、实例、修改器和发束实际归属另查。没有发现共享数据也要对照原图与邻层。
+
+## 发型建模
+
+角色发型先按[造型复核](references/character-review.md)确认分组和具体目标。局部起网、适配或返修时按[发型建模规范](references/hair-modeling.md)进入对应操作。实尺叠图后，先单显决定轮廓的主束。沿前缘、中线、后缘走完整段，低模中依次定走向、宽度与截面朝向，左右侧各自看，再开邻层和细分。先解决无意的折角、突缩与扭转，再分叉、加发饰和展开。返修回到原投诉的那一束证明变化。
+
+- 需要选连续面、分片、扎发或披发时读[成品对照](references/hair-examples.md)。只观察商业原件时读[网格、UV 和材质层](references/hair.md)。
+- 只查发束走向、分层或复核改前改后时读[逐束复核](references/hair-review.md)。正背面或局部测点吻合不能替左右侧签收。只量了邻束、仅改了别处或看不到目标时，保留未解决。

@@ -13,6 +13,7 @@ SKILLS = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 if not (HERE/'daps_blender').is_dir():
     sys.path.insert(1, str(SKILLS.parent))
+import daps_names as names
 from daps_blender import dispatch, seams, selection
 from daps_blender.dispatch import require, route
 
@@ -23,28 +24,28 @@ if (HERE/'daps_library.py').is_file():
 UV = 'daps-uv-texture'
 REPAIR = 'daps-mesh-repair'
 LIVE2D = 'daps-live2d'
-ASSESS = 'daps-model-assessment'
+ASSESS = 'daps-mesh-assessment'
 TOPO = 'daps-topology-optimization'
 RIG = 'daps-rigging'
 ANIM = 'daps-animation'
-FOLLOW = 'daps-secondary-motion'
+PHYSICS = 'daps-physics-tuning'
 FIT = 'daps-base-mesh-fitting'
 TA = 'daps-technical-art'
 CHARACTER = 'character-modeling'
 CHILDREN = {
     'character-reference': ('reference',),
+    CHARACTER: ('model','character-start','character-review','hair-study','hair-model','hair-review'),
     ASSESS: ('assess',),
     FIT: ('base-register','base-fit','base-identity','base-stature','base-check'),
+    'daps-general-modeling': ('mesh','shape-review'),
     TOPO: ('topology-check','topology-plan','topology-trial','key-compare','pose-compare'),
-    RIG: ('rig','rig-check','rig-presets'),
-    ANIM: ('animate','retarget','motion-check'),
-    FOLLOW: ('secondary','secondary-check'),
-    LIVE2D: ('live2d','live2d-layers','live2d-rig','live2d-motion','live2d-check'),
-    CHARACTER: ('model','character-start','character-review'),
-    TA: ('ta','ta-check'),
-    'daps-manual-modeling': ('mesh','hair-study','hair-model','hair-review','shape-review'),
     REPAIR: ('mesh-check','mesh-fix'),
     UV: ('diagnose','trial','unwrap','paint','repair','verify','preview','dynamic-uv','material-readback'),
+    TA: ('ta','ta-check'),
+    RIG: ('rig','rig-check','rig-presets'),
+    ANIM: ('animate','retarget','motion-check'),
+    PHYSICS: ('physics','physics-check'),
+    LIVE2D: ('live2d','live2d-layers','live2d-rig','live2d-motion','live2d-check'),
 }
 PARENT_TASKS = ('project-scope','delivery-review','face-study','pick')
 OWNERS = {**{t: name for name, tasks in CHILDREN.items() for t in tasks},
@@ -55,9 +56,9 @@ QUADS = ('编辑源网格以四边面为主。不进游戏引擎时，非必要�
          '不强改已有资产，求值和导出副本的三角化分开统计。')
 STARTS = {
     'idea': (('reference',), '先把想法整理成角色轮廓、辨识特征和用途。先看设计草案，未定的结构留作备选。'),
-    'image': (('reference','character-review'), '从现有图提取比例、剪影和可见特征。缺失的侧背用可比较的小样表达推定，保留原图。'),
-    'views': (('mesh','character-review'), '在同一尺度叠图。先试头颈和主轮廓，左右与斜侧对照通过后再细化。'),
-    'partial': (('assess','mesh','character-review'), '分件判断能保留什么。锁住可用部位，只对缺口实作小样，回装复核接口。'),
+    'image': (('reference','model','character-review'), '从现有图提取比例、剪影和可见特征。缺失的侧背用可比较的小样表达推定，保留原图。'),
+    'views': (('model','character-review'), '已有设定集直接使用，不重复出图。在同一尺度叠图。先试头颈和主轮廓，左右与斜侧对照通过后再细化。'),
+    'partial': (('assess','model','character-review'), '分件判断能保留什么。锁住可用部位，只对缺口实作小样，回装复核接口。'),
     'base': (('base-register','base-fit','character-review'), '核实可编辑性、许可与接口。合适的部位复用原绑定与 UV，缺失处另做。'),
     'model': (('assess','character-review'), '从现有工程和原反馈接手。先核对目标部件和保护区，再选局修、拟合或重铺。'),
 }
@@ -191,8 +192,9 @@ def inventory():
     project = _project_module()
     version = skill_version('daps')
     require(version is not None, 'missing DAPS version in SKILL.md')
-    return dict(parent='daps', version=version, parent_tasks=PARENT_TASKS, children=[
-        dict(skill=name, version=skill_version(name), tasks=tasks, sibling=(SKILLS/name/'SKILL.md').is_file())
+    return dict(parent='daps', display_name=names.LABELS['daps'], version=version, parent_tasks=PARENT_TASKS, children=[
+        dict(skill=name, display_name=names.LABELS[name], default_task=names.DEFAULT[name],
+             version=skill_version(name), tasks=tasks, sibling=(SKILLS/name/'SKILL.md').is_file())
         for name,tasks in CHILDREN.items()], auxiliary=list(TOOLS),
         operations=sorted(dispatch.ROUTES), live_probe=False,
         selection=dict(task='pick',schema='daps.pick.request.1',two_views=True,cut_authorized=False),
@@ -201,6 +203,7 @@ def inventory():
 
 
 def plan(task, *, available=(), live=False, annotation=False, surface=False, busy=False, start=None, stage=None):
+    task = names.task_name(task)
     require(task in TASKS and set(available) <= set(TOOLS), "unknown task or tool")
     require(start is None or (task == 'character-start' and start in STARTS),
             '--start 只用于 character-start')
@@ -219,6 +222,7 @@ def plan(task, *, available=(), live=False, annotation=False, surface=False, bus
             if selected or skill==LIVE2D:
                 method=library.practice(skill or 'daps',task,selected)
         return dict(schema='daps.plan.1', parent='daps', task=task, child=skill,
+                    display_name=names.LABELS[skill or 'daps'],
                     child_present=(SKILLS/skill/'SKILL.md').is_file() if skill else None,
                     state=state, steps=steps, notes=issues, execution='plan_only',
                     knowledge=knowledge, method=method,
@@ -260,12 +264,17 @@ def plan(task, *, available=(), live=False, annotation=False, surface=False, bus
     if (task in ('mesh','hair-model','mesh-fix') or skill == TOPO or
             task in ('character-start','model') and stage in (None,'P02','P03','P04','P05','P06','P07','P08')):
         issues.append(QUADS)
+    if task == 'reference':
+        issues.append('有整套设定集则按部件、视角和版本整理，直接交接。只有原画时生成整套设定集。缺图只补所需部分。')
+    if task == 'mesh':
+        issues.append('通用建模可独立完成物件，也可为其他专项补充操作。按实际尺寸、截面和接口施工，不要求角色工程。')
     if task == 'model':
         if busy:
             issues.append('现场事务未结束，先重读版本和意图。')
             return result('reread_before_write')
+        issues.append('角色建模直接起网和编辑头脸、身体、手足、头发、服装与配饰。可按部件混用素体拟合及通用建模。')
         if not stage:
-            issues.append('从 character-start 选起点。角色建模负责造型、分件与姿态，适配的头身走拟合，缺口交给局部建模。大形变化后先做 character-review。')
+            issues.append('从当前设定、素体或模型继续，大形变化后用 character-review 复核。')
         else:
             issues.append('从 references/建模执行规范.md 的 '+stage+' 继续。沿用同版锁定成果，只复查本次变更及受影响的下游。')
             if stage=='P14':
@@ -282,7 +291,7 @@ def plan(task, *, available=(), live=False, annotation=False, surface=False, bus
             issues.append('没有成熟资产时先用 assets/first-review.html 学会分层看差异。仅作示范。用角色自身设计建立小样，无需购买模型或启用外部服务。')
         issues.append('详见 references/character-start.md。先看最能暴露错误的角度，尚未确认的部分保留可撤回小样。')
         return dict(result('refer_child'), starting_point=start, suggested_tasks=list(follow))
-    if skill in (ASSESS,FIT,TOPO,RIG,ANIM,FOLLOW,TA) or task in ('character-review','dynamic-uv','material-readback','hair-study','hair-review','shape-review'):
+    if skill in (ASSESS,FIT,TOPO,RIG,ANIM,PHYSICS,TA) or task in ('character-review','dynamic-uv','material-readback','hair-study','hair-review','shape-review'):
         require(not (annotation or surface or live or busy),'使用保存过的独立版本，现场参数不适用')
         if not (SKILLS/skill/'SKILL.md').is_file():
             return result('unavailable')
@@ -294,25 +303,25 @@ def plan(task, *, available=(), live=False, annotation=False, surface=False, bus
             'hair-study':'按 references/hair.md 只读检查原件。逐层核对发底、发束截面、UV、材质与绑定。用 scripts/hair_flow.py 区分共点、共边、分岛和重合候选。禁止将参考资产或脚本生成的网格移入角色。',
             'hair-review':'只读已保存的副本。按 references/hair-review.md 单显投诉的发束，用 scripts/hair_review.py 追实际纵边、截面变化和扭转，左右分别核验。对照同一束修前修后，漏测与分叉记未决，禁止自动修形或签收。',
             'shape-review':'只读已保存的独立工程。在 references/shape-review.md 核对原稿、标尺、姿态和分组，用 scripts/shape_review.py 定位转折与缝宽偏差。该结果不能代替看图或用户决定。',
-            'assess':'先读目标、网格和任意形态键区域，分部位比较修补、保形重铺和重新起模。只交回去留建议。',
+            'assess':'按用途评估当前网格的结构、密度、布线与形变。自建、生成、扫描或外来网格均可，按需比较修补、重铺或重建。',
             'base-register':'在同版素体上登记网格、形态键、关节、朝向、颈口和原始单位。按各自拓扑核对有向边环，禁止跨模板套点号。',
             'base-fit':'从可编辑副本按指定身高和骨点拟合，独立调整身体体积与头部。相同身高、静置姿势和正交机位下对照体型。实物头模在同一条颈线上选分件接头或共边焊接，头身 UV 分开保留。',
             'base-identity':'按指定角色的母图与已选多视图，在同一分件头比较控制笼、关键点插值、局部保形和多视角联合拟合。原表情、权重、颈口和 UV 随副本重开复查。单人结果只算一位。',
             'base-stature':'根据已选平足多视图拟合体型。分开量骨段和截面，原绑定、头形、UV 与贴图保留。参考图中的服装只作测量，投影和读数共用原身体。重开核对左右、足底和动态接颈。',
             'base-check':'从原件重算并重开候选，核对实测接地、颈口、关节、锁区、UV、原权重和表情。分件接头另查同位点与动态法线，焊接另查共边和面角 UV。交回后由驾驶员看图决定，另验动作。',
-            'topology-plan':'从同版原面号和锁区规划局部候选。有绑定等依赖时先做迁移计划。',
+            'topology-plan':'沿轮廓与形变方向规划干净的四边面布线，标记锁区，已有绑定或形态键时先确定迁移方法。',
             'topology-trial':'仅在独立副本试做已复核的局部操作，重开后复查保护区与下游依赖。',
             'pose-compare':'按显式点面映射、同骨架和同动作逐帧对照局部走线，核对折角、伸缩与回零。接缝外观、穿插与导出另验。',
             'rig':'基于同版关节与区域记录，在独立工作副本建立分离的控制骨、变形骨和蒙皮。保存前复核锁区、骨轴与回退路径。',
             'rig-check':'读取同版输入、绑定候选和区域清单，逐关节试动，核对完整动作、跨区权重、足底与回零。另查衣身接触和目标端。',
             'rig-presets':'在绑定副本选 animation、ue 或 vrc。三个预设都保留手脚 IK 与肘膝方向控件。逐一试拖并核对导出层级和目标端。',
-            'animate':'先定关键姿势、时长与支撑，保留可编辑曲线。关闭附加跟随，核对节奏、手脚目标和动作衔接。',
+            'animate':'先定关键姿势、时长与支撑，保留可编辑曲线。关闭物理解算，核对节奏、手脚目标和动作衔接。',
             'retarget':'先对齐朝向、单位与参考姿态，按目标臂长和锚点换算手脚与方向目标。超出范围就改姿势或停下，逐帧检查接触和漂移。',
             'motion-check':'独立重开原件和动画副本，核对四肢求解、同键曲线对照、鞋底与回零。手工动作、迁移和目标端分别交证。',
             'dynamic-uv':'锁定原件、动作和三角划分，逐帧量拉伸与压缩。同材质断边沿物理方向配对，材质边界保护。贴图差异先定位，禁止自动抹平。',
             'material-readback':'重开导出文件，核对贴图、色彩空间、骨权重与整段蒙皮。衣片消失时，先区分几何缺失、背面剔除和透明排序。固定镜头比较底色、中性光和指定目标端，无实机记录则留待验。',
-            'secondary':'身体动作固定后再按层处理发束、袖摆、裙摆和挂件。保留单独开关，修改驱动后重新计算跟随。',
-            'secondary-check':'对照全关、单开和全开。检查其他骨是否误动、组合是否一致、接触候选、急停与回零。可见性另验。',
+            'physics':'在独立副本调动骨、布料与刚体关节。保留主动作，不以顶点或形态键动画代替物理。',
+            'physics-check':'对照物理关闭和各解算器分别开启时的同一段主动作，检查锚点、碰撞、急停回弹和缓存。',
             'key-compare':'分别重读原件与候选，按明确的映射核对任意形态键与权重，缺少证据不代签。'
         }[task])
         if task=='rig-check' and stage=='P14':
@@ -369,9 +378,9 @@ def plan(task, *, available=(), live=False, annotation=False, surface=False, bus
         step('visual_accept')
         return result('review_plan')
     if skill != UV:
-        if task in ('mesh','hair-model') and surface and 'workbench' in available:
+        if task in ('model','mesh','hair-model') and surface and 'workbench' in available:
             step('fit_candidate')
-        if task == 'hair-model':
+        if task in ('model','hair-model','mesh'):
             step('visual_accept')
         return result('refer_child')
     online = live and 'research' in available
@@ -532,7 +541,7 @@ def intake_handback(report, data, source, candidate):
                 data['action']==decision['action'] and decision['signoff'] is None,'assessment mismatch')
         # The child may be absent in a Blender-only bundle. Do not silently assume it was loaded.
         script=SKILLS/ASSESS/'scripts'/'decision.py'
-        require(script.is_file(), 'daps-model-assessment unavailable')
+        require(script.is_file(), 'daps-mesh-assessment unavailable')
         import runpy
         rules=runpy.run_path(str(script))
         require(rules['decide'](metrics,brief)==decision and
@@ -541,22 +550,23 @@ def intake_handback(report, data, source, candidate):
         return dict(receipt,child=ASSESS,objects=data['objects'],action=data['action'],
                     status=data['status'],next=decision['next'])
     require(data['object'],'object required')
-    if data['schema'] in ('daps.motion.1','daps.follow.1'):
+    if data['schema'] in ('daps.motion.1','daps.follow.1','daps.physics.1'):
         child,rule,next_check={
             'daps.motion.1':(ANIM,'motion_contract','review_timing_transfer_and_export'),
-            'daps.follow.1':(FOLLOW,'follow_contract','review_contacts_and_settling')
+            'daps.follow.1':(PHYSICS,'follow_contract','review_contacts_and_settling'),
+            'daps.physics.1':(PHYSICS,'physics_tune','replay_physics_and_compare_collisions')
         }[data['schema']]
         require(candidate and sha(candidate)==data['candidate_sha256'] and
-                set(files)=={'profile.json','samples.json'},'need matching animation, plan and observations')
+                set(files)=={'profile.json','samples.json'},'need matching candidate, plan and observations')
         samples=read(folder/'samples.json')
         profile=read(folder/'profile.json')
         require(all(samples[k]==data[k] for k in ('input_sha256','candidate_sha256','object')),
-                'animation source or object mismatch')
+                'source or object mismatch')
         contract=SKILLS/child/'scripts'/(rule+'.py')
         require(contract.is_file(),child+' unavailable')
         import runpy
         summary=runpy.run_path(str(contract))['summarize'](samples,profile)
-        require(summary==data['summary'] and data['status']==summary['status'],'animation summary changed')
+        require(summary==data['summary'] and data['status']==summary['status'],'summary changed')
         return dict(receipt,child=child,object=data['object'],candidate_sha256=data['candidate_sha256'],
                     status=summary['status'],summary=summary,
                     next='review_and_correct' if summary['issues'] else next_check)
@@ -673,7 +683,7 @@ def handback(report, source, candidate=None):
                 'selection envelope changed')
         return dict(selection.review(data['report']),object=data['object'],source_checked=True)
     if data['schema'] in ('daps.assessment.1','daps.topology.1','daps.keys.1','daps.pose-pair.1','daps.rig.1',
-                          'daps.motion.1','daps.follow.1'):
+                          'daps.motion.1','daps.follow.1','daps.physics.1'):
         return intake_handback(report, data, source, candidate)
     if data['schema']=='daps.live2d.runtime.1':
         return runtime_handback(report,data,source)
@@ -732,7 +742,8 @@ def main():
     for name, options in SCOPE.items():
         q.add_argument('--'+name, action=_ScopeValue, choices=options, help=' / '.join(row[1] for row in options.values()))
     q=sub.add_parser('plan')
-    q.add_argument('task', choices=TASKS)
+    q.add_argument('--lang', choices=('zh', 'en'), default='zh', help='Language for the practical method')
+    q.add_argument('task', type=names.task_name, choices=TASKS)
     if library:
         q.add_argument('--stage', type=str.upper, choices=library.STAGES, help='只关联当前角色阶段的知识指引')
     q.add_argument('--start', choices=STARTS, help='character-start 的现有输入，未指定时先核对已有资料')
@@ -744,9 +755,10 @@ def main():
     q=sub.add_parser('handback')
     q.add_argument('report',type=Path)
     q.add_argument('--source',type=Path, required=True)
-    q.add_argument('--candidate',type=Path,help='required for base fit, shape key, rig, motion, follow, dynamic UV or deformation comparison')
+    q.add_argument('--candidate',type=Path,help='required for base fit, shape key, rig, motion, physics, dynamic UV or deformation comparison')
     opts=vars(p.parse_args())
     cmd=opts.pop('cmd')
+    lang=opts.pop('lang', 'zh') if cmd in ('kb', 'route', 'plan') else 'zh'
     try:
         if cmd=='list':
             answer=inventory()
@@ -767,6 +779,8 @@ def main():
             answer=handback(**opts)
         else:
             answer=plan(**opts)
+        if lang == 'en' and library:
+            library.english_methods(answer)
         print(json.dumps(answer,ensure_ascii=False,indent=2,allow_nan=False))
     except (KeyError,ValueError,TypeError,OSError,IndexError,AttributeError,OverflowError,subprocess.TimeoutExpired) as exc:
         p.error(str(exc))

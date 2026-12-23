@@ -14,7 +14,7 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 LIB = HERE / "_shared"
 if not LIB.is_dir():
-    LIB = HERE.parents[1] / "daps-manual-modeling" / "scripts"
+    LIB = HERE.parents[1] / "daps-general-modeling" / "scripts"
 sys.path[:0] = [str(HERE), str(LIB)]
 
 import bpy

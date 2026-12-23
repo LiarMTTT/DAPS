@@ -1,12 +1,14 @@
 ---
 name: daps-uv-texture
-description: DAPS 的 UV 拆分与纹理补全子技能。用于 Blender 静态网格或角色的切缝、整模多图集展开、按已有 UV 新绘和蒙版补绘，以及诊断贴图错位、衣边色块、丢图和接缝。可检查动作中的拉伸、压缩和跨缝取样，复核 GLB、FBX 与 Unity 的底色和 ORM。支持接手 Tripo、混元等不同来源的模型。纯设定图、Live2D 平面拆件和骨权重调整走其他工序。
+description: UV & Textures · UV 与纹理。DAPS 的 UV 拆分与纹理补全子技能。用于 Blender 静态网格或角色的切缝、整模多图集展开、按已有 UV 新绘和蒙版补绘，以及诊断贴图错位、衣边色块、丢图和接缝。可检查动作中的拉伸、压缩和跨缝取样，复核 GLB、FBX 与 Unity 的底色和 ORM。支持接手 Tripo、混元等不同来源的模型。纯设定图、Live2D 平面拆件和骨权重调整走其他工序。 Unwrap meshes, paint atlases, diagnose missing textures and moving seams, and verify UV stretch, GLB, FBX and Unity material imports.
 metadata:
   version: "0.2.0"
   parent: daps
 ---
 
-# DAPS 子技能 · UV 拆分与纹理补全
+# UV & Textures · UV 与纹理
+
+**简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
 
 **本专项的[实作方法](references/techniques.md)**　用同一姿势切换检查格、无光底色与受光图，对照源件、重导和目标端。按实际分辨率换算间距，保护已有 UV 与非目标像素。
 

@@ -44,20 +44,23 @@ desktop.ini
 *.webp
 
 # Only documentation figures reviewed for the README.
+!/assets/showcase/MTTT.sir-角色设定集生产流程图-2026-12-18.png
+!/assets/showcase/MTTT.sir-3D角色制作路线图-2026-12-20.png
 !/assets/showcase/board.png
-!/assets/showcase/collar.jpg
 !/assets/showcase/expression.png
 !/assets/showcase/face.png
-!/assets/showcase/hair-wire.png
-!/assets/showcase/hair.jpg
 !/assets/showcase/library.png
 !/assets/showcase/lighting.jpg
+!/assets/showcase/lighting-en.jpg
 !/assets/showcase/mesh.png
-!/assets/showcase/motion.png
 !/assets/showcase/reference.jpg
-!/assets/showcase/rig.png
+!/assets/showcase/reference-en.jpg
 !/assets/showcase/shading.jpg
+!/assets/showcase/shading-en.jpg
+!/assets/showcase/shading-mobile.jpg
+!/assets/showcase/shading-mobile-en.jpg
 !/assets/showcase/skin.jpg
+!/assets/showcase/skin-en.jpg
 !/assets/showcase/smile.png
 
 *.tga
