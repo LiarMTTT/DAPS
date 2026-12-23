@@ -99,7 +99,7 @@ The [TA Skill](skills/daps-technical-art/SKILL.en.md) uses **TA01** to check lig
 
 ### Character Modeling
 
-Sunako Kirishiki’s hair from the front and back. Each image shows the original design on the left and the Blender test on the right.
+The [Character Modeling Skill](skills/character-modeling/SKILL.en.md) built Sunako Kirishiki’s hair **entirely from scratch in Blender by following the steps of hand modeling**. The front and back views show the original design on the left and the Blender test on the right.
 
 [![Front view of Sunako’s hair, with the original design on the left and the hair model shown on its own in Blender on the right](assets/showcase/character-hair-front.png)](assets/showcase/character-hair-front.png)
 

@@ -99,7 +99,7 @@
 
 ### 角色建模
 
-桐敷沙子发型的正面和背面。左侧是设定原图，右侧是 Blender 实机测试效果。
+桐敷沙子的发型是[角色建模 Skill](skills/character-modeling/SKILL.md) 在 Blender 中**完全从 0 开始模拟人工建模**做出来的。左侧是设定原图，右侧是正面和背面的实机测试效果。
 
 [![桐敷沙子发型正面，左为设定原图，右为 Blender 单独显示的发型模型](assets/showcase/character-hair-front.png)](assets/showcase/character-hair-front.png)
 
