@@ -2,7 +2,7 @@
 
 [![简体中文](https://img.shields.io/badge/简体中文-57606A?style=flat-square)](README.md) ![English](https://img.shields.io/badge/English-0969DA?style=flat-square)
 
-[Install](#install-for-codex-or-claude-code) · [Get started](#get-started) · [Workflows](#workflows) · [Choose a Skill](#choose-a-skill) · [Examples](#examples) · [Library](#library-and-project-board) · [Changelog](CHANGELOG.en.md)
+[Install](#installation) · [Get started](#get-started) · [Workflows](#workflows) · [Choose a Skill](#choose-a-skill) · [Examples](#examples) · [Library](#library-and-project-board) · [Changelog](CHANGELOG.en.md)
 
 **Digital Art Production Pipelines** brings 14 Skills together to turn an illustration into character sheets, fit a base mesh or model from scratch, and finish the character in Blender.
 
@@ -10,9 +10,9 @@
 
 **Free for individuals, including commercial use.** [Licensing](#licensing) · [WeChat / Alipay](#support) · [Afdian](https://ifdian.net/a/MTTTsir)
 
-## Install for Codex or Claude Code
+## Installation
 
-Choose your tool and run both commands in a terminal. The plugin includes all 14 Skills.
+Choose one installation method for your client. All clients use the same 14 Skills, references and scripts.
 
 ### Codex
 
@@ -28,21 +28,44 @@ claude plugin marketplace add https://github.com/LiarMTTT/DAPS.git
 claude plugin install daps@daps
 ```
 
-Restart your tool after installation. If you installed manually, move the old copies outside the Skills directory first.
+### Google Antigravity (AGY)
+
+In a terminal with `agy` available, clone the source and install its native plugin:
+
+```bash
+git clone https://github.com/LiarMTTT/DAPS.git DAPS
+cd DAPS
+agy plugin validate .
+agy plugin install .
+```
+
+Open a new session and use `/daps`. Check the plugin is enabled if needed. See the [Antigravity plugin docs](https://antigravity.google/docs/build-plugins/).
+
+### DeepSeek Harness (DSH)
+
+The default Skill discovery works without an additional DSH plugin. Clone the repository as above, then run from the DAPS source directory (Python 3.10+; on Windows you can use `py -3`):
+
+```bash
+python -B scripts/install-dsh.py "<project root>"
+```
+
+Pass the project's Git root, or launch DSH from the specified directory if it has no Git repository. The installer places all 14 complete Skill folders in the project's `.dsh/skills/` and refuses to overwrite existing project copies. Open a new session with the default preset, ask it to use the `daps` Skill, and describe your task. See [DSH Skill discovery](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md).
+
+Before upgrading, back up old copies outside the Skill directories. Check user-level folders too if you've previously installed DAPS there.
 
 <details>
-<summary>Manual installation · ZIP</summary>
+<summary>Manual installation · Release or source ZIP</summary>
 
-[Download ZIP](https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip)
+- [Checksummed v1.0.0 release](https://github.com/LiarMTTT/DAPS/releases/tag/v1.0.0): Download `DAPS-1.0.0.zip`. The 14 Skill folders are at the archive root. The separate Blender add-on is not the Skill installer.
+- [Rolling main source ZIP](https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip): The folders are under `skills/` in the extracted repository. This download includes the new client integration files.
 
-1. On the repository home page, select **Code → Download ZIP**. Unzip it and copy all 14 folders inside [`skills/`](skills/) into your AI assistant’s Skills directory. When upgrading, move the previous version outside that directory to avoid duplicate Skills.
-2. Keep `daps` and its 13 specialists side by side. Reload Skills in your assistant. Each folder contains `SKILL.md` in Chinese and `SKILL.en.md` in English. Both use the same scripts.
+Copy the 14 complete folders side by side into the client's Skills directory, not just their `SKILL.md` files. DSH uses `.dsh/skills/` for a project install. For a non-plugin AGY install, use `.agents/skills/` as documented in [Antigravity Skills](https://antigravity.google/docs/skills/). Use either a plugin or a manual install to avoid duplicates. Chinese `SKILL.md` and English `SKILL.en.md` share the same scripts.
 
 </details>
 
 ## Get started
 
-Describe what you want to make. Attach artwork if you have it, or work on a copy of your project. In Codex, start with `$daps`. In Claude Code, use `/daps:daps`. Then add a request from the table.
+Describe what you want to make. Attach artwork if you have it, or work on a copy of your project. In Codex, start with `$daps`. In Claude Code, use `/daps:daps`; in AGY, use `/daps`. In DSH, ask to use the `daps` Skill. Then add a request from the table.
 
 | What you have | What to ask |
 | --- | --- |
