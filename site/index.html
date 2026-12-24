@@ -18,8 +18,30 @@
       <div class="label" lang="en">DIGITAL ART PRODUCTION PIPELINES</div>
       <h1>DAPS</h1>
       <h2>从一张立绘到 3D 角色</h2>
-      <p>用 14 个协作 Skill 拆解角色设定，在 Blender 里完成建模、绑定和渲染。每一步都能对照原画检查。</p>
-      <a class="cta" href="https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>下载 DAPS <span>ZIP</span></a>
+      <p>用 14 个 Skill 拆解角色设定，在 Blender 里完成建模、绑定和渲染。</p>
+      <a class="cta" href="https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip">
+        <!-- figma-game-ui / cta: action layers, without the notification badge -->
+        <svg viewBox="0 0 255 51" aria-hidden="true">
+          <defs><linearGradient id="action"><stop offset="0.00" stop-color="#ffff83"/><stop offset="0.46" stop-color="#fff779"/><stop offset="0.70" stop-color="#faed58"/><stop offset="1.00" stop-color="#fffa85"/></linearGradient></defs>
+          <rect x="0" y="5" width="255" height="44" rx="22" fill="url(#action)"/>
+          <rect x="87" y="7" width="96" height="40" rx="1" fill="#fffffd" opacity="0.129"/>
+          <path transform="translate(49 4)" fill="#393b41" d="M 20 0 L 41 11 L 41 35 L 20 46 L 0 35 L 0 11 Z"/>
+          <path transform="translate(58 16)" fill="#ffff61" d="M 0 5 L 9 0 L 15 3 L 7 8 L 7 18 L 0 15 Z"/>
+          <path transform="translate(199 17)" fill="#95853c" d="M 0 0 L 3 0 L 11 9 L 3 18 L 0 18 L 8 9 Z"/>
+          <path transform="translate(206 17)" fill="#95853c" d="M 0 0 L 3 0 L 11 9 L 3 18 L 0 18 L 8 9 Z"/>
+          <rect x="123" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+          <rect x="127" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+          <rect x="131" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+          <rect x="135" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+          <rect x="139" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+          <rect x="143" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+          <rect x="147" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+          <rect x="151" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+          <rect x="155" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+          <rect x="159" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+        </svg>
+        <span>下载 DAPS</span>
+      </a>
       <small class="access">源码包 · 个人使用免费，含个人商用</small>
     </div>
     <figure id="work" aria-label="DAPS 制作案例">
@@ -27,7 +49,19 @@
       <a class="screen" href="skin.jpg" aria-label="查看当前案例原图">
         <img src="skin.jpg" width="1244" height="699" alt="夏菲同机位对比，调整嘴线、鼻梁高光与嘴周红晕">
       </a>
-      <figcaption><b aria-live="polite">夏菲 · 面部材质对比</b><button aria-label="上一张">←</button><button aria-label="下一张">→</button></figcaption>
+      <figcaption>
+        <div class="caption">
+          <b aria-live="polite">夏菲 · 面部材质对比</b>
+          <!-- figma-game-ui / pcXp: adapt the fill to the slide count -->
+          <svg viewBox="0 76 467 40" aria-hidden="true">
+            <path transform="translate(5.42857 79)" fill="#050609" d="M 6.57142857 21 L 449.57142857 0 C 452.9047619 0 454.23809524 2.33333333 453.57142857 7 C 453.57142857 10.33333333 452.57142857 12 450.57142857 12 L 3.57142857 34 C 0.23809524 33.33333333 -0.76190476 31.33333333 0.57142857 28 C 0.57142857 24 2.57142857 21.66666667 6.57142857 21 Z"/>
+            <path transform="translate(4.83333 95)" fill="#2accf2" d="M 7.16666667 5 L 115.16666667 0 L 113.16666667 12 L 4.16666667 17 C 0.83333333 17 -0.5 15.33333333 0.16666667 12 C 0.83333333 8 3.16666667 5.66666667 7.16666667 5 Z"/>
+            <path transform="translate(10 95)" fill="#aeffff" opacity="0.400" d="M 2 5 L 109 0 L 109 2 L 0 7 Z"/>
+          </svg>
+        </div>
+        <button aria-label="上一张">←</button>
+        <button aria-label="下一张">→</button>
+      </figcaption>
     </figure>
   </section>
   <dl>
@@ -57,17 +91,50 @@ const slides = [
 let current = 0;
 const frame = document.querySelector('.screen');
 const image = frame.querySelector('img');
+const meter = document.querySelector('.caption svg');
+const [, fill, shine] = meter.children;
+function updateMeter() {
+  const fraction = (current + 1) / slides.length;
+  const width = 453.74 * fraction;
+  const scale = width / 115.17;
+  const slope = -21 / 443;
+  for (const layer of [fill, shine]) {
+    const x = layer === fill ? 4.83 : 10;
+    const y = 95;
+    layer.setAttribute('transform', 'matrix(' + [scale, slope * (scale - 1), 0, 1, x, y].join(' ') + ')');
+  }
+}
+updateMeter();
+
+function move(step) {
+  current = (current + step + slides.length) % slides.length;
+  const [file, title, description] = slides[current];
+  frame.href = image.src = file;
+  image.alt = description;
+  document.querySelector('figcaption b').textContent = title;
+  document.querySelector('#count').textContent = [current + 1, slides.length]
+    .map(n => String(n).padStart(2, '0')).join(' / ');
+  updateMeter();
+}
 document.querySelectorAll('figcaption button').forEach((button, i) => {
-  button.addEventListener('click', () => {
-    current = (current + (i ? 1 : -1) + slides.length) % slides.length;
-    const [file, title, description] = slides[current];
-    frame.href = image.src = file;
-    image.alt = description;
-    document.querySelector('figcaption b').textContent = title;
-    document.querySelector('#count').textContent = [current + 1, slides.length]
-      .map(n => String(n).padStart(2, '0')).join(' / ');
-  });
+  button.addEventListener('click', () => move(i ? 1 : -1));
 });
+
+let start;
+frame.addEventListener('touchstart', event => {
+  start = event.touches.length === 1 ? event.touches[0] : null;
+}, { passive: true });
+frame.addEventListener('touchcancel', () => { start = null; });
+frame.addEventListener('touchend', event => {
+  if (!start) return;
+  const dx = event.changedTouches[0].clientX - start.clientX;
+  const dy = event.changedTouches[0].clientY - start.clientY;
+  start = null;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+    event.preventDefault();
+    move(dx < 0 ? 1 : -1);
+  }
+}, { passive: false });
 </script>
 </body>
 </html>
