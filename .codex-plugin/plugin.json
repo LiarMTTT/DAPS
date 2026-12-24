@@ -1,7 +1,7 @@
 {
   "homepage": "https://github.com/LiarMTTT/DAPS",
   "skills": "./skills/",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "daps",
   "description": "14 skills for character reference sheets, 3D modeling, rigging, shading, animation and Live2D."
 }

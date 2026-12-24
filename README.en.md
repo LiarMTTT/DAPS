@@ -56,7 +56,7 @@ Before upgrading, back up old copies outside the Skill directories. Check user-l
 <details>
 <summary>Manual installation · Release or source ZIP</summary>
 
-- [Checksummed v1.0.0 release](https://github.com/LiarMTTT/DAPS/releases/tag/v1.0.0): Download `DAPS-1.0.0.zip`. The 14 Skill folders are at the archive root. The separate Blender add-on is not the Skill installer.
+- [Checksummed v1.0.1 release](https://github.com/LiarMTTT/DAPS/releases/tag/v1.0.1): Download `DAPS-1.0.1.zip`. The 14 Skill folders are at the archive root. The separate Blender add-on is not the Skill installer.
 - [Rolling main source ZIP](https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip): The folders are under `skills/` in the extracted repository. This download includes the new client integration files.
 
 Copy the 14 complete folders side by side into the client's Skills directory, not just their `SKILL.md` files. DSH uses `.dsh/skills/` for a project install. For a non-plugin AGY install, use `.agents/skills/` as documented in [Antigravity Skills](https://antigravity.google/docs/skills/). Use either a plugin or a manual install to avoid duplicates. Chinese `SKILL.md` and English `SKILL.en.md` share the same scripts.
@@ -238,7 +238,7 @@ python -I -B -X utf8 tests/check_bundle.py
 python -I -B -X utf8 scripts/release.py
 ~~~
 
-Version 1.0.0 should list 13 specialists and report `verified` for library integrity. The tests cover 14 Skills, 50 tasks, 82 methods and 162 task and stage combinations. The Skill archive and the Blender add-on both exclude showcase images and QR codes.
+Version 1.0.1 should list 13 specialists and report `verified` for library integrity. The tests cover 14 Skills, 50 tasks, 82 methods and 162 task and stage combinations. The Skill archive and the Blender add-on both exclude showcase images and QR codes.
 
 </details>
 

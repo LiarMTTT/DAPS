@@ -2,6 +2,12 @@
 
 [简体中文](CHANGELOG.md) · **English**
 
+## DAPS v1.0.1
+
+- Added native plugin installation for Codex and Claude Code, with the same DAPS entry point and all 14 Skills.
+- Added a native Google Antigravity (AGY) plugin manifest and a project-local installer for DeepSeek Harness (DSH). The installer refuses to overwrite existing project copies.
+- Bilingual instructions now distinguish the checksummed release ZIP from the source ZIP. Modeling workflows, the knowledge library, specialist Skills, and the Blender Mesh Highlight add-on are unchanged.
+
 ## DAPS v1.0.0
 
 The first complete version in the standalone repository follows 0.9.0. Each Skill and the Blender add-on has its own version.

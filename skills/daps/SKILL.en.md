@@ -2,7 +2,7 @@
 name: daps
 description: Route requests by English or Chinese Skill name. Coordinate 3D production, an independent Live2D branch and local project reviews.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # DAPS · 数字艺术生产管线

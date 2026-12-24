@@ -56,7 +56,7 @@ python -B scripts/install-dsh.py "<项目根目录>"
 <details>
 <summary>手动安装 · 发行包或源码 ZIP</summary>
 
-- [带校验和的 v1.0.0 发行包](https://github.com/LiarMTTT/DAPS/releases/tag/v1.0.0)：下载 `DAPS-1.0.0.zip`，14 个 Skill 目录在解压根目录。单独的 Blender 附加组件包不是 Skill 安装包。
+- [带校验和的 v1.0.1 发行包](https://github.com/LiarMTTT/DAPS/releases/tag/v1.0.1)：下载 `DAPS-1.0.1.zip`，14 个 Skill 目录在解压根目录。单独的 Blender 附加组件包不是 Skill 安装包。
 - [随 main 更新的源码 ZIP](https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip)：14 个 Skill 目录在解压后仓库的 `skills/` 下，含新的客户端适配文件。
 
 把 14 个完整目录并排放入客户端的技能目录，不要只复制 `SKILL.md`。DSH 项目级路径是 `.dsh/skills/`；AGY 如不用插件，可按[官方 Skill 文档](https://antigravity.google/docs/skills/)放入 `.agents/skills/`。插件安装和手动安装任选一种，避免同名副本。中文 `SKILL.md` 与英文 `SKILL.en.md` 共用脚本。
@@ -236,7 +236,7 @@ python -I -B -X utf8 tests/check_bundle.py
 python -I -B -X utf8 scripts/release.py
 ~~~
 
-1.0.0 应列出 13 个专项，知识库完整性为 `verified`。基础测试覆盖 14 个 Skill、50 道工序、82 条方法和 162 组工序与阶段的对应关系。主包和 Blender 网格高亮插件独立构建，均不包含本页展示图与收款码。
+1.0.1 应列出 13 个专项，知识库完整性为 `verified`。基础测试覆盖 14 个 Skill、50 道工序、82 条方法和 162 组工序与阶段的对应关系。主包和 Blender 网格高亮插件独立构建，均不包含本页展示图与收款码。
 
 </details>
 

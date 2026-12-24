@@ -2,6 +2,12 @@
 
 **简体中文** · [English](CHANGELOG.en.md)
 
+## DAPS v1.0.1
+
+- 增加 Codex 和 Claude Code 原生插件安装，沿用同一个 DAPS 入口和全部 14 个 Skill。
+- 增加 Google Antigravity（AGY）原生插件清单，以及 DeepSeek Harness（DSH）项目级安装器。DSH 遇到同名项目副本时停止，不覆盖。
+- 中英文安装说明区分可校验的发行 ZIP 和源码 ZIP。建模、知识库、专项 Skill 与 Blender 网格高亮插件不变。
+
 ## DAPS v1.0.0
 
 这是 DAPS 独立仓库的首个完整版本。总版本从 0.9.0 进位至 1.0.0。各 Skill 和 Blender 插件独立编号。

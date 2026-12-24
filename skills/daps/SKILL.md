@@ -2,7 +2,7 @@
 name: daps
 description: DAPS · 数字艺术生产管线。按中英文名称调用角色设定集、角色建模、通用建模、网格体评估、素体拟合、物理调试等专项。主力开发 3D，Live2D 是独立分支。负责知识检索、工程续接和交付复核。 Route requests by English or Chinese Skill name. Coordinate 3D production, an independent Live2D branch and local project reviews.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # DAPS · 数字艺术生产管线
