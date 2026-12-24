@@ -1,0 +1,20 @@
+{
+  "interface": {
+    "displayName": "DAPS"
+  },
+  "name": "daps",
+  "plugins": [
+    {
+      "category": "Design",
+      "source": {
+        "path": "./",
+        "source": "local"
+      },
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "name": "daps"
+    }
+  ]
+}

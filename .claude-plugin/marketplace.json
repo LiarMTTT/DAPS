@@ -1,0 +1,13 @@
+{
+  "owner": {
+    "name": "LiarMTTT"
+  },
+  "name": "daps",
+  "plugins": [
+    {
+      "source": "./",
+      "name": "daps",
+      "description": "14 skills for character reference sheets, 3D modeling, rigging, shading, animation and Live2D."
+    }
+  ]
+}
