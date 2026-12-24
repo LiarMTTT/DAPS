@@ -12,7 +12,7 @@
 
 ## 插件安装
 
-选择你使用的工具，在终端依次运行对应的两条命令，即可安装全部 14 个 Skill。
+按客户端任选一种安装方式。各端使用同一套 14 个 Skill、资料和脚本。
 
 ### Codex
 
@@ -28,21 +28,44 @@ claude plugin marketplace add https://github.com/LiarMTTT/DAPS.git
 claude plugin install daps@daps
 ```
 
-安装后重启工具。如果之前手动安装过，请先把旧版移出技能目录，避免重复加载。
+### Google Antigravity（AGY）
+
+在带有 `agy` 命令的终端运行。进入源码目录后，安装该目录的原生插件：
+
+```bash
+git clone https://github.com/LiarMTTT/DAPS.git DAPS
+cd DAPS
+agy plugin validate .
+agy plugin install .
+```
+
+在新会话调用 `/daps`。可先在插件管理页检查是否已启用。见 [Antigravity 插件文档](https://antigravity.google/docs/build-plugins/)。
+
+### DeepSeek Harness（DSH）
+
+使用默认 Skill 发现机制，不需要安装额外的 DSH 插件。先按上面的方式克隆仓库，然后在 DAPS 源码目录运行（Python 3.10+，Windows 可把 `python` 换为 `py -3`）：
+
+```bash
+python -B scripts/install-dsh.py "<项目根目录>"
+```
+
+传入项目的 Git 根目录；无 Git 的项目，从传入的目录启动 DSH。脚本把完整的 14 个目录写入该项目的 `.dsh/skills/`，遇到同名项目副本则停止。用默认预设开新会话，说「使用 daps Skill」并给出任务。见 [DSH Skill 发现规则](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md)。
+
+升级前把旧版移到技能目录之外。若曾在用户级 Skill 目录装过 DAPS，也请检查是否还在载入旧副本。
 
 <details>
-<summary>手动安装 · ZIP</summary>
+<summary>手动安装 · 发行包或源码 ZIP</summary>
 
-[下载 ZIP](https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip)
+- [带校验和的 v1.0.0 发行包](https://github.com/LiarMTTT/DAPS/releases/tag/v1.0.0)：下载 `DAPS-1.0.0.zip`，14 个 Skill 目录在解压根目录。单独的 Blender 附加组件包不是 Skill 安装包。
+- [随 main 更新的源码 ZIP](https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip)：14 个 Skill 目录在解压后仓库的 `skills/` 下，含新的客户端适配文件。
 
-1. 在仓库首页点 **Code → Download ZIP**，解压后把 [`skills/`](skills/) 里的 14 个文件夹一起放进 AI 工具的技能目录。升级时把旧版备份到技能目录外，避免重复加载。
-2. 保持 `daps` 和其他 13 个文件夹同级，然后在 AI 工具里重新加载 Skill。每个文件夹里都有中文 `SKILL.md` 和英文 `SKILL.en.md`，两种语言共用一套脚本。
+把 14 个完整目录并排放入客户端的技能目录，不要只复制 `SKILL.md`。DSH 项目级路径是 `.dsh/skills/`；AGY 如不用插件，可按[官方 Skill 文档](https://antigravity.google/docs/skills/)放入 `.agents/skills/`。插件安装和手动安装任选一种，避免同名副本。中文 `SKILL.md` 与英文 `SKILL.en.md` 共用脚本。
 
 </details>
 
 ## 快速开始
 
-把想做的事告诉 AI。有图就附图，有工程就用副本。在 Codex 中输入 `$daps`，在 Claude Code 插件中输入 `/daps:daps`，再接下面任意一句。
+把想做的事告诉 AI。有图就附图，有工程就用副本。在 Codex 中输入 `$daps`，在 Claude Code 插件中输入 `/daps:daps`，在 AGY 输入 `/daps`，在 DSH 说「使用 daps Skill」，再接下面任意一句。
 
 | 现有材料 | 可以直接这样说 |
 | --- | --- |
