@@ -1,17 +1,56 @@
 # DAPS
 
-**简体中文** · [English](README.en.md)
+![简体中文](https://img.shields.io/badge/简体中文-0969DA?style=flat-square) [![English](https://img.shields.io/badge/English-57606A?style=flat-square)](README.en.md)
 
-**DAPS** 是 **Digital Art Production Pipelines**（数字艺术生产管线）的缩写。<br>
-我把自己用 AI 制作 3D 和 Live2D 角色的流程整理成了 **14 个 Skill**。
+[插件安装](#插件安装) · [快速开始](#快速开始) · [制作流程](#制作流程) · [选择 Skill](#按任务选-skill) · [制作案例](#制作案例) · [离线知识库](#知识库与制作台) · [更新日志](CHANGELOG.md)
 
-给 AI 一张原画母图，让 GPTimage 完成画风和角色复刻，并且生成全套的角色图像设定集。
-
-不管是直接用设定集的多视图搭配混元/Tripo 生成拓扑后的低模，还是直接从零开始，还是用手头的素体搭配设定集拟合网格，都可以通过 Skill 完成。
+**DAPS（Digital Art Production Pipelines）** 把角色制作流程整理成了 14 个 Skill。从一张原画开始，生成角色设定集，再用素体拟合或从零建模，在 Blender 里完成角色制作。
 
 **目前主力开发 3D 方向。Live2D 是独立的二维分支，目前效果不佳。**
 
 **个人使用免费，含[个人商用](#使用范围)。** [扫码赞助](#赞助) · [爱发电](https://ifdian.net/a/MTTTsir)
+
+## 插件安装
+
+选择你使用的工具，在终端依次运行对应的两条命令，即可安装全部 14 个 Skill。
+
+### Codex
+
+```bash
+codex plugin marketplace add https://github.com/cloud-oc/DAPS.git
+codex plugin add daps@daps
+```
+
+### Claude Code
+
+```bash
+claude plugin marketplace add https://github.com/cloud-oc/DAPS.git
+claude plugin install daps@daps
+```
+
+安装后重启工具。如果之前手动安装过，请先把旧版移出技能目录，避免重复加载。
+
+<details>
+<summary>手动安装 · ZIP</summary>
+
+[下载 ZIP](https://github.com/cloud-oc/DAPS/archive/refs/heads/main.zip)
+
+1. 在仓库首页点 **Code → Download ZIP**，解压后把 [`skills/`](skills/) 里的 14 个文件夹一起放进 AI 工具的技能目录。升级时把旧版备份到技能目录外，避免重复加载。
+2. 保持 `daps` 和其他 13 个文件夹同级，然后在 AI 工具里重新加载 Skill。每个文件夹里都有中文 `SKILL.md` 和英文 `SKILL.en.md`，两种语言共用一套脚本。
+
+</details>
+
+## 快速开始
+
+把想做的事告诉 AI。有图就附图，有工程就用副本。在 Codex 中输入 `$daps`，在 Claude Code 插件中输入 `/daps:daps`，再接下面任意一句。
+
+| 现有材料 | 可以直接这样说 |
+| --- | --- |
+| 一个想法 | 我没学过建模，想做一个半身角色。先帮我定脸和发型，看看还要补哪几张图。 |
+| 正面立绘 | 想把她做成 3D。先标出头身比、眼线和发际线。侧脸看不准的地方给我两种方案。 |
+| 已绑模型 | 保留这张脸、表情和骨架，按新设定改身材。先给我看改前、改后的正面和侧面。 |
+
+示例角色、素体和原始工程不随包提供。画图需要接入你能用的绘图工具，三维制作需要 Blender。只查[知识库](#知识库与制作台)用浏览器就够了。
 
 ## 夏菲的 NPR + PBR 渲染对比
 
@@ -24,27 +63,11 @@
 
 脸和头发保留动画里的分块明暗（NPR），衣料和金属则按各自的材质反光（PBR）。[看面部近景和灯光对比](#技术美术)
 
-[制作流程](#制作流程) · [快速开始](#快速开始) · [14 个 Skill](#按任务选-skill) · [更多案例](#制作案例) · [离线知识库](#知识库与制作台) · [版本 1.0.0](CHANGELOG.md)
-
 ## 制作流程
 
 [![角色设定集生产流程图](assets/showcase/MTTT.sir-角色设定集生产流程图-2026-12-18.png)](assets/showcase/MTTT.sir-角色设定集生产流程图-2026-12-18.png)
 
 [![3D 角色制作路线图](assets/showcase/MTTT.sir-3D角色制作路线图-2026-12-20.png)](assets/showcase/MTTT.sir-3D角色制作路线图-2026-12-20.png)
-
-## 快速开始
-
-1. 在仓库首页点 **Code → Download ZIP**，解压后把 [`skills/`](skills/) 里的 14 个文件夹一起放进 AI 工具的技能目录。升级时把旧版备份到技能目录外，避免重复加载。
-2. 保持 `daps` 和其他 13 个文件夹同级，然后在 AI 工具里重新加载 Skill。每个文件夹里都有中文 `SKILL.md` 和英文 `SKILL.en.md`，两种语言共用一套脚本。
-3. 把想做的事告诉 AI。有图就附图，有工程就用副本。可以直接输入 `$daps`，再接下面任意一句。
-
-| 现有材料 | 可以直接这样说 |
-| --- | --- |
-| 一个想法 | 我没学过建模，想做一个半身角色。先帮我定脸和发型，看看还要补哪几张图。 |
-| 正面立绘 | 想把她做成 3D。先标出头身比、眼线和发际线。侧脸看不准的地方给我两种方案。 |
-| 已绑模型 | 保留这张脸、表情和骨架，按新设定改身材。先给我看改前、改后的正面和侧面。 |
-
-示例角色、素体和原始工程不随包提供。画图需要接入你能用的绘图工具，三维制作需要 Blender。只查[知识库](#知识库与制作台)用浏览器就够了。
 
 ## 按任务选 Skill
 
@@ -210,4 +233,4 @@ python -I -B -X utf8 scripts/release.py
 
 点击收款码可以放大。赞助完全自愿，与团队商用授权和付费服务分开。请勿在 Issues 中公开付款截图或个人信息。
 
-[返回顶部](#daps) · [English](README.en.md) · DAPS by MTTT.sir
+[返回顶部](#daps) · DAPS by MTTT.sir

@@ -1,17 +1,56 @@
 # DAPS
 
-[简体中文](README.md) · **English**
+[![简体中文](https://img.shields.io/badge/简体中文-57606A?style=flat-square)](README.md) ![English](https://img.shields.io/badge/English-0969DA?style=flat-square)
 
-**DAPS** stands for **Digital Art Production Pipelines**.<br>
-I built these **14 Skills** to help artists make 3D and Live2D characters with an AI assistant.
+[Install](#install-for-codex-or-claude-code) · [Get started](#get-started) · [Workflows](#workflows) · [Choose a Skill](#choose-a-skill) · [Examples](#examples) · [Library](#library-and-project-board) · [Changelog](CHANGELOG.en.md)
 
-Give GPT Image one original illustration to recreate the character and the art style, then generate a complete set of character reference sheets.
-
-With DAPS Skills, you can use those views with Hunyuan or Tripo to generate a retopologized low-poly model, build from scratch, or fit an existing base mesh to the reference sheets.
+**Digital Art Production Pipelines** brings 14 Skills together to turn an illustration into character sheets, fit a base mesh or model from scratch, and finish the character in Blender.
 
 **3D is the main focus of development. Live2D is a separate branch, and its results are currently below expectations.**
 
 **Free for individuals, including commercial use.** [Licensing](#licensing) · [WeChat / Alipay](#support) · [Afdian](https://ifdian.net/a/MTTTsir)
+
+## Install for Codex or Claude Code
+
+Choose your tool and run both commands in a terminal. The plugin includes all 14 Skills.
+
+### Codex
+
+```bash
+codex plugin marketplace add https://github.com/cloud-oc/DAPS.git
+codex plugin add daps@daps
+```
+
+### Claude Code
+
+```bash
+claude plugin marketplace add https://github.com/cloud-oc/DAPS.git
+claude plugin install daps@daps
+```
+
+Restart your tool after installation. If you installed manually, move the old copies outside the Skills directory first.
+
+<details>
+<summary>Manual installation · ZIP</summary>
+
+[Download ZIP](https://github.com/cloud-oc/DAPS/archive/refs/heads/main.zip)
+
+1. On the repository home page, select **Code → Download ZIP**. Unzip it and copy all 14 folders inside [`skills/`](skills/) into your AI assistant’s Skills directory. When upgrading, move the previous version outside that directory to avoid duplicate Skills.
+2. Keep `daps` and its 13 specialists side by side. Reload Skills in your assistant. Each folder contains `SKILL.md` in Chinese and `SKILL.en.md` in English. Both use the same scripts.
+
+</details>
+
+## Get started
+
+Describe what you want to make. Attach artwork if you have it, or work on a copy of your project. In Codex, start with `$daps`. In Claude Code, use `/daps:daps`. Then add a request from the table.
+
+| What you have | What to ask |
+| --- | --- |
+| Just an idea | I’ve never modeled before. Help me design a bust. Let’s settle the face and hair first. What references do we need? |
+| One front view | I want to make this character in 3D. Mark the proportions, eye line and hairline. Give me two options for the parts of the profile we can’t see. |
+| A rigged character | Match these new proportions. Keep the face, expressions and rig. Show me the front and side views before and after. |
+
+Bring your own image tool for illustration and Blender for 3D work. You only need a browser to read the [offline library](#library-and-project-board). The example characters, base meshes and project files are separate from DAPS.
 
 ## Sapphy in NPR + PBR
 
@@ -24,27 +63,11 @@ The first panel shows Sapphy under default soft lighting in Blender. The other t
 
 Non-photorealistic rendering (NPR) keeps the graphic shadows on the face and hair. Physically based rendering (PBR) gives cloth and metal distinct reflections. [Compare the close-ups](#technical-art)
 
-[Workflows](#workflows) · [Get started](#get-started) · [All 14 Skills](#choose-a-skill) · [More examples](#examples) · [Offline library](#library-and-project-board) · [Version 1.0.0](CHANGELOG.en.md)
-
 ## Workflows
 
 [![Character reference sheet workflow](assets/showcase/MTTT.sir-角色设定集生产流程图-2026-12-18.png)](assets/showcase/MTTT.sir-角色设定集生产流程图-2026-12-18.png)
 
 [![3D character production roadmap](assets/showcase/MTTT.sir-3D角色制作路线图-2026-12-20.png)](assets/showcase/MTTT.sir-3D角色制作路线图-2026-12-20.png)
-
-## Get started
-
-1. On the repository home page, select **Code → Download ZIP**. Unzip it and copy all 14 folders inside [`skills/`](skills/) into your AI assistant’s Skills directory. When upgrading, move the previous version outside that directory to avoid duplicate Skills.
-2. Keep `daps` and its 13 specialists side by side. Reload Skills in your assistant. Each folder contains `SKILL.md` in Chinese and `SKILL.en.md` in English. Both use the same scripts.
-3. Describe what you want to make. Attach artwork if you have it, or work on a copy of your project. Try typing `$daps` followed by one of these requests.
-
-| What you have | What to ask |
-| --- | --- |
-| Just an idea | I’ve never modeled before. Help me design a bust. Let’s settle the face and hair first. What references do we need? |
-| One front view | I want to make this character in 3D. Mark the proportions, eye line and hairline. Give me two options for the parts of the profile we can’t see. |
-| A rigged character | Match these new proportions. Keep the face, expressions and rig. Show me the front and side views before and after. |
-
-Bring your own image tool for illustration and Blender for 3D work. You only need a browser to read the [offline library](#library-and-project-board). The example characters, base meshes and project files are separate from DAPS.
 
 ## Choose a Skill
 
@@ -212,4 +235,4 @@ If you see potential in this project or it’s helped you with your creative wor
 
 Click a code to enlarge it. Contributions are optional and separate from team licenses and paid services. Keep payment screenshots and personal details out of public issues.
 
-[Back to top](#daps) · [简体中文](README.md) · DAPS by MTTT.sir
+[Back to top](#daps) · DAPS by MTTT.sir
