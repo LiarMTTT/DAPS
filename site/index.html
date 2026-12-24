@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="DAPS 的 14 个 Skill 覆盖角色设定、Blender 建模、绑定、渲染和 Live2D，附离线知识库。">
+  <title>DAPS · 角色制作工具集</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong><svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9 3h16l8 9-5 12-9 5H0zm6 7-4 12h7l5-3 2-6-3-3z"/></svg>DAPS <small>/ ART TOOLS</small></strong>
+  <nav><a href="#work">制作案例</a><a href="#install">安装指南</a><a href="https://github.com/LiarMTTT/DAPS">GitHub ↗</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <div class="intro">
+      <div class="label" lang="en">DIGITAL ART PRODUCTION PIPELINES</div>
+      <h1>DAPS</h1>
+      <h2>从一张立绘到 3D 角色</h2>
+      <p>用 14 个协作 Skill 拆解角色设定，在 Blender 里完成建模、绑定和渲染。每一步都能对照原画检查。</p>
+      <a class="cta" href="https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>下载 DAPS <span>ZIP</span></a>
+      <small class="access">源码包 · 个人使用免费，含个人商用</small>
+    </div>
+    <figure id="work" aria-label="DAPS 制作案例">
+      <div class="meta"><span>制作案例 &nbsp; / &nbsp; SHOWCASE</span><span id="count">01 / 05</span></div>
+      <a class="screen" href="skin.jpg" aria-label="查看当前案例原图">
+        <img src="skin.jpg" width="1244" height="699" alt="夏菲同机位对比，调整嘴线、鼻梁高光与嘴周红晕">
+      </a>
+      <figcaption><b aria-live="polite">夏菲 · 面部材质对比</b><button aria-label="上一张">←</button><button aria-label="下一张">→</button></figcaption>
+    </figure>
+  </section>
+  <dl>
+    <div><dt>协作 Skill</dt><dd>14</dd></div>
+    <div><dt>专项技能</dt><dd>13</dd></div>
+    <div><dt>制作工序</dt><dd>50</dd></div>
+    <div><dt>制作方法</dt><dd>82</dd></div>
+  </dl>
+  <section id="install">
+    <div class="label">QUICK START</div><h2>开始第一个角色</h2>
+    <ol>
+      <li><h3>选择安装方式</h3>解压源码包，将 <code>skills/</code> 下的 14 个完整文件夹并排放入客户端的技能目录。也可以选用<a href="https://github.com/LiarMTTT/DAPS#插件安装">插件安装指南 ↗</a>，两种方式选一种。</li>
+      <li><h3>准备立绘或工程副本</h3>示例角色和工程不随包提供。三维制作需要 Blender。还没有原画时，可以先描述角色，让 DAPS 列出需要补充的视图。</li>
+      <li><h3>在新会话里试一试</h3>在 Codex 中附上立绘，输入「<code>$daps</code> 我想把这个角色做成 3D。先标出头身比、眼线和发际线，侧脸看不准的地方给我两种方案。」</li>
+    </ol>
+  </section>
+</main>
+<footer>DAPS / MTTT.sir <a href="https://github.com/LiarMTTT/DAPS#使用范围">团队商用需另行授权 ↗</a></footer>
+<script>
+const slides = [
+  ['skin.jpg', '夏菲 · 面部材质对比', '夏菲同机位对比，调整嘴线、鼻梁高光与嘴周红晕'],
+  ['character-hair-front.png', '桐敷沙子 · 发型建模', '正面设定图与 Blender 发型模型并排展示'],
+  ['mesh.png', '网格检查 · 腰饰与包边', 'Tripo 与混元的贴图定位和网格交线对比'],
+  ['expression.png', 'Live2D · 表情试作', '包括单眨、笑闭与张口的六组表情'],
+  ['library.png', '离线知识库 · 工序检索', '按阶段、关键词和专项检索操作卡与测试方案']
+];
+let current = 0;
+const frame = document.querySelector('.screen');
+const image = frame.querySelector('img');
+document.querySelectorAll('figcaption button').forEach((button, i) => {
+  button.addEventListener('click', () => {
+    current = (current + (i ? 1 : -1) + slides.length) % slides.length;
+    const [file, title, description] = slides[current];
+    frame.href = image.src = file;
+    image.alt = description;
+    document.querySelector('figcaption b').textContent = title;
+    document.querySelector('#count').textContent = [current + 1, slides.length]
+      .map(n => String(n).padStart(2, '0')).join(' / ');
+  });
+});
+</script>
+</body>
+</html>

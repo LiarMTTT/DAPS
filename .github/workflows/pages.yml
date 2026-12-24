@@ -1,0 +1,46 @@
+name: DAPS Pages
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check source archive and stage the showcase
+        run: |
+          git archive HEAD > "$RUNNER_TEMP/daps.tar"
+          tar tf "$RUNNER_TEMP/daps.tar" > "$RUNNER_TEMP/paths"
+          if grep -Eq '^(site/|\.github/workflows/pages\.yml$)' "$RUNNER_TEMP/paths"; then
+            echo "Website files found in source package"
+            exit 1
+          fi
+          mkdir public
+          cp site/{index.html,style.css} public/
+          cp assets/showcase/{skin.jpg,character-hair-front.png,mesh.png,expression.png,library.png} public/
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: public
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: github-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
