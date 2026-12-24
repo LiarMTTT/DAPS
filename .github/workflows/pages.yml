@@ -24,8 +24,8 @@ jobs:
             exit 1
           fi
           mkdir public
-          cp site/{index.html,style.css} public/
-          cp assets/showcase/{skin.jpg,character-hair-front.png,mesh.png,expression.png,library.png} public/
+          cp site/{index.html,style.css,app.js} public/
+          cp assets/showcase/{skin.jpg,lighting.jpg,character-hair-front.png,mesh.png,expression.png,library.png} public/
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
