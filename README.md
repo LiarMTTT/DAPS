@@ -17,14 +17,14 @@
 ### Codex
 
 ```bash
-codex plugin marketplace add https://github.com/cloud-oc/DAPS.git
+codex plugin marketplace add https://github.com/LiarMTTT/DAPS.git
 codex plugin add daps@daps
 ```
 
 ### Claude Code
 
 ```bash
-claude plugin marketplace add https://github.com/cloud-oc/DAPS.git
+claude plugin marketplace add https://github.com/LiarMTTT/DAPS.git
 claude plugin install daps@daps
 ```
 
@@ -33,7 +33,7 @@ claude plugin install daps@daps
 <details>
 <summary>手动安装 · ZIP</summary>
 
-[下载 ZIP](https://github.com/cloud-oc/DAPS/archive/refs/heads/main.zip)
+[下载 ZIP](https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip)
 
 1. 在仓库首页点 **Code → Download ZIP**，解压后把 [`skills/`](skills/) 里的 14 个文件夹一起放进 AI 工具的技能目录。升级时把旧版备份到技能目录外，避免重复加载。
 2. 保持 `daps` 和其他 13 个文件夹同级，然后在 AI 工具里重新加载 Skill。每个文件夹里都有中文 `SKILL.md` 和英文 `SKILL.en.md`，两种语言共用一套脚本。

@@ -17,14 +17,14 @@ Choose your tool and run both commands in a terminal. The plugin includes all 14
 ### Codex
 
 ```bash
-codex plugin marketplace add https://github.com/cloud-oc/DAPS.git
+codex plugin marketplace add https://github.com/LiarMTTT/DAPS.git
 codex plugin add daps@daps
 ```
 
 ### Claude Code
 
 ```bash
-claude plugin marketplace add https://github.com/cloud-oc/DAPS.git
+claude plugin marketplace add https://github.com/LiarMTTT/DAPS.git
 claude plugin install daps@daps
 ```
 
@@ -33,7 +33,7 @@ Restart your tool after installation. If you installed manually, move the old co
 <details>
 <summary>Manual installation · ZIP</summary>
 
-[Download ZIP](https://github.com/cloud-oc/DAPS/archive/refs/heads/main.zip)
+[Download ZIP](https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip)
 
 1. On the repository home page, select **Code → Download ZIP**. Unzip it and copy all 14 folders inside [`skills/`](skills/) into your AI assistant’s Skills directory. When upgrading, move the previous version outside that directory to avoid duplicate Skills.
 2. Keep `daps` and its 13 specialists side by side. Reload Skills in your assistant. Each folder contains `SKILL.md` in Chinese and `SKILL.en.md` in English. Both use the same scripts.
