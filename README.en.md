@@ -1,8 +1,8 @@
 # DAPS
 
-[![简体中文](https://img.shields.io/badge/简体中文-57606A?style=flat-square)](README.md) ![English](https://img.shields.io/badge/English-0969DA?style=flat-square)
+[![简体中文](https://img.shields.io/badge/简体中文-57606A?style=flat-square)](README.md) ![English](https://img.shields.io/badge/English-0969DA?style=flat-square) · [Character Lab](https://liarmttt.github.io/DAPS/)
 
-[Install](#installation) · [Get started](#get-started) · [Workflows](#workflows) · [Choose a Skill](#choose-a-skill) · [Examples](#examples) · [Library](#library-and-project-board) · [Changelog](CHANGELOG.en.md)
+[Install](#installation) · [Blender tools](#blender-tools) · [Get started](#get-started) · [Workflows](#workflows) · [Choose a Skill](#choose-a-skill) · [Examples](#examples) · [Library](#library-and-project-board) · [Changelog](CHANGELOG.en.md)
 
 **Digital Art Production Pipelines** brings 14 Skills together to turn an illustration into character sheets, fit a base mesh or model from scratch, and finish the character in Blender.
 
@@ -62,6 +62,19 @@ Before upgrading, back up old copies outside the Skill directories. Check user-l
 Copy the 14 complete folders side by side into the client's Skills directory, not just their `SKILL.md` files. DSH uses `.dsh/skills/` for a project install. For a non-plugin AGY install, use `.agents/skills/` as documented in [Antigravity Skills](https://antigravity.google/docs/skills/). Use either a plugin or a manual install to avoid duplicates. Chinese `SKILL.md` and English `SKILL.en.md` share the same scripts.
 
 </details>
+
+### Blender tools
+
+All four projects are optional and distributed separately. **We recommend installing the tools that fit your Blender workflow.**
+
+| Project | When to use it |
+| --- | --- |
+| [BlendRelay MCP](https://github.com/shefq/blendrelay-mcp) | Share the Blender viewport, current selection and hand-drawn annotations with your AI assistant. |
+| [Blender Research MCP](https://github.com/Haiyang-Bian/blender-research-mcp) | Check selections and occlusion, preview UV unwraps and roll back edits. |
+| [Mesh Workbench](https://github.com/shakystar/mesh-workbench) | Inspect depth, normals and cross sections, then try local edits on a copy of the mesh. |
+| [OmniFaceRig](https://github.com/facebookresearch/omnifacerig) | Study facial structure, mouth interiors and expression shapes. The [research materials](https://omnifacerig.github.io/) are for noncommercial research only. |
+
+[How DAPS uses these projects](skills/daps/references/blender.md)
 
 ## Get started
 
@@ -222,7 +235,7 @@ The [project board](skills/daps/references/project.md#使用离线制作台) kee
 
 ## Tools and feedback
 
-- **3D work.** This version was tested in Blender 5.3.1 in background mode. Some image operations need Pillow. Get the [four optional helpers](skills/daps/references/blender.md) separately. For Mesh Highlight, install the dedicated Blender add-on ZIP.
+- **3D work.** This version was tested in Blender 5.3.1 in background mode. Some image operations need Pillow. For Mesh Highlight, install the dedicated Blender add-on ZIP.
 - **2D work.** Node.js 22.15+ is recommended for the atlas and Live2D scripts.
 - **Report a problem.** In [Issues](https://github.com/LiarMTTT/DAPS/issues), include the DAPS and Skill versions, application version, shortest steps to reproduce and comparison images. For motion, include the frame, camera and areas to protect. Keep client projects, accounts and credentials private.
 

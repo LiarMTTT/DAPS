@@ -1,8 +1,8 @@
 # DAPS
 
-![简体中文](https://img.shields.io/badge/简体中文-0969DA?style=flat-square) [![English](https://img.shields.io/badge/English-57606A?style=flat-square)](README.en.md)
+![简体中文](https://img.shields.io/badge/简体中文-0969DA?style=flat-square) [![English](https://img.shields.io/badge/English-57606A?style=flat-square)](README.en.md) · [角色制作实验室](https://liarmttt.github.io/DAPS/)
 
-[插件安装](#插件安装) · [快速开始](#快速开始) · [制作流程](#制作流程) · [选择 Skill](#按任务选-skill) · [制作案例](#制作案例) · [离线知识库](#知识库与制作台) · [更新日志](CHANGELOG.md)
+[插件安装](#插件安装) · [辅助项目](#blender-辅助项目) · [快速开始](#快速开始) · [制作流程](#制作流程) · [选择 Skill](#按任务选-skill) · [制作案例](#制作案例) · [离线知识库](#知识库与制作台) · [更新日志](CHANGELOG.md)
 
 **DAPS（Digital Art Production Pipelines）** 把角色制作流程整理成了 14 个 Skill。从一张原画开始，生成角色设定集，再用素体拟合或从零建模，在 Blender 里完成角色制作。
 
@@ -62,6 +62,19 @@ python -B scripts/install-dsh.py "<项目根目录>"
 把 14 个完整目录并排放入客户端的技能目录，不要只复制 `SKILL.md`。DSH 项目级路径是 `.dsh/skills/`；AGY 如不用插件，可按[官方 Skill 文档](https://antigravity.google/docs/skills/)放入 `.agents/skills/`。插件安装和手动安装任选一种，避免同名副本。中文 `SKILL.md` 与英文 `SKILL.en.md` 共用脚本。
 
 </details>
+
+### Blender 辅助项目
+
+以下四个项目均为可选项，需单独获取。使用 Blender 时，**推荐安装与你的制作任务相符的工具**。
+
+| 项目 | 适合的任务 |
+| --- | --- |
+| [BlendRelay MCP](https://github.com/shefq/blendrelay-mcp) | 把 Blender 视口、当前选区和手绘批注交给 AI，指出要修改的部位。 |
+| [Blender Research MCP](https://github.com/Haiyang-Bian/blender-research-mcp) | 核对选区与遮挡，试展开 UV，必要时回退操作。 |
+| [Mesh Workbench](https://github.com/shakystar/mesh-workbench) | 在网格副本上查看深度、法线和截面，尝试局部修形。 |
+| [OmniFaceRig](https://github.com/facebookresearch/omnifacerig) | 研究面部结构、口腔分层和表情形态键。[项目资料](https://omnifacerig.github.io/)仅供非商业研究。 |
+
+[查看四个项目的搭配方式与使用边界](skills/daps/references/blender.md)
 
 ## 快速开始
 
@@ -220,7 +233,7 @@ python -I -B -X utf8 skills/daps/scripts/bus.py plan dynamic-uv --stage P09
 
 ## 工具与反馈
 
-- **三维制作**　使用 Blender，本版后台测试用 5.3.1。部分图像处理需要 Pillow。[四个可选辅助项目](skills/daps/references/blender.md)分别获取。安装网格高亮插件时只选单独构建的插件 ZIP。
+- **三维制作**　使用 Blender，本版后台测试用 5.3.1。部分图像处理需要 Pillow。安装网格高亮插件时只选单独构建的插件 ZIP。
 - **二维制作**　图集和 Live2D 脚本建议使用 Node.js 22.15+。只查知识库用浏览器即可。
 - **报告问题**　请在 [Issues](https://github.com/LiarMTTT/DAPS/issues) 附上 DAPS 与专项版本、软件版本、最短复现步骤和对比截图。动作问题请标出帧号、机位和要保留的部位。请勿上传客户原件、账号或凭据。
 
