@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="DAPS 的 14 个 Skill 覆盖角色设定、Blender 建模、绑定、渲染和 Live2D，附离线知识库。">
+  <title>DAPS · 角色制作实验室</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="#"><svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9 3h16l8 9-5 12-9 5H0zm6 7-4 12h7l5-3 2-6-3-3z"/></svg> DAPS</a>
+  <nav><a href="#work"><svg data-master="wnGlyphFiles" viewBox="0 0 128 129" aria-hidden="true" fill="currentColor"><path transform="translate(4.74 3.99)" d="M 39.03 0.51 L 48.76 0 L 52.76 2.2 L 57.18 6.51 L 59.08 10.51 L 59.56 16.51 L 58.01 20.51 L 54.76 23.69 L 49.76 24.99 L 43.76 24.16 L 37.98 20.51 L 35.65 17.51 L 33.58 12.51 L 33.47 8.51 L 35.45 3.51 Z M 88.58 26.51 L 95.76 26.46 L 100.76 28.74 L 103.93 33.51 L 103.83 37.51 L 77.57 118.51 L 73.76 121.47 L 68.17 121.51 L 63.07 117.51 L 34.76 82.5 L 32.15 80.51 L 28.76 75.04 L 2.76 43.34 L 0.45 39.51 L 0 36.51 L 1.76 32.43 L 6.76 30.2 Z M 50.76 32.5 L 46.76 34.45 L 44.6 38.51 L 34.35 69.51 L 33.5 73.51 L 34.76 78.04 L 38.76 81.9 L 42.76 82.85 L 80.76 81.25 L 86.29 79.51 L 88.16 73.51 L 85.1 67.51 L 57.76 34.64 L 55.76 33.27 Z M 98.84 71.51 L 107.06 71.51 L 118.31 79.51 L 116.76 80.8 L 109.99 81.51 L 92.14 81.51 L 92.91 77.51 L 95.76 73.64 Z M 14.44 75.51 L 18.76 74.68 L 22.76 75.16 L 28.98 78.51 L 32.76 82.77 L 34.41 87.51 L 34.62 92.51 L 32.81 96.51 L 29.94 99.51 L 25.76 100.97 L 20.76 100.61 L 16.76 99.08 L 12.52 95.51 L 9.34 81.51 L 10.76 78.22 Z M 112.31 84.51 L 119.76 84.3 L 121.1 86.51 L 114.76 95.03 L 108.76 97.39 L 102.76 96.39 L 99.76 94.68 L 95.76 91.3 L 93.24 86.51 L 94.76 85.28 Z"/></svg>案例</a><a href="#skills"><svg data-master="wnGlyphGear" viewBox="0 0 147 96" aria-hidden="true" fill="currentColor"><path transform="translate(5.51 4.5)" d="M 62.7 0 L 74.31 0 L 78.94 15 L 84.93 20 L 85.95 22 L 59.54 55 L 55.99 57.06 L 8.99 59.28 L 6.99 58.64 L 0 30 L 0.79 27 L 7.23 19 L 4.33 4 L 6.99 2.86 L 25.99 2.12 L 27.29 4 L 32.99 26.38 L 54.99 26.19 L 56.99 25.4 L 57.46 23 L 52.48 2 L 53.99 0.7 Z M 93.39 29 L 95.99 29.38 L 132.61 56 L 132.24 58 L 125.31 67 L 137.05 77 L 129.99 86.1 L 127.99 86.23 L 116.29 78 L 124.23 67 L 101.99 50.91 L 98.91 51 L 92.5 60 L 115.81 78 L 107.99 86.81 L 69.84 60 L 70.19 57 Z M 54.34 64 L 61.99 64.52 L 85.24 81 L 86.46 83 L 83.99 84.04 L 14.99 87.45 L 12.81 86 L 8.65 68 L 9.99 66.07 Z"/></svg>技能</a><a href="#install"><svg data-master="wnGlyphHandbook" viewBox="0 0 106 105" aria-hidden="true" fill="currentColor"><path transform="translate(5.15 3.5)" d="M 43.71 0 L 47.35 0.43 L 49.66 8 L 51.35 9.44 L 75.35 8.32 L 77.59 10 L 96.35 90.13 L 96.62 93 L 95.35 93.91 L 20.35 97.95 L 18.09 97 L 0 13 L 2.35 11.98 L 25.35 10.64 L 26.29 9 L 24.82 2 L 25.76 1 Z M 52.35 14.96 L 51.22 17 L 48.35 18.15 L 30.35 19.13 L 26.35 16.16 L 24.35 16.04 L 19.35 16.85 L 18.67 19 L 20.35 22.16 L 23.35 22.7 L 58.35 21.06 L 61.35 19.33 L 61.35 17 L 59.35 14.6 Z M 70.35 35.98 L 16.35 38.88 L 14 40 L 24.52 52 L 23.48 55 L 25.35 60.38 L 28.35 58.88 L 33.35 61.53 L 55.35 84.15 L 56.71 83 L 66.35 60.28 L 67.35 59.21 L 70.93 59 L 71.25 58 L 70.35 57.71 L 66.35 57.63 L 65.07 53 L 66.35 52.03 L 68.35 54.17 L 69.35 53.3 L 76.24 37 L 75.35 35.99 Z M 74.35 50.77 L 72.86 52 L 73.04 58 L 77.35 59.17 L 80.5 58 L 82.14 55 L 81.35 53.05 L 78.35 50.99 Z M 45.59 52 L 48.59 52 L 47.95 54 L 48.69 57 L 47.35 59.17 L 45.35 59.54 L 43.35 58.02 L 41.35 60.18 L 38.35 61.22 L 35.24 60 L 33.9 55 L 34.84 53 L 39.35 52.92 L 43.35 54.97 Z M 56.53 52 L 60.35 51.27 L 61.6 52 L 60.67 56 L 62.84 59 L 62.35 59.54 L 59.35 59.87 L 57.83 59 L 55.9 55 Z M 51.86 53 L 53.35 53.12 L 55.35 56.23 L 55.59 58 L 54.57 59 L 53.3 58 Z M 76.04 53 L 78.97 54 L 78.35 56.94 L 75.63 56 L 75.24 54 Z M 16.35 53.71 L 15.08 56 L 16.35 60.95 L 18.35 61.82 L 21.35 61.39 L 19.48 58 L 20.05 54 Z M 30.09 54 L 31.82 55 L 32.35 58.07 L 31.35 58.45 L 29.84 57 L 29.26 55 Z M 38.35 54.83 L 36.47 57 L 37.35 58.38 L 39.35 58.85 L 40.5 57 Z"/></svg>安装</a></nav>
+  <a class="source" href="https://github.com/LiarMTTT/DAPS">GitHub ↗</a>
+</div></header>
+<main>
+<section class="hero">
+  <div class="wrap stage">
+    <div class="intro">
+      <div class="kicker">DIGITAL ART PRODUCTION PIPELINES</div>
+      <h1>DAPS</h1>
+      <h2>角色制作实验室</h2>
+      <p>从一张立绘到可动角色。用 14 个协作 Skill 拆解设定、检查网格，在 Blender 里逐步调整材质与灯光。</p>
+      <a class="explore" href="#work">探索制作案例 <span>↘</span></a>
+      <a class="guide" href="#install">安装 DAPS ↓</a>
+    </div>
+    <div class="experiment">
+      <div class="ruler"><span>FIG. 01 &nbsp; / &nbsp; 夏菲</span><span>SKIN SHADING</span></div>
+      <div class="compare">
+        <div class="after"></div><div class="before"></div>
+        <span class="tag">TA03 标准</span><span class="tag right">TA04 特调</span>
+        <div class="divider"><span>‹ ›</span></div>
+        <input type="range" min="0" max="100" value="50" aria-label="拖动对比夏菲的标准与特调肤质">
+      </div>
+      <div class="note"><b>↔ 拖动对比</b> 固定灯光与机位，观察嘴线与鼻梁高光。</div>
+    </div>
+  </div>
+</section>
+<section id="work" class="wrap block">
+  <div class="kicker">01 &nbsp; / &nbsp; CASE STUDIES</div>
+  <h2>制作档案</h2>
+  <div class="cases">
+    <div class="selector" aria-label="选择案例"></div>
+    <figure id="viewer" aria-label="DAPS 制作案例">
+      <div class="meta"><span>制作案例 &nbsp; / &nbsp; SHOWCASE</span><span id="count">01 / 05</span></div>
+      <a class="screen" href="lighting.jpg" aria-label="查看当前案例原图">
+        <img src="lighting.jpg" width="1244" height="699" alt="正面主光、侧光和逆光下的夏菲">
+      </a>
+      <figcaption>
+        <div class="caption">
+          <b aria-live="polite">夏菲 · 三种光向</b>
+          <!-- figma-game-ui / pcXp: adapt the fill to the slide count -->
+          <svg viewBox="0 76 467 40" aria-hidden="true">
+            <path transform="translate(5.42857 79)" fill="#050609" d="M 6.57142857 21 L 449.57142857 0 C 452.9047619 0 454.23809524 2.33333333 453.57142857 7 C 453.57142857 10.33333333 452.57142857 12 450.57142857 12 L 3.57142857 34 C 0.23809524 33.33333333 -0.76190476 31.33333333 0.57142857 28 C 0.57142857 24 2.57142857 21.66666667 6.57142857 21 Z"/>
+            <path transform="translate(4.83333 95)" fill="#2accf2" d="M 7.16666667 5 L 115.16666667 0 L 113.16666667 12 L 4.16666667 17 C 0.83333333 17 -0.5 15.33333333 0.16666667 12 C 0.83333333 8 3.16666667 5.66666667 7.16666667 5 Z"/>
+            <path transform="translate(10 95)" fill="#aeffff" opacity="0.400" d="M 2 5 L 109 0 L 109 2 L 0 7 Z"/>
+          </svg>
+        </div>
+        <button aria-label="上一张">←</button>
+        <button aria-label="下一张">→</button>
+      </figcaption>
+    </figure>
+    <div class="detail"><small id="category"></small><h3 id="question" aria-live="polite"></h3>
+      <p id="answer"></p><a id="doc">查看操作指南 ↗</a> <a class="try" href="#skills">试用提问 ↓</a>
+    </div>
+  </div>
+</section>
+<section id="skills"><div class="wrap block">
+  <div class="kicker">02 &nbsp; / &nbsp; SKILL INDEX</div>
+  <h2>你在做哪一步？</h2>
+  <div class="toolbox">
+    <div id="choices" aria-label="选择制作任务"></div>
+    <article>
+      <div class="toolname"><svg data-master="wnGlyphOperator" viewBox="0 0 149 124" aria-hidden="true" fill="currentColor"><path transform="translate(4.94 3.5)" d="M 81.63 0 L 85.58 2 L 107.44 22 L 108.43 24 L 77.38 50 L 74.56 50.85 L 50.53 29 L 49.5 27 L 52.56 23.57 Z M 100.78 42 L 102.56 41.12 L 105.56 42.94 L 124.12 60 L 124.72 62 L 119.56 66.34 L 117.56 65.42 L 97.45 47 L 97.19 45 Z M 48.34 45 L 51.56 44.24 L 54.96 48 L 28.56 70.18 L 25.56 70.53 L 22.57 68 L 22.21 67 L 23.56 65.32 Z M 103.41 56 L 104.56 56.22 L 105.11 58 L 102.56 79.12 L 104.56 78.76 L 118.56 67.75 L 138.34 85 L 139.61 88 L 123.56 100.84 L 102.56 82.27 L 101.38 84 L 98.41 108 L 97.07 113 L 95.92 114 L 36.56 116.55 L 35.65 115 L 39.56 85.83 L 12.56 106.73 L 0 95 L 0.56 93.46 L 26.56 72.39 L 39.56 83.33 L 40.56 81.55 L 43.38 61 L 44.56 59.37 L 46.56 59.92 L 70.56 82.08 L 73.27 81 Z"/></svg><a id="manual"></a></div>
+      <p id="prompt" aria-live="polite"></p><button id="copy">复制提问 ⧉</button>
+    </article>
+  </div>
+</div></section>
+<div class="wrap block"><section id="install">
+    <div class="kicker">03 &nbsp; / &nbsp; QUICK START</div><h2>开始第一个角色</h2>
+    <ol>
+      <li><h3>选择安装方式</h3>解压源码包，将 <code>skills/</code> 下的 14 个完整文件夹并排放入客户端的技能目录。也可以选用<a href="https://github.com/LiarMTTT/DAPS#插件安装">插件安装指南 ↗</a>，两种方式选一种。</li>
+      <li><h3>准备立绘或工程副本</h3>示例角色和工程不随包提供。三维制作需要 Blender。还没有原画时，可以先描述角色，让 DAPS 列出需要补充的视图。</li>
+      <li><h3>在新会话里试一试</h3>在 Codex 中附上立绘，输入「<code>$daps</code> 我想把这个角色做成 3D。先标出头身比、眼线和发际线，侧脸看不准的地方给我两种方案。」</li>
+    </ol>
+  <a class="cta" href="https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip">
+        <!-- figma-game-ui / cta: action layers, without the notification badge -->
+        <svg viewBox="0 0 255 51" aria-hidden="true">
+          <defs><linearGradient id="action"><stop offset="0.00" stop-color="#ffff83"/><stop offset="0.46" stop-color="#fff779"/><stop offset="0.70" stop-color="#faed58"/><stop offset="1.00" stop-color="#fffa85"/></linearGradient></defs>
+          <rect x="0" y="5" width="255" height="44" rx="22" fill="url(#action)"/>
+          <rect x="87" y="7" width="96" height="40" rx="1" fill="#fffffd" opacity="0.129"/>
+          <path transform="translate(49 4)" fill="#393b41" d="M 20 0 L 41 11 L 41 35 L 20 46 L 0 35 L 0 11 Z"/>
+          <path transform="translate(58 16)" fill="#ffff61" d="M 0 5 L 9 0 L 15 3 L 7 8 L 7 18 L 0 15 Z"/>
+          <path transform="translate(199 17)" fill="#95853c" d="M 0 0 L 3 0 L 11 9 L 3 18 L 0 18 L 8 9 Z"/>
+          <path transform="translate(206 17)" fill="#95853c" d="M 0 0 L 3 0 L 11 9 L 3 18 L 0 18 L 8 9 Z"/>
+          <rect x="123" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+          <rect x="127" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+          <rect x="131" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+          <rect x="135" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+          <rect x="139" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+          <rect x="143" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+          <rect x="147" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+          <rect x="151" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+          <rect x="155" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+          <rect x="159" y="39" width="3" height="4" rx="0" fill="#705734" opacity="0.275"/>
+        </svg>
+        <span>下载 DAPS</span>
+      </a>
+      <small>源码 ZIP · 个人使用免费，含个人商用</small></section>
+</div>
+</main>
+<footer class="wrap">DAPS / MTTT.sir <a href="https://github.com/LiarMTTT/DAPS#使用范围">团队商用需另行授权 ↗</a></footer>
+<script src="app.js"></script>
+</body>
+</html>
