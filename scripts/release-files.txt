@@ -98,16 +98,19 @@ daps-base-mesh-fitting/scripts/fit_identity.py
 daps-base-mesh-fitting/scripts/fit_identity_blender.py
 daps-base-mesh-fitting/scripts/fit_joint.py
 daps-base-mesh-fitting/scripts/fit_joint_blender.py
+daps-base-mesh-fitting/scripts/fit_lattice.py
 daps-base-mesh-fitting/scripts/fit_layer.py
 daps-base-mesh-fitting/scripts/fit_math.py
 daps-base-mesh-fitting/scripts/fit_motion.py
 daps-base-mesh-fitting/scripts/fit_neck.py
 daps-base-mesh-fitting/scripts/fit_playback.js
 daps-base-mesh-fitting/scripts/fit_scene.py
+daps-base-mesh-fitting/scripts/fit_scope.py
 daps-base-mesh-fitting/scripts/fit_sections.py
 daps-base-mesh-fitting/scripts/fit_socket.py
 daps-base-mesh-fitting/scripts/fit_source.py
 daps-base-mesh-fitting/scripts/fit_stature.py
+daps-base-mesh-fitting/scripts/fit_stature_blender.py
 daps-base-mesh-fitting/scripts/fit_verify.py
 daps-base-mesh-fitting/scripts/fit_volume.py
 daps-base-mesh-fitting/scripts/identity_report.py
@@ -328,6 +331,7 @@ daps/references/project.md
 daps/references/selection.md
 daps/references/techniques.en.md
 daps/references/techniques.md
+daps/scripts/art_rules.py
 daps/scripts/bus.py
 daps/scripts/daps_blender/dispatch.py
 daps/scripts/daps_blender/operations.json

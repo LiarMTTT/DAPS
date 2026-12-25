@@ -10,6 +10,8 @@ metadata:
 
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
 
+**制作边界**　禁止偷懒。UV、绘制和纹理资产只用 DAPS 已有且适用的能力、目标软件原生美术工具，或用户已安装并核实可靠的 Skill、插件与扩展。不得临时自写脚本或套壳批量造网格、改顶点拟合来代替现场美术；只读检查与 DAPS 明确用途的 UV 试片工具照文档使用。按原图和实际模型看片校正，岛数与工具成功不代替视觉验收。
+
 **本专项的[实作方法](references/techniques.md)**　用同一姿势切换检查格、无光底色与受光图，对照源件、重导和目标端。按实际分辨率换算间距，保护已有 UV 与非目标像素。
 
 按问题选读　[沿格线、底色与受光分层查缝](references/techniques.md#localize) · [按纹素和最终采样尺寸留白](references/techniques.md#unwrap) · [沿同一条边比较几何伸缩与图案滑移](references/techniques.md#strain) · [区分衣发丢失、背面剔除与透明排序](references/techniques.md#readback)。

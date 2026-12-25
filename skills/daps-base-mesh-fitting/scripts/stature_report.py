@@ -19,7 +19,8 @@ def validate(data,e):
          and data['signoff'] is None and data['unverified']==PENDING,'review state')
     plan,saved,c=e['plan'],e['source'],e['reopen']
     need(c['status']==data['status'] and c['signoff'] is None,'reopen state')
-    need(plan['source']==saved['source']==c['source']==data['input_sha256']
+    need(plan.get('fit_target')=='body' and
+         plan['source']==saved['source']==c['source']==data['input_sha256']
          and saved['candidate']==c['candidate']==data['candidate_sha256']!=plan['source'],'wrong revision')
     need(is_hash(c['profile']) and saved['plan']==c['profile'] and is_hash(c['track'])
          and saved['track']==c['track'],'plan or pose changed')
@@ -102,6 +103,9 @@ def handback(report,source,candidate):
     need(source.suffix.lower()==candidate.suffix.lower()=='.blend' and not source.samefile(candidate),'independent .blend files')
     data=read(report)
     try:
+        from fit_scope import validate_receipt
+        need(data.get('fit_scope',{}).get('task')=='base-stature', 'body fit scope required')
+        validate_receipt(data['fit_scope'],source,candidate,'body')
         need(file_hash(source)==data['input_sha256'] and file_hash(candidate)==data['candidate_sha256'],'file mismatch')
         files=data['files']
         need(isinstance(files,dict) and len(files)==2 and set(files)=={data['evidence'],data['preview']}
@@ -113,9 +117,13 @@ def handback(report,source,candidate):
             need(path!=report and path.resolve()==path and path.is_file() and file_hash(path)==sha,'attachment changed')
         evidence=read(report.parent/data['evidence'])
         validate(data,evidence)
+        need(data['fit_scope']['active_object']==evidence['scope']['objects']['body'] and
+             data['fit_scope']['protected_object']==evidence['scope']['objects']['head'],
+             'stature scope swapped or omitted the measured head/body')
     except (KeyError,TypeError,IndexError,AttributeError) as exc:
         raise ValueError('incomplete stature report') from exc
     return dict(parent='daps',child=CHILD,status=data['status'],signoff=None,execution='review_only',
+                fit_target='body',fit_scope_schema='daps.fit-scope.1',
                 input_sha256=data['input_sha256'],candidate_sha256=data['candidate_sha256'],
                 checked_report_sha256=file_hash(report),verified_files=len(files),characters=1,
                 meshes=evidence['scope']['projected_meshes'],samples=len(evidence['reopen']['checks']),unverified=PENDING)

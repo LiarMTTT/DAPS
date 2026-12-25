@@ -10,6 +10,8 @@ metadata:
 
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
 
+**制作边界**　禁止偷懒。物理资产只用 DAPS 已有且适用的能力、目标软件原生美术工具，或用户已安装并核实可靠的 Skill、插件与扩展。不得临时自写脚本或套壳批量造网格、改顶点拟合来替代现场美术；只读检查与 DAPS 明确用途的工具照文档使用。实际播放、碰撞和回稳须看片复核，计数和工具成功不代替验收。
+
 头发、衣物和活动配饰交给物理解算。[三维动作](../daps-animation/SKILL.md)只提供身体运动。保留主动作和蒙皮，禁止用逐帧改顶点、打形态键或叠加动作曲线模拟物理摆动。
 
 **本专项的[实作方法](references/techniques.md)**　[动骨与布料](references/techniques.md#solve) · [碰撞与穿插](references/techniques.md#swing) · [分层复测](references/techniques.md#isolate)

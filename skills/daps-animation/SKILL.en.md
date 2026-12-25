@@ -10,6 +10,8 @@ metadata:
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
 
+**Production boundary.** Do the art work. Create motion assets with documented DAPS capabilities, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task. Do not use ad hoc scripts or wrapped calls to build meshes or fit shapes through bulk vertex edits in place of live art work. Read-only checks and documented DAPS tools retain their stated uses. Inspect real poses and contacts; counts and tool success do not approve the motion.
+
 Animate body poses, timing and contacts. Use [Physics Tuning](../daps-physics-tuning/SKILL.en.md) for dynamic bones, clothing and moving accessories. Do not key mesh points or shape keys to imitate physics.
 
 Check the intended use, approved performance, frame range, controller revision, source action and destination. Keep options open if the target is unknown. Diagnose read-only. Create on a copy in the project’s cache and output directories. Preserve actions, shape keys, rest geometry and weights.

@@ -88,6 +88,8 @@ def _projectors(plan, size, support):
 def prepare(points, edges, plan):
     """Validate a topology-specific plan. Coordinates supplied in metres, calculations in mm."""
     need(plan.get('schema') == 'daps.identity.1', 'identity schema')
+    from fit_scope import require_target
+    require_target('base-identity',plan.get('fit_target'))
     need(len(points) > 0 and 0 < len(edges) and np.asarray(edges).shape == (len(edges), 2)
          and np.issubdtype(np.asarray(edges).dtype, np.integer), 'invalid mesh')
     need(np.min(edges) >= 0 and np.max(edges) < len(points), 'edge outside mesh')
@@ -290,8 +292,13 @@ def main():
     parser=argparse.ArgumentParser(description='Compare four head fits. Creates a new local output directory.')
     for k in ('mesh','plan','grid','out'):
         parser.add_argument('--'+k,type=Path,required=True)
+    from fit_scope import UniqueTargetAction
+    parser.add_argument('--fit-target',choices=('head','body'),required=True,
+                        action=UniqueTargetAction)
     args=parser.parse_args()
     plan=read(args.plan)
+    need(args.fit_target=='head' and plan.get('fit_target')==args.fit_target,
+         'head solve needs explicit matching fit_target=head')
     with np.load(args.mesh,allow_pickle=False) as data:
         arrays,stats=compare(data['p'],data['edges'],plan,read(args.grid))
     folder=args.out.absolute()

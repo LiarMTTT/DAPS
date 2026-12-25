@@ -10,6 +10,8 @@ metadata:
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
 
+**Production boundary.** Do the art work. Generate, paint or organize reference sheets with documented DAPS procedures, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task. Do not use ad hoc scripts or wrapped calls to mass-produce the artwork. Inspect and correct each view against the supplied original; a successful generation or image count does not approve the art. Read-only measurement and file organization remain available.
+
 Generate the complete reference set from the original artwork. If the artist supplies a complete set, organize the existing files by revision, outfit, view and part, then use them directly. Keep the originals. For a partial set, generate only the missing views the task needs.
 
 For a new set, one full-body illustration, **00**, is enough. Use the filename for an unspecified character name. Inspect the images, fill the profile, select inputs and operate the tools yourself. The artist need not prepare turnarounds, angle templates, JSON, prompts or old drafts. Resume from the project profile and latest work record. Respect requests for design notes, prompts or review only.

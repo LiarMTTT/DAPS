@@ -2,6 +2,12 @@
 
 [简体中文](CHANGELOG.md) · **English**
 
+## DAPS v1.0.2
+
+- Fit either head or body. Inspect only until a target is chosen. Protect the opposite part and neck. Keep assembly and welding separate.
+- New fit reports require the actual operation, tool version, source and candidate, protected measurements and reopening evidence. Retain historical reports for reference. Roll back failed edits.
+- DAPS installers add plain-text global rules for the selected client. Use DAPS or reliable tools already installed by the user. Never script mesh construction. Manual installations can add, check and remove the rule block separately.
+
 ## DAPS v1.0.1
 
 - Added native plugin installation for Codex and Claude Code, with the same DAPS entry point and all 14 Skills.

@@ -10,6 +10,8 @@ metadata:
 
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
 
+**制作边界**　禁止偷懒。骨架与蒙皮只用 DAPS 已有且适用的能力、目标软件原生美术工具，或用户已安装并核实可靠的 Skill、插件与扩展。不得临时自写脚本或套壳批量造网格、改顶点拟合来替代现场美术；只读检查与 DAPS 明确用途的工具照文档使用。看实际关节和衣层动作，权重计数与工具成功不代替变形验收。
+
 **本专项的[实作方法](references/techniques.md)**　轴心、权重和辅助骨分开试。固定同一姿势，裸身先过，再逐层加衣。最大影响数和导出骨集合由目标端决定。
 
 按问题选读　[先定受力中心再传权重](references/techniques.md#center) · [区分轴心误差、跨区权重和体积损失](references/techniques.md#volume) · [回读导出骨与影响数](references/techniques.md#export)。

@@ -2,22 +2,39 @@
 import argparse
 from pathlib import Path
 import shutil
+import stat
 import sys
 from tempfile import TemporaryDirectory
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(SCRIPT_DIR))  # Python -I omits the script's directory.
 from release import metadata, tree
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "daps" / "scripts"))
+from art_rules import install as install_art_rule
+
+
+def _redirected(path):
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return False
+    return stat.S_ISLNK(info.st_mode) or getattr(info, "st_reparse_tag", None) in (0xA000000C, 0xA0000003)
 
 
 def install(project):
     if not project.is_dir():
         raise ValueError("Choose an existing project directory.")
-    project = project.resolve()
+    project = project.absolute()
+    for part in (*reversed(project.parents), project):
+        if _redirected(part):
+            raise ValueError(f"Refusing a linked project path: {part}")
     files = tree()
     names = sorted(metadata(files)[0])
     root = project / ".dsh" / "skills"
     shared = project / ".agents" / "skills"
     for folder in (root.parent, root, shared.parent, shared):
-        if folder.is_symlink():
+        if _redirected(folder):
             raise ValueError(f"Refusing a linked skill directory: {folder}")
     conflicts = [
         str(p) for folder in (root, shared) if folder.is_dir()
@@ -42,7 +59,10 @@ def install(project):
                 dest.mkdir()  # Never replace existing entries, including empty folders.
                 created.append(dest)
                 shutil.copytree(stage / name, dest, dirs_exist_ok=True)
-        except OSError:
+            # A DSH project install is the explicit installation action. Write
+            # its documented user-global rule before declaring success.
+            install_art_rule("dsh")
+        except (OSError, ValueError):
             for dest in reversed(created):
                 shutil.rmtree(dest)
             raise

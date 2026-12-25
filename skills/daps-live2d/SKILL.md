@@ -10,6 +10,8 @@ metadata:
 
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
 
+**制作边界**　禁止偷懒。分层、绘制与变形只用 DAPS 已有且适用的能力、目标软件原生美术工具，或用户已安装并核实可靠的 Skill、插件与扩展。不得临时自写脚本或套壳批量造网格、改点来代替现场拆件和看图校正。只读检查与 DAPS 明确用途的工具照文档使用；参数数量和工具成功不代替实际画面、动作验收。
+
 **本专项的[实作方法](references/techniques.md)**　从出错姿势回查图层、遮罩和关键形，再把运行包引用与实际播放分开。二维角色按自身参数和画布复核。
 
 按问题选读　[还原遮挡关系](references/techniques.md#layers) · [检查中间关键形](references/techniques.md#rig) · [从描述文件追到实际回放](references/techniques.md#runtime)。

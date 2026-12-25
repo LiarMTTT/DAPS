@@ -10,6 +10,8 @@ metadata:
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
 
+**Production boundary.** Do the art work. Build physics assets with documented DAPS capabilities, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task. Do not use ad hoc scripts or wrapped calls to build meshes or fit shapes through bulk vertex edits in place of live art work. Read-only checks and documented DAPS tools retain their stated uses. Inspect playback, collision and settling; counts and tool success do not approve the result.
+
 Tune the physical simulation for hair, garments and moving accessories. Keep the [body action](../daps-animation/SKILL.en.md) independent. Never write per-frame vertex positions, shape keys or extra action curves to imitate motion. Skinning and solver output remain live.
 
 [Dynamic bones and cloth](references/techniques.en.md#solve) · [Collisions](references/techniques.en.md#swing) · [Isolated replay](references/techniques.en.md#isolate)

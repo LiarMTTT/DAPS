@@ -12,56 +12,46 @@
 
 ## 插件安装
 
-按客户端任选一种安装方式。各端使用同一套 14 个 Skill、资料和脚本。
+安装会给所选客户端的用户级全局规则文件加入一段可读、可移除的 [DAPS 美术制作规则](skills/daps/scripts/art_rules.py)。**禁止偷懒、跳过原图对照或用脚本构造网格。制作美术资产只用 DAPS 和用户已安装且核实可靠的 Skill、插件、扩展。** 只读测量与检测可以使用脚本。素体拟合一次只选头部或身体，另一侧只读。异常直接回到最近可用版本。
 
-### Codex
-
-```bash
-codex plugin marketplace add https://github.com/LiarMTTT/DAPS.git
-codex plugin add daps@daps
-```
-
-### Claude Code
-
-```bash
-claude plugin marketplace add https://github.com/LiarMTTT/DAPS.git
-claude plugin install daps@daps
-```
-
-### Google Antigravity（AGY）
-
-在带有 `agy` 命令的终端运行。进入源码目录后，安装该目录的原生插件：
+先准备 Python 3.11+ 和相应客户端的命令行工具。克隆源码或解压[源码 ZIP](https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip)，进入有 `scripts/` 和 `skills/` 的目录。Windows 可以用 `py -3` 代替 `python`。
 
 ```bash
 git clone https://github.com/LiarMTTT/DAPS.git DAPS
 cd DAPS
-agy plugin validate .
-agy plugin install .
 ```
 
-在新会话调用 `/daps`。可先在插件管理页检查是否已启用。见 [Antigravity 插件文档](https://antigravity.google/docs/build-plugins/)。
+**只运行对应客户端的一条命令。** 前三种调用客户端原生插件命令，可在末尾添加 `--dry-run` 查看操作和规则路径。保留作为本地插件市场来源的源码目录。
 
-### DeepSeek Harness（DSH）
+| 客户端 | 安装命令 | 默认全局规则 |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/guides/agents-md) | `python -I -B scripts/install.py codex` | `~/.codex/AGENTS.md`，已有非空 `AGENTS.override.md` 时优先使用后者 |
+| [Claude Code](https://code.claude.com/docs/en/memory) | `python -I -B scripts/install.py claude` | `~/.claude/CLAUDE.md` |
+| [Google Antigravity（AGY）](https://antigravity.google/docs/rules/) | `python -I -B scripts/install.py agy` | `~/.gemini/AGENTS.md` |
+| [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/context/agent-instructions/README.md) | `python -I -B scripts/install-dsh.py "<项目根目录>"` | `~/.dsh/AGENTS.md` |
 
-使用默认 Skill 发现机制，不需要安装额外的 DSH 插件。先按上面的方式克隆仓库，然后在 DAPS 源码目录运行（Python 3.10+，Windows 可把 `python` 换为 `py -3`）：
+DSH 将 14 个 Skill 安装在指定项目的 `.dsh/skills/`，遇到同名副本会停止。其他客户端安装为插件。安装后开新会话调用 DAPS，核对客户端读到的版本与规则。安装器只管理 DAPS 标记区块，重复写入规则不会叠加，标记损坏会停下。文件检查只说明规则已写入，客户端是否加载、模型是否执行需分别验证。
+
+**已安装插件、只更新规则或手动复制时**，从含本补丁的源码目录执行下列命令。原生市场按钮和直接复制目录不会调用 DAPS 安装器。把示例里的 `agy` 换成实际客户端名，可选 `codex`、`claude`、`agy`、`dsh`，另支持 [Gemini CLI](https://geminicli.com/docs/reference/configuration/) 的 `gemini`。规则操作不会安装或卸载插件。
 
 ```bash
-python -B scripts/install-dsh.py "<项目根目录>"
+python -I -B skills/daps/scripts/art_rules.py install --client agy
+python -I -B skills/daps/scripts/art_rules.py check --client agy
 ```
 
-传入项目的 Git 根目录；无 Git 的项目，从传入的目录启动 DSH。脚本把完整的 14 个目录写入该项目的 `.dsh/skills/`，遇到同名项目副本则停止。用默认预设开新会话，说「使用 daps Skill」并给出任务。见 [DSH Skill 发现规则](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md)。
-
-升级前把旧版移到技能目录之外。若曾在用户级 Skill 目录装过 DAPS，也请检查是否还在载入旧副本。
+移除规则时把 `install` 换成 `remove`。升级前把旧版备份移出技能目录，避免载入同名副本。
 
 <details>
 <summary>手动安装 · 发行包或源码 ZIP</summary>
 
-- [带校验和的 v1.0.1 发行包](https://github.com/LiarMTTT/DAPS/releases/tag/v1.0.1)：下载 `DAPS-1.0.1.zip`，14 个 Skill 目录在解压根目录。单独的 Blender 附加组件包不是 Skill 安装包。
+- [正式发行记录](https://github.com/LiarMTTT/DAPS/releases)：请核对版本和校验值。Skill 发行包的 14 个目录在解压根目录，规则命令从该处运行时去掉 `skills/` 前缀。独立的 Blender 附加组件包不含 Skill。
 - [随 main 更新的源码 ZIP](https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip)：14 个 Skill 目录在解压后仓库的 `skills/` 下，含新的客户端适配文件。
 
 把 14 个完整目录并排放入客户端的技能目录，不要只复制 `SKILL.md`。DSH 项目级路径是 `.dsh/skills/`；AGY 如不用插件，可按[官方 Skill 文档](https://antigravity.google/docs/skills/)放入 `.agents/skills/`。插件安装和手动安装任选一种，避免同名副本。中文 `SKILL.md` 与英文 `SKILL.en.md` 共用脚本。
 
 </details>
+
+AGY 原生插件还随附[常驻规则](rules/daps-art.md)，用于启用插件时提醒制作限制。它与用户级明文规则分别管理。只移除用户级规则时，启用中的插件仍可能提供相同指引。详见 [AGY 插件规则](https://antigravity.google/docs/build-plugins/)。
 
 ### Blender 辅助项目
 
@@ -118,7 +108,7 @@ python -B scripts/install-dsh.py "<项目根目录>"
 - **[Character Reference Sheets · 角色设定集](skills/character-reference/SKILL.md)**　从一张原画生成[全套角色设定集](skills/character-reference/references/techniques.md#register)。已有整套设定集时，整理好直接使用。
 - **[Character Modeling · 角色建模](skills/character-modeling/SKILL.md)**　角色特化的手工建模，制作头脸、身体、手足、[头发](skills/character-modeling/references/techniques.md#strand)、服装和配饰。
 - **[Mesh Assessment · 网格体评估](skills/daps-mesh-assessment/SKILL.md)**　评估网格结构、面数、布线和[变形表现](skills/daps-mesh-assessment/references/techniques.md#salvage)。接手模型时可判断哪些部分能沿用。
-- **[Base Mesh Fitting · 素体拟合](skills/daps-base-mesh-fitting/SKILL.md)**　用现有头身匹配目标脸型、骨段和轮廓，检查颈口与表情。[用同一原头比较拟合方案](skills/daps-base-mesh-fitting/references/techniques.md#face)
+- **[Base Mesh Fitting · 素体拟合](skills/daps-base-mesh-fitting/SKILL.md)**　每轮[只拟合头部或身体](skills/daps-base-mesh-fitting/SKILL.md#一次只拟合一个部位)，保护另一侧。检查颈口与表情。[用同一原头比较拟合方案](skills/daps-base-mesh-fitting/references/techniques.md#face)
 - **[General Modeling · 通用建模](skills/daps-general-modeling/SKILL.md)**　[手工建模](skills/daps-general-modeling/references/techniques.md#block)的全局兜底，可独立制作各类物件，也可与其他 Skill 混合使用。
 
 #### 网格与画面
@@ -246,10 +236,13 @@ python -I -B -X utf8 skills/daps/scripts/bus.py plan dynamic-uv --stage P09
 python -I -B -X utf8 skills/daps/scripts/bus.py list
 python -I -B -X utf8 skills/daps/scripts/bus.py kb-check
 python -I -B -X utf8 tests/check_bundle.py
+python -I -B -X utf8 tests/check_production_rules.py
+python -I -B -X utf8 tests/check_art_rules.py
+python -I -B -X utf8 tests/check_clients.py
 python -I -B -X utf8 scripts/release.py
 ~~~
 
-1.0.1 应列出 13 个专项，知识库完整性为 `verified`。基础测试覆盖 14 个 Skill、50 道工序、82 条方法和 162 组工序与阶段的对应关系。主包和 Blender 网格高亮插件独立构建，均不包含本页展示图与收款码。
+1.0.2 应列出 13 个专项，知识库完整性为 `verified`。基础测试覆盖 14 个 Skill、50 道工序、82 条方法和 162 组工序与阶段的对应关系。主包和 Blender 网格高亮插件独立构建，均不包含本页展示图与收款码。
 
 </details>
 

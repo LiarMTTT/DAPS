@@ -10,6 +10,8 @@ metadata:
 
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
 
+**制作边界**　禁止偷懒。局部重铺要看源件、参考和实际形变，只用 DAPS 明确用途的检查与试片工具、目标软件原生美术工具，或用户已安装并核实可靠的 Skill、插件与扩展。不得临时自写脚本或套壳批量改点拟合、整件造网格来代替现场美术。工具候选和三角面计数不能代替同机位看片、动作与保护区复核。
+
 **本专项的[实作方法](references/techniques.md)**　先把源网格、求值网格和导出件分别统计。按目标变形选试片，用映射、动作和回零决定是否采用。
 
 按问题选读　[判断新三角和缺陷从哪一步出现](references/techniques.md#edit) · [绕活动边界规划局部边流](references/techniques.md#flow) · [按位移场复查形态键迁移](references/techniques.md#keys) · [同骨同姿比较折角和截面](references/techniques.md#pose)。

@@ -28,7 +28,8 @@ def validate(data, evidence):
     need(data['input_sha256']==original['original']==check['original']==evidence['plan']['source_blend']
          and data['candidate_sha256']==original['output']==check['output']
          and original['original']!=original['output'], 'evidence is for a different revision')
-    need(evidence['plan']['schema']=='daps.identity.1' and _digest(evidence['plan']['basis_sha256']),
+    need(evidence['plan']['schema']=='daps.identity.1' and evidence['plan'].get('fit_target')=='head'
+         and _digest(evidence['plan']['basis_sha256']),
          'missing basis identity')
     refs=evidence['plan']['references']
     need(isinstance(refs,dict) and refs and all(_digest(x) for x in refs.values()), 'reference hashes')
@@ -81,6 +82,9 @@ def handback(report,source,candidate):
     need(source.suffix.lower()==candidate.suffix.lower()=='.blend' and source!=candidate,'independent .blend files')
     data=read(report)
     try:
+        from fit_scope import validate_receipt
+        need(data.get('fit_scope',{}).get('task')=='base-identity', 'head fit scope required')
+        validate_receipt(data['fit_scope'],source,candidate,'head')
         need(file_hash(source)==data['input_sha256'] and file_hash(candidate)==data['candidate_sha256'],
              'wrong source or candidate')
         files=data['files']
@@ -94,9 +98,13 @@ def handback(report,source,candidate):
                  'evidence missing or changed: '+name)
         evidence=read(report.parent/data['evidence'])
         validate(data,evidence)
+        need(data['fit_scope']['protected_object'] is not None and
+             data['fit_scope']['protected_presence']=='present',
+             'identity comparison omitted its matched body')
     except (TypeError,KeyError,AttributeError,IndexError) as e:
         raise ValueError('malformed identity handback') from e
     return dict(parent='daps',child=CHILD,status=data['status'],execution='review_only',signoff=None,
+                fit_target='head',fit_scope_schema='daps.fit-scope.1',
                 input_sha256=data['input_sha256'],candidate_sha256=data['candidate_sha256'],
                 checked_report_sha256=file_hash(report),verified_files=len(files),characters=1,
                 methods=list(METHODS),sizes=list(evidence['reopen']['measurements']),

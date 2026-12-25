@@ -10,6 +10,8 @@ metadata:
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
 
+**Assessment boundary.** DAPS read-only measurement and diagnostic tools may support this review. Counts and script success cannot replace inspection of the artwork, actual mesh and intended motion, or turn a review into bulk vertex edits or mesh generation. Subsequent asset work uses documented DAPS capabilities, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task.
+
 Assess any mesh or selected region during construction, revision or handoff. Check dimensions, connectivity, density, face budget and edge flow against its purpose. For a static object, examine surfaces, seams and assembly clearance. For deformation, check the intended poses, weights and shape keys. Import review is one use case.
 
 Answer which parts of this revision are worth keeping for the intended use. Review a saved file directly or take a handoff after import, before rigging, after repeated failed repairs or when the budget changes. Assess without modifying the source or signing off for the artist. With screenshots alone, describe visible evidence, missing views and limits on judging connectivity.

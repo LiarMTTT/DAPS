@@ -10,6 +10,8 @@ metadata:
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
 
+**Production boundary.** Do the art work against references and the editable scene. Build assets with documented DAPS capabilities, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task. Do not write ad hoc scripts or wrap them in another tool to generate whole meshes or fit shapes by formula or bulk vertex moves. Use DAPS read-only measurements and narrowly documented local tools only for their stated purposes. Inspect and correct each visible result; counts and tool success do not approve the design.
+
 Use this Skill for complete objects, local modeling or any geometric work left open by another Skill. A prop, piece of furniture or building needs no character setup. For mixed projects, share the scale, revision, boundary and protected geometry with [Character Modeling](../character-modeling/SKILL.en.md). The character specialist builds the character directly.
 
 [Main forms](references/techniques.en.md#block) · [Cuts](references/techniques.en.md#cut) · [Profile checks](references/techniques.en.md#form-proof). From DAPS use `python -I -B -X utf8 scripts/bus.py kb --task mesh --lang en`.
@@ -33,11 +35,11 @@ For extensive damage or uncertain cost first use [model assessment](../daps-mesh
 
 ## Make one reversible edit at a time
 
-Use native point and edge selections, extrusion and reshaping. Test on a real patch, inspect and correct it. Batch only demonstrated repetitions with recorded parameters, selection and rollback. Never describe an entire lock, item or model generated from formulas, section tables or preset vertices as manual work. Never stage intermediate saves or screenshots to simulate process. Scripts may measure, diagnose, read back and log separately. Return to local native tools at each new contour, turn, opening or layer.
+Use native point and edge selections, extrusion and reshaping. Test on a real patch, inspect and correct it. Use existing DAPS tools only for their documented local purposes; verify the selection, result and rollback for each repeated native edit. Never generate an item from formulas, section tables, preset vertices or bulk vertex fitting through an ad hoc script or wrapped call. Never stage intermediate saves or screenshots to simulate process. Read-only tools may measure, diagnose, read back and log separately. Return to local native tools at each new contour, turn, opening or layer.
 
 1. **Inspect.** Confirm revision, units, axes, pose, modifiers, dependencies and editable region. Match reference, coarse wireframe and untextured solid views. Separate observed, inferred and undecided details.
 2. **Select.** Identify starting edge, direction and endpoint. Verify counts, connections and back side. Reselect if wrong. Save the starting point, protected regions and expected change.
-3. **Edit.** Establish silhouette and volume before bends and supports. Batch only a known section with fixed inputs, pairings, directions and failure checks. Pause and reread on artistic choices, conflicting references, anomalies or human takeover.
+3. **Edit.** Establish silhouette and volume before bends and supports. Use documented DAPS local tools or native operations for a known section, then inspect it before continuing; approval of one section does not authorize bulk fitting of the whole part. Pause and reread on artistic choices, conflicting references, anomalies or human takeover.
 4. **Look.** Verify actual target movement and unchanged protections. Use [refinement](references/refinement.md) to find new bad faces, wrong joins or overreach. Compare before, after and reference. Use front for width and height, profile for depth and oblique for transitions. Add rear, underside, sections or movement midpoints as needed. Name the improvement, remaining offset and evidence. Mark unseen views.
 5. **Recover.** Save failing views and readings. Restore the step’s starting point. Separate camera, geometry, modifiers, weights, drivers and materials. Change one cause per test and repeat the original conditions. Pause dependent work.
 
@@ -47,7 +49,7 @@ Review annotations, selections and results in Blender. Leave desktop windows and
 
 For UV work pass matching geometry, face groups, locks and source permissions to [UVs and Textures](../daps-uv-texture/SKILL.en.md). [Static UV trials](references/uv-console.md) can prepare a geometry-only copy in a separate process, select by visible layers and shared edges, and export a versioned selection. Check orientation, islands and joins. Save canvas, mapped preview and full comparison separately. Preserve original UVs, rigs and materials through the full project workflow when required.
 
-For confirmed point displacements or an inner wall from a real boundary ring, [read the workspace](references/console.md), run one trial, diagnose and capture a same-scale wireframe. Return the candidate for review. Allow takeover between batches. Keep trials separate from sources. Use the steps above for other complex work.
+For point displacements individually verified in a local region or an inner wall from a real boundary ring, [read the workspace](references/console.md) and use the existing DAPS interface for one trial, diagnosis and a same-scale wireframe. This is not an entry for bulk fitting across parts or generating an entire artistic shape. Return the candidate for review. Allow takeover between trials. Keep trials separate from sources. Use the steps above for other complex work.
 
 ## Further guidance
 

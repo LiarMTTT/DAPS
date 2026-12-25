@@ -261,6 +261,24 @@ def focus(text):
     return '，'.join(p for p in parts if p and not ignored.search(p))
 
 
+def fit_intent(text):
+    """Recognize a single fitting request. A protected part is never an edit target."""
+    if '拟合' not in text or re.search(r'发束|头发|发型|发片|服装|衣服|裙摆|鞋履|live2d', text):
+        return None
+    part = r'头部|头模|头型|头形|脸型?|五官|面部|身体|身子|体型|体形|身材|身高|头'
+    value = re.sub(r'(?:保护|锁住|锁定|保留|不动|别动|不要动|不要改|禁止改)(?:好|原有的?|原)?(?:'+part+r')', '', text)
+    value = re.sub(r'(?:'+part+r')(?:不动|别动|锁住|锁定|保持不变|不要改|不改)', '', value)
+    head = re.search(r'头部|头模|头型|头形|脸|面部|五官|眼睛|眼型|下颌|head|(?<!手)头(?!发|饰|顶|盔|身比)', value)
+    body = re.search(r'身体|身子|体型|体形|躯干|身高|四肢|腰臀|身材|头身(?!比)', value)
+    if (head and body) or '全身' in value or 'wholebody' in value or 'full身体' in value:
+        return 'choose'
+    if head or body:
+        return 'head' if head else 'body'
+    if re.fullmatch(r'(?:请|帮我|想|需要|做|开始|进行)*(?:素体|底模|角色)?拟合(?:一下)?', value):
+        return 'choose'
+    return None
+
+
 def matches(rule, text):
     if 'exclude' in rule and any(w in text for w in rule['exclude'].split('|')):
         return []
@@ -311,7 +329,7 @@ def choice(task, stage, owners, trigger=()):
     return dict(task=task, skill=skill, display_name=aliases.LABELS[skill], installed=present, stage=stage, matched=list(trigger),
                 method=practice(skill,task,stage,brief=True) if present else None,
                 skill_path=('../'+skill+'/SKILL.md' if skill!='daps' else 'SKILL.md') if present else None,
-                plan='plan '+task+(' --stage '+stage if stage else ''))
+                plan='plan '+task+(' --stage '+stage if stage else ''), **aliases.fit_selection(task))
 
 
 def recommend(owners, primary, alternatives, key=None):
@@ -446,6 +464,15 @@ def query(owners, query='', *, stage=None, skill=None, task=None, record_id=None
             got=matches(rule,text)
             if got:
                 offer(rule['task'], rule['stage'], rule['rank'], got)
+        # A mixed brief must not be decided by whichever anatomical term ranked first.
+        if not task and skill in (None, 'daps-base-mesh-fitting'):
+            intent = fit_intent(text)
+            if intent == 'choose':
+                offer('base-fit', stage or 'P04', 200)
+            elif intent == 'head':
+                offer('base-identity', stage or 'P03', 115)
+            elif intent == 'body':
+                offer('base-stature', stage or 'P04', 115)
     if not ranked and skill and not stage and (called or not has_question):
         default = aliases.DEFAULT[skill]
         offer(default, next(iter(scope[default]),None), 1)
@@ -490,6 +517,11 @@ def query(owners, query='', *, stage=None, skill=None, task=None, record_id=None
         return result('project_status',primary=out[0],alternatives=[],knowledge=None,
                       suggestion='先读已有项目记录。查进度用 project status。明确要求导出制作台时可用 project board 另存快照。')
     reply = recommend(owners,out[0],out[1:],record_id)
+    if out[0]['task'] == 'base-fit' and out[0]['installed']:
+        reply.update(state='needs_fit_target', alternatives=[],
+                     suggestion='本轮只选头部或身体。未选择时只登记和测量，不能写入。')
+    elif out[0].get('fit_target'):
+        reply['alternatives'] = [item for item in reply['alternatives'] if item['task'] not in aliases.FIT_TASKS]
     if record_id:
         reply['methods']=related_methods(owners,key=record_id,limit=limit)
     if not (record_id or stage or task) and (not skill or called):
@@ -557,6 +589,12 @@ def english_methods(answer):
                                 'Save a new project board only when requested.')
     if answer.get('state') == 'no_match':
         answer['suggestion'] = 'Try a part and a symptom, or use --task and --stage without a question.'
+    if answer.get('state') == 'needs_fit_target':
+        answer['suggestion'] = 'Select head or body for this pass. Until then, only inspect and measure.'
+    if 'art_rule' in answer:
+        answer['art_rule'] = ('Use DAPS or verified Skills, plugins and extensions already installed by the user. '
+                              'Never script mesh construction or bypass fitting. Stop if the tool is missing. '
+                              'Record the tool, version, actual edits, matched views and rollback point.')
 
 
 def register(sub, owners):

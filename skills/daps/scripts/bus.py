@@ -52,6 +52,9 @@ OWNERS = {**{t: name for name, tasks in CHILDREN.items() for t in tasks},
           **dict.fromkeys(PARENT_TASKS,'daps')}
 TASKS = list(OWNERS)
 TOOLS = ('relay','research','workbench','omni')
+ART_RULE = ('美术资产只用 DAPS 或用户已安装且已核实可靠的 Skill、插件、扩展制作。'
+            '禁止偷懒用脚本构造网格或绕过拟合。缺工具就停在可验证的步骤。'
+            '记录实际入口和版本、改动部位、同机位前后对照与回退点。计划不证明执行。')
 QUADS = ('编辑源网格以四边面为主。不进游戏引擎时，非必要不用三角面。必要例外标明位置、理由和变形复查结果。'
          '不强改已有资产，求值和导出副本的三角化分开统计。')
 STARTS = {
@@ -59,15 +62,15 @@ STARTS = {
     'image': (('reference','model','character-review'), '从现有图提取比例、剪影和可见特征。缺失的侧背用可比较的小样表达推定，保留原图。'),
     'views': (('model','character-review'), '已有设定集直接使用，不重复出图。在同一尺度叠图。先试头颈和主轮廓，左右与斜侧对照通过后再细化。'),
     'partial': (('assess','model','character-review'), '分件判断能保留什么。锁住可用部位，只对缺口实作小样，回装复核接口。'),
-    'base': (('base-register','base-fit','character-review'), '核实可编辑性、许可与接口。合适的部位复用原绑定与 UV，缺失处另做。'),
+    'base': (('base-register','base-fit','character-review'), '核实可编辑性、许可与接口。拟合前单选头部或身体，未选择时只读登记。'),
     'model': (('assess','character-review'), '从现有工程和原反馈接手。先核对目标部件和保护区，再选局修、拟合或重铺。'),
 }
 
 
 # One asset or part per call. Labels, time pressure and project size never set quality.
 DEPTHS = {
-    'direct': ('直接制作', '用现有工具直接完成，无需启动 DAPS 专项。', '专项调度、额外建档和整套生产流程'),
-    'light': ('轻量制作', '只补本次缺少的检查或单项能力，原生工具够用就沿用。', '未受影响部件的重做和整套生产流程'),
+    'direct': ('直接制作', '用已核实的制作工具完成当前部件并看图对照。', '额外建档和整套生产流程'),
+    'light': ('轻量制作', '只补本次缺少的检查或单项能力，沿用已核实的制作工具。', '未受影响部件的重做和整套生产流程'),
     'detailed': ('精细制作', '围绕指定细节或动作试做、对照，再按实际缺口选择专项。', '无关部件和未要求的交付版本'),
     'full': ('完整制作', '串联本次交付涉及的制作、依赖复查、回读与验收。', '范围外的工序和同版证据仍有效的重复制作'),
 }
@@ -160,7 +163,7 @@ def scope(*, item=None, impact=None, driver_depth=None, driver_priority=None,
             notes.append('逐项核对下列要求，列出无法保证的效果，交驾驶员取舍。')
     if tight_budget:
         notes.append('建议先试代表件或缩小本轮范围，范围和标准是否改变由驾驶员决定。')
-    return dict(schema='daps.scope.1', parent='daps', item=item, state=state,
+    return dict(schema='daps.scope.1', parent='daps', item=item, state=state, art_rule=ART_RULE,
                 recommendation=dict(depth=recommended, label=label, priority=IMPACT.get(impact),
                                     reasons=[reason for _, reason, _ in rules],
                                     approach=approach, can_skip=skip),
@@ -202,9 +205,16 @@ def inventory():
         knowledge=library.capabilities() if library else None)
 
 
-def plan(task, *, available=(), live=False, annotation=False, surface=False, busy=False, start=None, stage=None):
+def plan(task, *, available=(), live=False, annotation=False, surface=False, busy=False,
+         start=None, stage=None, fit_target=None):
     task = names.task_name(task)
     require(task in TASKS and set(available) <= set(TOOLS), "unknown task or tool")
+    fit = names.fit_selection(task, fit_target)
+    if task == 'base-fit' and fit_target is not None:
+        if fit_target == 'head':
+            task = 'base-identity'
+        elif stage not in ('P02', 'P05', 'P07'):
+            task = 'base-stature'
     require(start is None or (task == 'character-start' and start in STARTS),
             '--start 只用于 character-start')
     if stage is not None:
@@ -225,7 +235,7 @@ def plan(task, *, available=(), live=False, annotation=False, surface=False, bus
                     display_name=names.LABELS[skill or 'daps'],
                     child_present=(SKILLS/skill/'SKILL.md').is_file() if skill else None,
                     state=state, steps=steps, notes=issues, execution='plan_only',
-                    knowledge=knowledge, method=method,
+                    knowledge=knowledge, method=method, art_rule=ART_RULE, **fit,
                     reported_available=sorted(set(available)), live_requests=0, signoff=None)
     if task in ('project-scope','delivery-review'):
         require(not (annotation or surface or live or busy), '项目统筹只读，不连接现场')
@@ -260,7 +270,8 @@ def plan(task, *, available=(), live=False, annotation=False, surface=False, bus
         step('face_reference', research_only=True)
         return result('isolated_research')
     if not (SKILLS/skill/'SKILL.md').is_file():
-        issues.append('同目录没有该专项技能。先查宿主能力，按已授权范围选择原生操作。')
+        issues.append('缺少该专项。只可核实用户已安装的可靠替代工具，禁止临时写脚本补造资产。')
+        return result('unavailable')
     if (task in ('mesh','hair-model','mesh-fix') or skill == TOPO or
             task in ('character-start','model') and stage in (None,'P02','P03','P04','P05','P06','P07','P08')):
         issues.append(QUADS)
@@ -272,7 +283,7 @@ def plan(task, *, available=(), live=False, annotation=False, surface=False, bus
         if busy:
             issues.append('现场事务未结束，先重读版本和意图。')
             return result('reread_before_write')
-        issues.append('角色建模直接起网和编辑头脸、身体、手足、头发、服装与配饰。可按部件混用素体拟合及通用建模。')
+        issues.append('按部件调用角色建模或通用建模。复用素体须转 base-fit，先选头或身体，禁止同时拟合。')
         if not stage:
             issues.append('从当前设定、素体或模型继续，大形变化后用 character-review 复核。')
         else:
@@ -293,8 +304,11 @@ def plan(task, *, available=(), live=False, annotation=False, surface=False, bus
         return dict(result('refer_child'), starting_point=start, suggested_tasks=list(follow))
     if skill in (ASSESS,FIT,TOPO,RIG,ANIM,PHYSICS,TA) or task in ('character-review','dynamic-uv','material-readback','hair-study','hair-review','shape-review'):
         require(not (annotation or surface or live or busy),'使用保存过的独立版本，现场参数不适用')
-        if not (SKILLS/skill/'SKILL.md').is_file():
-            return result('unavailable')
+        if task == 'base-fit' and fit_target is None:
+            issues.append('先选本轮只拟合头部 head 或身体 body。未选、全身或两者都要时，只登记测量，不交给写入工具。')
+            return dict(result('needs_fit_target'), method=None, knowledge=None)
+        if fit:
+            issues.append('只改目标副本。锁住另一侧及其形态键、绑定和颈口。重开检查保护区与眼口、下颌，异常就丢弃候选，回到上次可用版本。')
         issues.append({
             'character-review':'按 references/character-review.md 看同尺整体和失误视角。先核对目标部件与保护区，scripts/check_targets.py 可发现漏改和越界。确认目标发生变化后，还要核对造型、拓扑与受影响的动作。',
             'topology-check':'用 scripts/edit_check.py 只读检查编辑前后基础网格，分列新增三角、坏面、开边候选与依赖。坏面走 mesh-check，走线走 topology-plan。只诊断时不改网格。',
@@ -305,7 +319,7 @@ def plan(task, *, available=(), live=False, annotation=False, surface=False, bus
             'shape-review':'只读已保存的独立工程。在 references/shape-review.md 核对原稿、标尺、姿态和分组，用 scripts/shape_review.py 定位转折与缝宽偏差。该结果不能代替看图或用户决定。',
             'assess':'按用途评估当前网格的结构、密度、布线与形变。自建、生成、扫描或外来网格均可，按需比较修补、重铺或重建。',
             'base-register':'在同版素体上登记网格、形态键、关节、朝向、颈口和原始单位。按各自拓扑核对有向边环，禁止跨模板套点号。',
-            'base-fit':'从可编辑副本按指定身高和骨点拟合，独立调整身体体积与头部。相同身高、静置姿势和正交机位下对照体型。实物头模在同一条颈线上选分件接头或共边焊接，头身 UV 分开保留。',
+            'base-fit':'只拟合身体。以同姿、同尺和同机位核对骨段、截面和接触。无头输入登记缺失，不补造头。接颈和焊接另开任务。',
             'base-identity':'按指定角色的母图与已选多视图，在同一分件头比较控制笼、关键点插值、局部保形和多视角联合拟合。原表情、权重、颈口和 UV 随副本重开复查。单人结果只算一位。',
             'base-stature':'根据已选平足多视图拟合体型。分开量骨段和截面，原绑定、头形、UV 与贴图保留。参考图中的服装只作测量，投影和读数共用原身体。重开核对左右、足底和动态接颈。',
             'base-check':'从原件重算并重开候选，核对实测接地、颈口、关节、锁区、UV、原权重和表情。分件接头另查同位点与动态法线，焊接另查共边和面角 UV。交回后由驾驶员看图决定，另验动作。',
@@ -636,8 +650,25 @@ def intake_handback(report, data, source, candidate):
                 downstream_recheck=changes['downstream_recheck'])
 
 
-def handback(report, source, candidate=None):
+def handback(report, source, candidate=None, fit_target=None):
     data=read(report)
+    expected = names.FIT_REPORTS.get(data['schema'])
+    if fit_target is not None:
+        require(fit_target == expected, '拟合目标与报告类型不符')
+    if expected:
+        require(isinstance(data.get('fit_scope'), dict) and data['fit_scope'].get('fit_target') == expected
+                and data.get('fit_target', expected) == expected,
+                '缺少同侧拟合保护记录或目标冲突，请从原件重新核对')
+        receipt = fit_handback(data, report, source, candidate)
+        require(receipt.get('fit_target') == expected and receipt.get('child') == FIT
+                and receipt.get('signoff', 'missing') is None, '专项交回的拟合目标或签收状态不符')
+        return dict(receipt, operation=data['fit_scope']['operation'],
+                    active_object=data['fit_scope']['active_object'],
+                    protected_object=data['fit_scope']['protected_object'])
+    return other_handback(data, report, source, candidate)
+
+
+def fit_handback(data, report, source, candidate):
     if data['schema']=='daps.stature-fit.1':
         folder=SKILLS/FIT/'scripts'
         require((folder/'stature_report.py').is_file(), 'missing stature checker')
@@ -665,6 +696,9 @@ def handback(report, source, candidate=None):
             return body_handback(report,source,candidate)
         finally:
             sys.path.pop(0)
+
+
+def other_handback(data, report, source, candidate):
     if data['schema']=='daps.uv.dynamic.1':
         folder = SKILLS/UV/'scripts'
         require((folder/'dynamic_delivery.py').is_file(), 'missing dynamic UV checker')
@@ -741,7 +775,8 @@ def main():
     q.add_argument('--tight-budget', action='store_true', help='时间或成本受限，提示可选取舍')
     for name, options in SCOPE.items():
         q.add_argument('--'+name, action=_ScopeValue, choices=options, help=' / '.join(row[1] for row in options.values()))
-    q=sub.add_parser('plan')
+    q=sub.add_parser('plan', allow_abbrev=False)
+    q.add_argument('--fit-target', action=_ScopeValue, choices=('head','body'), help='一次只拟合头或身体')
     q.add_argument('--lang', choices=('zh', 'en'), default='zh', help='Language for the practical method')
     q.add_argument('task', type=names.task_name, choices=TASKS)
     if library:
@@ -752,7 +787,8 @@ def main():
         q.add_argument('--'+opt,action='store_true')
     q=sub.add_parser('observe')
     q.add_argument('packet',type=Path)
-    q=sub.add_parser('handback')
+    q=sub.add_parser('handback', allow_abbrev=False)
+    q.add_argument('--fit-target', action=_ScopeValue, choices=('head','body'), help='校验本轮拟合目标')
     q.add_argument('report',type=Path)
     q.add_argument('--source',type=Path, required=True)
     q.add_argument('--candidate',type=Path,help='required for base fit, shape key, rig, motion, physics, dynamic UV or deformation comparison')

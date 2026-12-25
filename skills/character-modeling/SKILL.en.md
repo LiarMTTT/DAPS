@@ -10,6 +10,8 @@ metadata:
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
 
+**Production boundary.** Do the art work. Match the source art against the editable scene for heads, bodies, hair and clothing. Fit either the head and face or the body per operation, locking the other region. Build assets with documented DAPS capabilities, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task. Do not write ad hoc scripts or wrap them in another tool to generate whole meshes or fit shapes by formula or bulk vertex moves. Use DAPS read-only measurements and narrowly documented local tools only for their stated purposes. Inspect and correct each visible result; counts and tool success do not approve the design.
+
 Build the character directly using native polygon tools. Start from an empty scene, a fitted base or a partial mesh. For each part, select the actual geometry, extrude or bridge, adjust the section and check the silhouette. Use [General Modeling](../daps-general-modeling/SKILL.en.md) when it helps, keeping the same scale and protected regions.
 
 [Eye and mouth interiors](references/techniques.en.md#mouth) · [Joints](references/techniques.en.md#hinge) · [Hands and feet](references/techniques.en.md#grip) · [Hair](references/techniques.en.md#strand) · [Clothing](references/techniques.en.md#cuff) · [Muscle flow](references/muscle-flow.md)
@@ -64,7 +66,7 @@ The [target check](scripts/check_targets.py) compares local base meshes by objec
 
 ## Local edits and revisions
 
-[Base fitting](../daps-base-mesh-fitting/SKILL.en.md) registers the original, tries proportions and sets stature and pivots. Return seam, expression and motion risks to the character record. For different templates remap anatomical landmarks rather than reusing indices.
+[Base fitting](../daps-base-mesh-fitting/SKILL.en.md) registers the original, tries proportions and sets stature and pivots. Fit either the head and face or the body in one operation, with the other region locked. Check the head-body interface after the selected region is reviewed; body parameters must not carry the face along. Return seam, expression and motion risks to the character record. For different templates remap anatomical landmarks rather than reusing indices.
 
 Use [General Modeling](../daps-general-modeling/SKILL.en.md) for shared tools or mixed construction. Keep the current character revision and verify affected geometry and downstream links.
 
@@ -76,11 +78,11 @@ Choose [animation, UE or VRC presets](../daps-rigging/references/presets.md) for
 
 ## Execution boundaries
 
-Build the first form from a verified real starting point with native tools and inspect each local result. Batch only proven repeated operations with predefined inputs, limits and results. Do not replace manual construction with scripted shapes or reconstruct a false history afterward. For observation-only references, leave strands, materials and textures in the source.
+Build the first form from a verified real starting point with native tools and inspect each local result. Reuse existing DAPS tools only for documented local operations. Build each new contour, turn and fitted form locally and inspect it. Do not replace live art work with ad hoc scripts, wrapped calls, generated shapes or bulk vertex fitting, or reconstruct a false history afterward. For observation-only references, leave strands, materials and textures in the source.
 
 Use [form analysis](../daps-general-modeling/references/form.md) to identify turns, negative shapes and revealing views. At P06 decide groups, occlusion and intentional gaps in [character review](references/character-review.md) before [editing the hair](references/hair-modeling.md). Check complete arcs and both sides on the scaled body. Refine tips and hand off UVs and physics only once the main forms hold. At P07 examine garment loading and shoe lasts. Follow the design for appearance and use tutorials or samples for technique. When the artist rejects the main form, return to that part.
 
-Preserve inspectable selections, intermediate shapes and repairs. Review geometry visually as well as by counts. Keep a rollback revision and protect the source. Check installation, permission and practical suitability separately for outside Skills, tools and assets.
+Preserve inspectable selections, intermediate shapes and repairs. Limit repeat edits to documented DAPS uses or native local operations verified one at a time; do not expand them into whole-part construction or fitting across regions. Review geometry visually as well as by counts. Keep a rollback revision and protect the source. Check installation, permission and practical suitability separately for outside Skills, tools and assets.
 
 ## Working on strands
 

@@ -93,6 +93,8 @@ python -I -B -X utf8 scripts/bus.py project board --root $project --out "$projec
 
 已支持总线 handback 的专项，可在 work 中附带 receipt。以下示意将已核对的静态模型检查交回作为对应检查事项的交付物。只有实际完成该事项时才登记。模型评估报告只能证明评估已交回，不能证明已修网格。
 
+`daps-base-mesh-fitting` 的拟合事项分别登记 `fit_target` 为 `head` 或 `body`。`work` 必须附有 `report`、`source`、`candidate` 的 `receipt`。报告里的 `fit_scope` 须通过专项复查。更换部位另列事项。旧记录保留可读，重新交付时也要通过新检查。`action` 设为 `base-register` 或 `base-check` 的只读事项可单交登记或检查证据，不能接收拟合候选。
+
 ```json
 {"op":"work","item":"elbow","receipt":{"source":"模型/原件.blend","report":"试片/report.json"}}
 ```

@@ -98,6 +98,11 @@ def collect_receipt(root: Path, spec: dict, skill: str, handback: callable) -> d
             raise ValueError("报告缺少附件清单")
         for rel, digest in files.items():
             add(report.parent, rel, digest)
+        if schema == "daps.base-fit.1":
+            scope = data.get("fit_scope")
+            if not isinstance(scope, dict) or scope.get("mode") != "body_study" or not scope.get("build_sha256"):
+                raise ValueError("无头身体建样缺少保存前的保护记录")
+            add(report.parent, "scope.build.json", scope["build_sha256"])
         if schema == "daps.uv.dynamic.1":
             if candidate is None:
                 raise ValueError("动态材质对照必须提供 candidate")
@@ -145,4 +150,10 @@ def collect_receipt(root: Path, spec: dict, skill: str, handback: callable) -> d
     after = {rel: fingerprint(root, rel) for rel in sorted(expected)}
     if after != before:
         raise ValueError("总线核对期间证据文件发生变化")
-    return {"files": after, "status": status, "child": skill}
+    result = {"files": after, "status": status, "child": skill}
+    if skill == "daps-base-mesh-fitting":
+        from daps_names import FIT_REPORTS
+        if not receipt.get("fit_target") or receipt["fit_target"] != FIT_REPORTS.get(schema):
+            raise ValueError("拟合交回没有核实本轮目标")
+        result["fit_target"] = receipt["fit_target"]
+    return result

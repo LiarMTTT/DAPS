@@ -10,6 +10,8 @@ metadata:
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
 
+**Production boundary.** Do the art work. Build layers, drawings and deformations with documented DAPS capabilities, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task. Do not use ad hoc scripts or wrapped calls for bulk mesh construction or point edits in place of live layer work and visual correction. Use read-only checks and documented DAPS tools for their stated purposes; parameter counts and tool success do not approve appearance or motion.
+
 Reproduce the failing pose on the current 2D canvas. Trace the source layer, mask, keyform and actual driver. Separate runtime references from real playback. Keep Live2D work in its own parameter space. Open a separate 3D task only for a requested 3D deliverable. The [library guide](../daps/references/knowledge.en.md) and `python -I -B -X utf8 scripts/bus.py kb --task live2d-check --lang en` from DAPS route to Live2D procedures without Blender criteria.
 
 [Choose a starting point](references/techniques.en.md#receive) · [Occlusion](references/techniques.en.md#layers) · [Intermediate keyforms](references/techniques.en.md#rig) · [Parameter motion](references/techniques.en.md#motion) · [Runtime playback](references/techniques.en.md#runtime)

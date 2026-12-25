@@ -1,4 +1,4 @@
 interface:
   display_name: "Base Mesh Fitting · 素体拟合"
-  short_description: "用已有素体拟合脸型与身材 · Fit faces, bodies and neck seams"
-  default_prompt: "用 $daps-base-mesh-fitting 对照原素体与已选设定，在独立副本拟合体型或脸型，保留原图、UV 和绑定，重开复查后交回。 / Fit a copy to the reference. Keep the UVs and rig, then reopen and check it."
+  short_description: "头部或身体单独拟合 · Fit one part and protect the other"
+  default_prompt: "用 $daps-base-mesh-fitting 对照原件与设定，本轮只选头部或身体，未选先问。锁定另一侧，在副本拟合并重开复查。 / Choose head or body. Fit one part on a copy, protect the other and verify after reopening."

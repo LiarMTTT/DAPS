@@ -58,7 +58,7 @@ ENGLISH = [
     ('I have one illustration and no model', 'character-start', 'P01', 'camera'),
     ('Create a character reference sheet', 'reference', 'P01', 'register'),
     ('Evaluate a generated model', 'assess', 'P02', 'accept'),
-    ('Fit a base mesh to my body', 'base-fit', 'P04', 'fit'),
+    ('Fit a base mesh to my body', 'base-stature', 'P04', 'stature'),
     ('The wrong lock of hair behind the ear was edited', 'character-review', 'P06', 'hair'),
     ('Extrude a new hair strand', 'hair-model', 'P06', 'strand'),
     ('Check the topology for triangles', 'topology-check', 'P08', 'edit'),
@@ -146,6 +146,12 @@ def main():
             flags={'available':['omni']} if task=='face-study' else {}
             plan=bus.plan(task,stage=stage,**flags)
             reply=lib.query(bus.OWNERS,task=task,stage=stage)['primary']
+            if task=='base-fit':
+                check(plan['state']=='needs_fit_target' and plan['fit_target'] is None
+                      and plan['method'] is None and plan['knowledge'] is None, (task,stage))
+                # Validate the underlying read-only reference without offering it as a write plan.
+                plan = dict(plan, method=lib.practice(bus.FIT,task,stage),
+                            knowledge=lib.for_plan(task,stage=stage))
             method=plan['method']
             check(method['available'] and not method['missing_files'],(task,stage))
             check(plan['execution']=='plan_only' and not plan['live_requests'] and plan['signoff'] is None,task)

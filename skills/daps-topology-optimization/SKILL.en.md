@@ -10,6 +10,8 @@ metadata:
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
 
+**Production boundary.** Do the art work. Review the source, reference and real deformation for each local retopology change. Use only documented DAPS checks and trials, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task. Do not use ad hoc scripts or wrapped calls for bulk vertex fitting or whole-mesh construction. Candidate actions and triangle counts do not replace same-view inspection, motion and protected-region checks.
+
 **For work outside a game engine, avoid triangles unless necessary.** Favor quads following the silhouette and deformation on the editable master. For necessary triangles, document the location, purpose, cost of a quad alternative and local validation. Identify existing triangles before merging. Avoid hiding problems in n-gons. For game delivery keep the master and inspect actual triangulation, tangents and motion on a separate export copy.
 
 [Identify a regression](references/techniques.en.md#edit) · [Plan edge flow](references/techniques.en.md#flow) · [Check key transfer](references/techniques.en.md#keys) · [Compare posed sections](references/techniques.en.md#pose)

@@ -14,7 +14,7 @@ import json
 from math import floor, isfinite
 import re
 
-from daps_names import owner as canonical_skill
+from daps_names import FIT_TASKS, owner as canonical_skill
 from project_store import fingerprint, relative_name
 
 SCHEMA = "daps.project.1"
@@ -107,12 +107,16 @@ class Files:
 
 
 def item_spec(row, skills):
-    fields(row, "id track part action skill gates", "weight inputs depends_on scope")
+    fields(row, "id track part action skill gates", "weight inputs depends_on scope fit_target")
     identifier(row["id"])
     for key in ("track", "part", "action", "skill"):
         text(row[key], key)
     row = dict(row,skill=canonical_skill(row["skill"]))
     require(row["skill"] in skills, "未知专项　" + row["skill"])
+    if "fit_target" in row:
+        require(row["skill"] == "daps-base-mesh-fitting" and row["fit_target"] in ("head", "body")
+                and row["action"] not in ("base-register", "base-check")
+                and FIT_TASKS.get(row["action"]) in (None, row["fit_target"]), "拟合事项只能指定一个相符的部位")
     gates = strings(row["gates"], "验收要求")
     require(set(gates) <= GATES.keys(), "验收项可选 " + "、".join(GATES))
     if "creator" not in gates:
@@ -299,12 +303,23 @@ def summarize(state, files):
 def _delivery(state, row, rows, event, files, handback):
     fields(event, "op item", "evidence receipt note")
     previous = state["work"].get(row["id"])
+    is_fit = canonical_skill(row["skill"]) == "daps-base-mesh-fitting"
+    if is_fit:
+        if row["action"] in ("base-register", "base-check"):
+            require("receipt" not in event, "登记和只读检查不能接收拟合候选")
+        else:
+            require("receipt" in event, "拟合交付必须附带保护区实测回执，不能只交截图")
     inputs = files.bind(row["inputs"])
     proof = files.bind(event.get("evidence", []))
     receipt = {}
     if "receipt" in event:
         from project_receipts import collect_receipt
         receipt = collect_receipt(files.root, event["receipt"], canonical_skill(row["skill"]), handback)
+        if is_fit:
+            target = receipt["fit_target"]
+            last = (previous or {}).get("receipt", {}).get("fit_target")
+            require(target == row.get("fit_target", FIT_TASKS.get(row["action"]) or target)
+                    and last in (None, target), "新回执与原拟合部位不符，换部位请另列事项")
         require(receipt["status"] in ("needs_visual_review", "needs_playback_review",
                                       "recommendation_only", "pass"),
                 "本次交回仅为待查计划、证据不足或失败记录，不能登记为已制作。请登记意见或返修")
@@ -320,6 +335,8 @@ def _delivery(state, row, rows, event, files, handback):
     require(not previous or previous["stamp"] != work["stamp"], "该版本已登记，无需重复提交")
     if receipt:
         work["receipt"] = dict(event["receipt"], status=receipt["status"])
+        if is_fit:
+            work["receipt"]["fit_target"] = receipt["fit_target"]
     work["note"] = text(event.get("note", ""), "制作说明", True)
     state["work"][row["id"]] = work
     state["reviews"].pop(row["id"], None)

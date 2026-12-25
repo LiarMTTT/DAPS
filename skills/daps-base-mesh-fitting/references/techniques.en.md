@@ -2,6 +2,8 @@
 
 [简体中文](techniques.md) · **English** · [Back to the Skill](../SKILL.en.md)
 
+Select head or body before fitting. Until then only inspect and measure. Roll back failed edits. Keep neck assembly and welding separate.
+
 [Verify compatibility before reuse](#register) · [Fit bone lengths separately from volume](#fit) · [Align the neck before choosing a weld](#neck) · [Test garment and shoe interfaces](#fit-wear) · [Compare identity fits from one head](#face) · [Remove footwear, ornament and pose bias](#stature) · [Find hidden dependency damage after reopening](#proof)
 
 <a id="register"></a>
@@ -26,7 +28,7 @@
 
 **Task** `base-fit` **Stage** `P02` `P04`
 
-**Procedure** Fix the head, soles and interfaces. Set segment lengths from scale landmarks. Sample comparable torso sections at rib cage, waist and pelvis, then adjust width, depth and volume. Keep clothing outlines separate.
+**Procedure** For body only, lock the entire head, sole baseline and interfaces. Set segment lengths from scale landmarks. Sample comparable torso sections at rib cage, waist and pelvis, then adjust width, depth and volume. Keep clothing outlines separate.
 
 **Check** Compare matched front, side, oblique and section views. Bend at waist or knee to inspect joint circumference and compression folds.
 
@@ -42,11 +44,11 @@
 
 **Task** `base-fit` **Stage** `P03`
 
-**Procedure** Mark front center, nape and both sides on a consistently directed ring. Align separate head and body and compare distances and tangents. Trial a weld on a copy only when mapping, keys, weights and UVs permit.
+**Procedure** During fitting, only inspect the neckline. Mark front center, nape and both sides on a consistently directed ring. Compare gaps and tangents. Register, join or weld parts in a separate task on a new copy.
 
 **Check** Turn both ways, nod and look up. Check gaps, normals, skin color, protected regions and expression reset.
 
-**If it fails** Keep parts separate if a weld breaks point order. Adjust ring offset or transition weights and repeat the pose.
+**If it fails** Preserve the separate parts and stop on misalignment or broken order. Document socket differences. Review ring offsets and transition weights during assembly.
 
 **Local files** [socket.md](socket.md) · [fit_socket.py](../scripts/fit_socket.py)
 
@@ -74,11 +76,11 @@
 
 **Task** `base-identity` **Stage** `P03` `P01`
 
-**Procedure** Set front, three-quarter and profile cameras on the original neutral head. Retain eye, lip, ear, neck and expression anchors. Compare cage, interpolation, local preservation and multi-view candidates. Separate eye spacing from local depth.
+**Procedure** Fit the head only. Freeze the body, socket and shared rig. Set front, three-quarter and profile cameras on the original neutral head. Retain eye, lip, ear, neck and expression anchors. Compare cage, interpolation, local preservation and multi-view candidates. Separate eye spacing from local depth.
 
 **Check** Hide occluding hair. Check front features, oblique eye opening and profile lips and chin. Restore hair and test smile, blink and nod with materials and protected regions.
 
-**If it fails** If only the front matches, return to the source, lock front projection and test small depth changes. Preserve texture-based eyes where appropriate.
+**If it fails** Roll back displaced eyes or mouth, jaw breaks, protected changes and failed expression resets. For an isolated profile error, restore the source, lock the front projection and test local depth.
 
 **Local files** [identity.md](identity.md) · [fit_identity_blender.py](../scripts/fit_identity_blender.py)
 
@@ -90,13 +92,13 @@
 
 **Task** `base-stature` **Stage** `P04` `P01`
 
-**Procedure** Use a flat-footed baseline. Project crown, soles, hips, knees and ankles at one scale. Keep ratios when real height is unknown. Adjust segment lengths before constraining cage width and profile depth.
+**Procedure** Fit the body only. Freeze the head and expressions. Match poses and use a flat-footed baseline. Project crown, soles, hips, knees and ankles at one scale. Keep ratios when real height is unknown. Adjust segment lengths before constraining cage width and profile depth.
 
 **Check** Check floor contact, locked head, knee axes and wrist placement together. Inspect the largest section change and local elongation during bends.
 
 **If it fails** If alignment requires altering the head or stretching feet, recheck perspective, sole height and pelvic tilt. Use the character’s own proportions.
 
-**Local files** [stature.md](stature.md) · [fit_stature.py](../scripts/fit_stature.py)
+**Local files** [stature.md](stature.md) · [fit_stature.py](../scripts/fit_stature.py) · [fit_stature_blender.py](../scripts/fit_stature_blender.py)
 
 **Research records** [P01-K-GEN-01](../../daps/references/library/01-设计与造型/P01-比例与相机配准.md#p01-k-gen-01) · [P01-D-GEN-01](../../daps/references/library/01-设计与造型/P01-比例与相机配准.md#p01-d-gen-01) · [P01-D-GEN-02](../../daps/references/library/01-设计与造型/P01-比例与相机配准.md#p01-d-gen-02) · [P01-D-GEN-03](../../daps/references/library/01-设计与造型/P01-比例与相机配准.md#p01-d-gen-03) · [P01-D-GEN-04](../../daps/references/library/01-设计与造型/P01-比例与相机配准.md#p01-d-gen-04) · [P04-K-GEN-01](../../daps/references/library/02-头脸与身体/P04-身体与关节.md#p04-k-gen-01) · [P04-T-01](../../daps/references/library/02-头脸与身体/P04-身体与关节.md#p04-t-01)
 

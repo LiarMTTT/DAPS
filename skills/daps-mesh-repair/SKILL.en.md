@@ -10,6 +10,8 @@ metadata:
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
 
+**Production boundary.** Do the art work. Compare each local repair with the source art, source mesh and visible result. Use only documented DAPS checks and trials, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task. Do not use ad hoc scripts or wrapped calls for bulk vertex fitting or whole-mesh construction. Highlights, counts and script success identify candidates only; inspect appearance, motion and protected regions after repair.
+
 Get the model revision, object, region, permitted edits and protected areas from [DAPS](../daps/SKILL.en.md). For inspection or highlighting only, return a review scene, evidence and likely cause. For repairs, keep the original and create a separate candidate. Resolve duplicate names and versions. A highlight marks a candidate for inspection.
 
 Use [model assessment](../daps-mesh-assessment/SKILL.en.md) to decide whether a model is worth further work. Send density, flow, new triangles and shape-key comparisons to [topology](../daps-topology-optimization/SKILL.en.md). Use `plan topology-check` for before/after comparisons. Distinguish inherited defects and planned openings from regressions. Outside game-engine targets, avoid triangles unless needed. Preserve existing triangles when merging would damage the source. Document exceptions and pose checks. Check source polygons, render tessellation and export triangles separately.

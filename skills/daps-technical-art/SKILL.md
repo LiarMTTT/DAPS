@@ -10,6 +10,8 @@ metadata:
 
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
 
+**制作边界**　禁止偷懒。材质、光影和着色资产只用 DAPS 已有且适用的能力、目标软件原生美术工具，或用户已安装并核实可靠的 Skill、插件与扩展。不得临时自写脚本或套壳批量造网格、改顶点拟合来遮盖造型问题；只读检查与 DAPS 明确用途的工具照文档使用。按原图和实际渲染看片校正，参数与工具成功不代替视觉验收。
+
 **本专项的[实作方法](references/techniques.md)**　沿用选定的 TA 档位与色彩管理。把原法线、受限法线试片和全着色分开比较，轮换侧光与眼睑状态。描边和透明通道先读当前 Shader。
 
 按问题选读　[隔离脸部碎影、内描边和材质层](references/techniques.md#face) · [定位刘海、眉睫和发梢的透明叠层](references/techniques.md#alpha) · [把遮罩数据与物理材质参数分离](references/techniques.md#mask) · [定位跨端色差与法线偏差](references/techniques.md#engine)。

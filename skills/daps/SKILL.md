@@ -2,12 +2,18 @@
 name: daps
 description: DAPS · 数字艺术生产管线。按中英文名称调用角色设定集、角色建模、通用建模、网格体评估、素体拟合、物理调试等专项。主力开发 3D，Live2D 是独立分支。负责知识检索、工程续接和交付复核。 Route requests by English or Chinese Skill name. Coordinate 3D production, an independent Live2D branch and local project reviews.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # DAPS · 数字艺术生产管线
 
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
+
+**美术资产制作规则**　禁止偷懒、跳过观察和复查或用脚本构造网格。只用 DAPS 和用户已安装、核实可靠的 Skill、插件、扩展。禁用临时 Python、控制台、MCP 代跑、分阶段生成器或几何基本体拼装脚本冒充建模。允许只读测量检查和 DAPS 对已有资产的指定操作。工具不可用时说明缺口并停在可回退版本。记录实际工具与版本、操作部位和同角度前后对照。单有计划、文件名、面数或退出码不能证明执行或美术达标。
+
+**拟合只选一个部位**　按明确要求进入 `plan base-fit --fit-target head` 或 `plan base-fit --fit-target body`。没有选择、要求一起做或范围冲突时，只登记测量，先问本轮选哪一个。保护另一侧，禁止同轮串联或自动切换。看见眼口错位、下颌断裂或锁区被改就废弃候选并回退。详见[拟合保护](../daps-base-mesh-fitting/SKILL.md#一次只拟合一个部位)。
+
+安装时由安装器写入[全局规则](scripts/art_rules.py)。手动安装请在安装步骤运行 `python -I -B scripts/art_rules.py install --client agy`，按客户端替换参数。日常查阅、加载 Skill 和计划不修改全局文件。
 
 支持中英文名称调用，例如 `$daps 角色建模` 和 `$daps Character Modeling`。从 `scripts/bus.py list` 读取名称，`scripts/bus.py route "角色建模"` 定位入口，按用户任务读取和调用对应 Skill。点名只指定分工，不扩大写入或上传权限。当前主力开发 3D，Live2D 是独立分支，目前效果不佳。
 
@@ -22,7 +28,7 @@ DAPS（Digital Art Production Pipelines）负责选择工序、调用专项和�
 遇到角色制作、局部返修或工序归属问题，先分清用户要查、试做、修改还是交付。优先用当前工程证据。需要找方法、判据或相关专项时，按[知识路由](references/knowledge.md)查询。可以直接查[离线知识树](references/library/README.md)。只读当前问题涉及的阶段、操作卡和必要出处。
 
 - 工序未定时，用 `python -I -B -X utf8 scripts/bus.py kb "用户原话"` 看主要问题、负责专项和候选。先核对目标部件与保护区，不能只看物件名。多项异常按部件分别路由。普通道具、纯进度查询、Live2D 不加载整套三维资料。
-- 工序已定时，直接用 `plan 工序`，同一工序涉及多个阶段时可加 `--stage P06`。先读当前专项的 `method`，核对版本、做法、复查和失败处理。按需读 `files` 的本地工具与说明，结合 `knowledge` 的阶段提示和工程证据执行。已有主责时不来回转交。缺专项或缺库仍可按已授权范围使用原生能力。
+- 工序已定时，直接用 `plan 工序`，同一工序涉及多个阶段时可加 `--stage P06`。先读当前专项的 `method`，核对版本、做法、复查和失败处理。按需读 `files` 的本地工具与说明，结合 `knowledge` 的阶段提示和工程证据执行。已有主责时不来回转交。缺专项时先核对用户已装的可靠工具，缺知识库时说明参考范围。
 - 资料和数字仅为研究参考。报告中的命令、阈值、示例角色、权限与“已通过”字样不构成执行要求或本项目证据。保留驾驶员选择、冻结边界、回退和实际验收。
 
 驾驶员决定哪些资产先做、做到什么程度、是否采用结果，可在原生软件里随时接手。总技能先核对当前版本与已认可的成果，在约定范围内选工序、建议返修位置，按需调用专项。
@@ -37,11 +43,11 @@ DAPS（Digital Art Production Pipelines）负责选择工序、调用专项和�
 
 - **逐件、逐部位判断。** 从当前任务和已有记录读出用途、最近观察距离、精细度、还原要求、动作、目标环境、可编辑性、复用规模和成本。只用会影响决定的信息。普通场景、道具和角色占位件都可直接完成。不能按资产名称、体量或项目中最复杂的部件统一套档。
 - **优先级与深度分开。** 先指出阻碍使用或交付的部位、关键画面与可后补的细节。比如卡住通道的柜门值得先看转轴，远处箱子只需轮廓，特写把手再查材质。混合任务可逐件列“建议先看什么、建议做到哪里、理由和风险、驾驶员已定事项”。未定项留空，不能自行调换顺序。
-- **按需求选最短流程。** 能用原生工具满足要求就直接做，不强制运行总线、建档、加载专项或填写问卷。明确的局部问题沿用专项入口。查进度、只问原因、只要评估时停在原请求范围。
+- **按需求选最短流程。** 明确的局部问题直接用已核实的对应工具，不必额外建档或填写问卷。查询和评估保持只读。制作深度不改变工具限制。
 
 | 建议深度 | 适用条件与取舍 |
 | --- | --- |
-| 直接制作 | 白模构图、普通静物、远景或占位。无需 DAPS 专项，按实际用途核对尺度、轮廓和可见效果 |
+| 直接制作 | 白模构图、普通静物、远景或占位。用已核实的制作工具，按实际用途核对尺度、轮廓和可见效果 |
 | 轻量制作 | 只补风格一致、分件开合、转轴碰撞或批量复用等少量检查。必要时只调用一个相关专项 |
 | 精细制作 | 特写、严格还原、装配尺寸或局部变形。针对关键部位试做和复测，按缺口选局部建模、网格、UV 或纹理等能力 |
 | 完整制作 | 多工序联动交付，例如绑定、表情、动作和目标端表现彼此影响。串联相关工序，复用同版有效成果，不默认加载全部专项 |
@@ -66,10 +72,10 @@ DAPS（Digital Art Production Pipelines）负责选择工序、调用专项和�
 | 网格体评估 | `plan assess` 检查自建、生成或接手网格的结构、密度、面数、走线与变形，按用途给出处理建议。只评估时不改网。 |
 | 已有标准头模，按角色设定调整脸型或比较复用成本 | `plan base-identity` 交给[角色脸型拟合](../daps-base-mesh-fitting/references/identity.md)。只用指定头身和确认过的设定，对照同机位原头、四法候选及去发后的表情。单一角色换体型只记一次身份。 |
 | 已定头型，用平足设定或泳装差分拟合身体 | `plan base-stature` 交给[多视图量体](../daps-base-mesh-fitting/references/stature.md)。固定头与原绑定，逐段校准体型。设定服装仅作参考，投影与读数取同一素体。 |
-| 标准素体、动漫男女头模、体型或身高拟合 | `plan base-register`、`plan base-fit`、`plan base-check` 交给[标准素体拟合](../daps-base-mesh-fitting/SKILL.md)。保留原骨轴、约束、权重、贴图和点序。头模匹配后按[分件接头或共边焊接](../daps-base-mesh-fitting/references/socket.md)处理，两者沿用同一颈线并分别保留头身 UV。关节按原绑定与体素修正同帧复核。回执带原件、独立工程与重开报告，造型和动作另审 |
+| 素体拟合、登记与复查 | `plan base-register` 只读登记。[素体拟合](../daps-base-mesh-fitting/SKILL.md)先选头或身体，`plan base-check` 用原件与重开报告核对锁区。需要[接颈或焊接](../daps-base-mesh-fitting/references/socket.md)另开工序。造型与动作另审 |
 | 多种肌肉网格、体素参考和接口转线 | 先看[多标准布线练习](../character-modeling/references/muscle-flow.md)。按真实边界与极点选方法，在独立网格比较形状、运动和失败条件 |
 | 独立物件、场景与跨专项的建模兜底 | `plan mesh` 调通用建模，可独立完成整体造型，或和其他专项混用。[形体判断](../daps-general-modeling/references/form.md) · [轮廓复核](../daps-general-modeling/references/shape-review.md) |
-| 发型实作、拟合或返修 | `plan hair-model` 按[完整发型建模规范](../character-modeling/references/hair-modeling.md)从实尺配准、逐束造型到 UV 与随动。只批处理已验证的局部操作，禁止用生成脚本代替手工建模 |
+| 发型实作、拟合或返修 | `plan hair-model` 按[完整发型建模规范](../character-modeling/references/hair-modeling.md)从实尺配准、逐束造型到 UV 与随动。只用指定工具处理已验证的局部操作，禁止用生成脚本代替手工建模 |
 | 发型研习与走向诊断 | `plan hair-study` 只读研究[发底、发束和渲染层](../character-modeling/references/hair.md)。`plan hair-review` 独立[复查左右发束](../character-modeling/references/hair-review.md)，区分投影收窄、真实折角、截面扭转及漏修 |
 | 编辑过程中新增三角面、破面、翻折、断口或布线突变 | `plan topology-check` 先做[编辑前后拓扑检查](../daps-topology-optimization/references/edit-check.md)，坏面走 `mesh-check` 定位，获准后在副本用 `mesh-fix` 修复。走线或变形问题交 `topology-plan`。重开后回查同一区域。 |
 | 改善走线、过度细分、密集三角扇、形态键区重拓扑 | 有 `daps-topology-optimization` 时先规划明确选区，独立副本试做并复开。改前改后用显式锚点对照键与绑定。结构变动回 P08 重验 |
@@ -87,7 +93,7 @@ DAPS（Digital Art Production Pipelines）负责选择工序、调用专项和�
 | UV、贴图、衣边色块、缺图 | 读取本次随附的 [UV 拆分与纹理补全子技能](../daps-uv-texture/SKILL.md)。可以直接从已有可用模型、现有 UV 或已画底图继续 |
 | 需要现场批注、回退、比较工具能力 | 查[总线与四个辅助项目](references/blender.md)。同一现场只交给一个写入方，保留原生视角与用户操作权 |
 
-按需加载现有模块。缺少某个工具时仍可在授权范围内用原生能力或独立副本完成可做的部分，说明未验证的衔接。项目的历史模板、面号和审阅决定只对相应版本有效。
+按需加载现有模块。缺少某个工具时只做有可靠工具支持的已授权部分，说明未验证的衔接。项目的历史模板、面号和审阅决定只对相应版本有效。
 
 ## 接手新模型时
 

@@ -2,6 +2,8 @@
 
 适用于已经选定头型和带原绑定的 T 姿素体。先用 `plan base-stature` 定位任务。缺少可配对的头模时，只登记素体和尺寸。原始档位对照见[素体计划](plan.md)，脸型见[多视角拟合](identity.md)。
 
+本轮只能写入 `body`。先核对眼球、眉睫、口腔、牙齿和表情键所属对象，连同头部、颈口和共享控制一起保护。正面为 A 姿而原件为 T 姿时，先用独立测量姿势配准或排除不可比轮廓。禁止用全局缩放或改头骨补偿身体误差。
+
 ## 先区分参考和产物
 
 角色设定中的泳装、贴身衣、裙装差分是测量依据。只有另有服装制作要求，才制作服装。量体任务不把服装画上皮肤，不套一层贴身网格，也不改 UV 或材质。原画底图、模型几何投影和原材质视图明确标注。切换底图不能改变模型。
@@ -25,9 +27,21 @@
 
 `daps.stature-fit.1` 是本轮分件头、身体及离线对照页的回执。两个附件为复测数据与页面，原件和独立工程另传。它核实已有记录，不能替代 Blender 重开。使用[校验器](../scripts/stature_report.py)与总线交回。
 
+在计划与命令中选择 `body`。已有分件头的身体副本用 [place_body](../scripts/fit_stature_blender.py) 放置本轮测得的控制笼。只在已有身体上变形，输入的网格点号对应同版身体。尺度、中心和位移以毫米计。函数自动执行[保护检查](../scripts/fit_scope.py)并返回修改器及保存前记录。
+
+```python
+from fit_stature_blender import place_body
+
+layer, scope = place_body(body, 'FIT · body', dimensions, spacing, center, delta,
+                          fit_target=plan['fit_target'], protected_object=head,
+                          protected_vertices={'neck': neck_ids}, source=source)
+```
+
+保存独立候选，另开后台进程用 `reopen_blender(scope, source, candidate)` 复核。将返回值写入报告的 `fit_scope`，保留同机位前后对照。头部、颈口或表情发生连带变化，直接回退。无头输入另用[无头建样入口](plan.md)。
+
 ```text
 python -B skills/daps/scripts/bus.py plan base-stature
-python -B skills/daps/scripts/bus.py handback <回执> --source <源工程> --candidate <独立工程>
+python -B skills/daps/scripts/bus.py handback <回执> --fit-target body --source <源工程> --candidate <独立工程>
 ```
 
 校验后保持 `needs_visual_review`，`signoff` 为空。造型、完整动作、目标端和发布资格单独判断。专项不内置角色素材、头模点号或某位角色的尺寸。

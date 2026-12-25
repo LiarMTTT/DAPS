@@ -72,14 +72,18 @@ def draft(info):
             candidates={q for label in labels for q in (label+'.'+side,label+'_'+side,side+'_'+label)}
             anchors[k+'.'+side]=choose(candidates)
     return dict(schema='daps.fit.plan.1',source_sha256=info['source_sha256'],object=info['object'],
-                rig=info['rig'],landmarks=anchors,allow_keys=[],head_profile='neutral',
+                rig=info['rig'],fit_target='body',landmarks=anchors,allow_keys=[],head_profile='neutral',
                 variants=[dict(id='B',height_cm=None,heads=None,keys={})])
 
 
 def validate_plan(plan):
-    core = ('schema','source_sha256','object','rig','landmarks','allow_keys','variants')
+    core = ('schema','source_sha256','object','rig','fit_target','landmarks','allow_keys','variants')
     fields(plan, core+('muted_links','companion_color','neck_seed','head_profile','neck_share'), core, 'plan')
-    need(plan.get('head_profile','neutral') in ('neutral','M1','F1'),'unknown calibration head')
+    from fit_scope import require_target
+    need(require_target('base-fit',plan['fit_target'])=='body',
+         'this no-head body study supports fit_target=body only')
+    need(plan.get('head_profile','neutral')=='neutral',
+         'body fit cannot select or reshape a calibration head')
     share=plan.get('neck_share',{})
     need(isinstance(share,dict) and all(n in ('left','right','up','down','combined')
          and number(x) and 0<=x<=1 for n,x in share.items()),'invalid neck rotation fraction')
@@ -117,8 +121,7 @@ def validate_plan(plan):
              'unlisted or invalid shape key')
         for key in ('targets_cm','face','cage'):
             need(isinstance(row.get(key,{}),dict),'invalid control block')
-        need(all(k in FACE_CONTROLS and number(v) and -1<=v<=1 for k,v in row.get('face',{}).items()),
-             'invalid face control')
+        need(not row.get('face',{}), 'body fit cannot carry face controls')
         need(all(k in ('ankle_z','knee_z','hip_z','shoulder_z','shoulder_x','elbow_x','wrist_x','hip_x')
                  and number(v) and .01<=v<=row['height_cm']*1.5 for k,v in row.get('targets_cm',{}).items()),
              'invalid joint measurement')
@@ -245,13 +248,17 @@ def validate_reports(plan, src, lines, measurements, checked):
 
 def handback(report, source, candidate):
     data=read(report)
-    fields(data,('schema','child','status','signoff','blender','input_sha256','candidate_sha256','files','unverified'),
-           ('schema','child','status','signoff','blender','input_sha256','candidate_sha256','files','unverified'),'report')
+    fields(data,('schema','child','status','signoff','blender','input_sha256','candidate_sha256','files','unverified','fit_scope'),
+           ('schema','child','status','signoff','blender','input_sha256','candidate_sha256','files','unverified','fit_scope'),'report')
     need(candidate and source.resolve()!=candidate.resolve() and
          source.suffix.lower()==candidate.suffix.lower()=='.blend','supply independent .blend files')
     need(data['schema']==SCHEMA and data['child']==CHILD and data['status']=='needs_visual_review'
          and data['signoff'] is None and data['unverified']==list(UNVERIFIED), 'unexpected review status')
     need(data['input_sha256']==file_hash(source) and data['candidate_sha256']==file_hash(candidate),'input or candidate changed')
+    from fit_scope import validate_receipt
+    need(data['fit_scope'].get('task')=='base-fit' and
+         data['fit_scope'].get('mode')=='body_study', 'body study scope required')
+    fit_target=validate_receipt(data['fit_scope'],source,candidate,'body')
     entries=data['files']
     need(isinstance(entries,dict) and set(entries)==set(ARTIFACTS),'wrong evidence files')
     folder=report.resolve().parent
@@ -262,11 +269,26 @@ def handback(report, source, candidate):
         payload.append(read(path))
     need(payload[0]['source_sha256']==data['input_sha256'],'plan changed')
     validate_reports(*payload)
+    scope=data['fit_scope']
+    if scope.get('mode')=='body_study':
+        build_path=folder/'scope.build.json'
+        need(build_path.resolve()==build_path and build_path.is_file() and
+             file_hash(build_path)==scope['build_sha256'], 'body fit build fingerprint missing')
+        build=read(build_path)
+        need(build['before']==scope['before'] and build['after']==scope['after'] and
+             scope['active_objects']==[row['id']+'.Body' for row in payload[0]['variants']] and
+             scope['regions']['neck']==payload[1]['neck'],
+             'body fit scope differs from saved plan or source')
+        need(set(scope['metrics'])==set(payload[4]) and
+             all(scope['metrics'][name]['locked_mm']==payload[4][name]['locked_mm'] and
+                 scope['metrics'][name]['sampled_vertices']==payload[1]['vertices']
+                 for name in scope['metrics']), 'body fit scope differs from reopened measurements')
     for name,im in payload[1]['textures'].items():
         if im['kind']=='file':
             texture=source.resolve().parent/name
             need(texture==texture.resolve() and texture.is_file() and file_hash(texture)==im['sha256'],
                  'missing or changed original image: '+name)
     return dict(parent='daps',child=CHILD,status=data['status'],execution='review_only',signoff=None,
+                fit_target=fit_target,fit_scope_schema='daps.fit-scope.1',
                 verified_files=len(entries),checked_report_sha256=file_hash(report),input_sha256=data['input_sha256'],
                 candidate_sha256=data['candidate_sha256'],studies=len(payload[3]),unverified=data['unverified'])

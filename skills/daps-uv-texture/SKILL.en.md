@@ -10,6 +10,8 @@ metadata:
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
 
+**Production boundary.** Do the art work. Build UV, painting and texture assets with documented DAPS capabilities, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task. Do not use ad hoc scripts or wrapped calls to construct meshes or fit shapes through bulk vertex edits in place of live art work. Read-only checks and documented DAPS UV trials retain their stated uses. Correct against the source art and real model; island counts and tool success do not approve appearance.
+
 Confirm the goal, revision and protected areas from [DAPS](../daps/SKILL.en.md) or the current request. Follow live-session rules without starting a second dispatcher. For diagnosis preserve the original and stop after identifying the cause. For production deliver a viewable, reopenable result with traceable sources.
 
 [Find a seam](references/techniques.en.md#localize) · [Set atlas padding](references/techniques.en.md#unwrap) · [Trace a stretching pattern](references/techniques.en.md#strain) · [Check a reimport](references/techniques.en.md#readback)

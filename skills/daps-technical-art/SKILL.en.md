@@ -10,6 +10,8 @@ metadata:
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
 
+**Production boundary.** Do the art work. Build material, lighting and shading assets with documented DAPS capabilities, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task. Do not use ad hoc scripts or wrapped calls to build meshes or bulk-fit vertices to hide a shape problem. Read-only checks and documented DAPS tools retain their stated uses. Correct against the source art and real renders; parameters and tool success do not approve appearance.
+
 Start with the area the artist wants to change and what must stay intact. Reuse decisions already made. Separate a lighting study, a local fix, a finished render, engine verification and diagnosis only. From the DAPS directory, use `plan ta` for production and `plan ta-check` for read-only review. For related tasks, see the [library guide](../daps/references/knowledge.en.md) or run `python -I -B -X utf8 scripts/bus.py kb --task ta --lang en`.
 
 Keep the chosen TA setup and color management. Lock the camera and original material, compare neutral and target lighting, then test the original normals, a limited normal transfer and full shading separately. Vary side light and eyelid pose. Read the actual shader before changing outline or alpha channels. Treat sample settings as starting points and limit still-image conclusions to the conditions tested.

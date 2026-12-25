@@ -12,56 +12,46 @@
 
 ## Installation
 
-Choose one installation method for your client. All clients use the same 14 Skills, references and scripts.
+Installation adds a removable, plain-text [DAPS art rule](skills/daps/scripts/art_rules.py) to the selected client's user-level instructions. **Never skip reference comparisons or script mesh construction. Use only DAPS or reliable Skills, plugins and extensions already installed and verified for the user.** Read-only measurement scripts are allowed. Fit the head or body in a single pass, protect the other part and roll back failed candidates.
 
-### Codex
-
-```bash
-codex plugin marketplace add https://github.com/LiarMTTT/DAPS.git
-codex plugin add daps@daps
-```
-
-### Claude Code
-
-```bash
-claude plugin marketplace add https://github.com/LiarMTTT/DAPS.git
-claude plugin install daps@daps
-```
-
-### Google Antigravity (AGY)
-
-In a terminal with `agy` available, clone the source and install its native plugin:
+Use Python 3.11+ and the relevant client CLI. Clone the source or extract the [source ZIP](https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip) and enter the folder containing `scripts/` and `skills/`. On Windows, `py -3` can replace `python`.
 
 ```bash
 git clone https://github.com/LiarMTTT/DAPS.git DAPS
 cd DAPS
-agy plugin validate .
-agy plugin install .
 ```
 
-Open a new session and use `/daps`. Check the plugin is enabled if needed. See the [Antigravity plugin docs](https://antigravity.google/docs/build-plugins/).
+**Run one command for your client.** The first three use the native plugin CLI. Append `--dry-run` to preview commands and the rule path. Keep the source directory when using it as a local marketplace.
 
-### DeepSeek Harness (DSH)
+| Client | Install command | Default global instructions |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/guides/agents-md) | `python -I -B scripts/install.py codex` | `~/.codex/AGENTS.md`, or the existing nonempty `AGENTS.override.md` |
+| [Claude Code](https://code.claude.com/docs/en/memory) | `python -I -B scripts/install.py claude` | `~/.claude/CLAUDE.md` |
+| [Google Antigravity (AGY)](https://antigravity.google/docs/rules/) | `python -I -B scripts/install.py agy` | `~/.gemini/AGENTS.md` |
+| [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/context/agent-instructions/README.md) | `python -I -B scripts/install-dsh.py "<project root>"` | `~/.dsh/AGENTS.md` |
 
-The default Skill discovery works without an additional DSH plugin. Clone the repository as above, then run from the DAPS source directory (Python 3.10+; on Windows you can use `py -3`):
+DSH places all 14 Skills in the project's `.dsh/skills/` and stops on existing copies. Other clients use plugins. Start a new session to check the loaded version and rules. The installer manages one marked block, updates it in place and refuses damaged markers. A file check cannot establish whether a host loaded the rules or a model followed them.
+
+**Existing plugin, manual installation or rules update.** Native marketplace buttons and file copies skip the DAPS installer. From this source revision run the following commands with `codex`, `claude`, `agy` or `dsh`. The rule manager also supports `gemini` for [Gemini CLI](https://geminicli.com/docs/reference/configuration/). These commands affect only the rules.
 
 ```bash
-python -B scripts/install-dsh.py "<project root>"
+python -I -B skills/daps/scripts/art_rules.py install --client agy
+python -I -B skills/daps/scripts/art_rules.py check --client agy
 ```
 
-Pass the project's Git root, or launch DSH from the specified directory if it has no Git repository. The installer places all 14 complete Skill folders in the project's `.dsh/skills/` and refuses to overwrite existing project copies. Open a new session with the default preset, ask it to use the `daps` Skill, and describe your task. See [DSH Skill discovery](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/skill/skill-filesystem/README.md).
-
-Before upgrading, back up old copies outside the Skill directories. Check user-level folders too if you've previously installed DAPS there.
+To remove the rule block, replace `install` with `remove`. Keep backups outside Skill discovery directories to avoid duplicates.
 
 <details>
 <summary>Manual installation · Release or source ZIP</summary>
 
-- [Checksummed v1.0.1 release](https://github.com/LiarMTTT/DAPS/releases/tag/v1.0.1): Download `DAPS-1.0.1.zip`. The 14 Skill folders are at the archive root. The separate Blender add-on is not the Skill installer.
+- [Published releases](https://github.com/LiarMTTT/DAPS/releases) list available versions and checksums. The Skill ZIP has the 14 folders at its root. Omit `skills/` in the rule commands when running from that directory. The separate Blender add-on contains no Skills.
 - [Rolling main source ZIP](https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip): The folders are under `skills/` in the extracted repository. This download includes the new client integration files.
 
 Copy the 14 complete folders side by side into the client's Skills directory, not just their `SKILL.md` files. DSH uses `.dsh/skills/` for a project install. For a non-plugin AGY install, use `.agents/skills/` as documented in [Antigravity Skills](https://antigravity.google/docs/skills/). Use either a plugin or a manual install to avoid duplicates. Chinese `SKILL.md` and English `SKILL.en.md` share the same scripts.
 
 </details>
+
+The AGY plugin also includes an [always-on rule](rules/daps-art.md). Removing the user-level block leaves the rule supplied by an enabled plugin in place. See [AGY plugin rules](https://antigravity.google/docs/build-plugins/).
 
 ### Blender tools
 
@@ -118,7 +108,7 @@ Call [DAPS · 数字艺术生产管线](skills/daps/SKILL.en.md) with either nam
 - **[Character Reference Sheets · 角色设定集](skills/character-reference/SKILL.en.md)** Generate [a full set of character sheets](skills/character-reference/references/techniques.en.md#register) from one illustration. If you have a complete set, organize it and use it directly.
 - **[Character Modeling · 角色建模](skills/character-modeling/SKILL.en.md)** Model a character by hand, including the face, body, hands, feet, [hair](skills/character-modeling/references/techniques.en.md#strand), clothing and accessories.
 - **[Mesh Assessment · 网格体评估](skills/daps-mesh-assessment/SKILL.en.md)** Assess mesh structure, polygon count, edge flow and [deformation](skills/daps-mesh-assessment/references/techniques.en.md#salvage). For an existing model, identify what can be reused.
-- **[Base Mesh Fitting · 素体拟合](skills/daps-base-mesh-fitting/SKILL.en.md)** Fit a head or body to new proportions and check neck seams and expressions. [Compare fits from the same starting head](skills/daps-base-mesh-fitting/references/techniques.en.md#face)
+- **[Base Mesh Fitting · 素体拟合](skills/daps-base-mesh-fitting/SKILL.en.md)** [Fit one part per pass](skills/daps-base-mesh-fitting/SKILL.en.md#fit-one-part-per-pass). Protect the other part and verify the neck and expressions. [Compare fits from the same starting head](skills/daps-base-mesh-fitting/references/techniques.en.md#face)
 - **[General Modeling · 通用建模](skills/daps-general-modeling/SKILL.en.md)** Model any object [by hand](skills/daps-general-modeling/references/techniques.en.md#block). Use it on its own, alongside other Skills or when no specialist covers the task.
 
 #### Meshes, textures and rendering
@@ -248,10 +238,13 @@ Run these commands at the repository root. The last checks the archives in memor
 python -I -B -X utf8 skills/daps/scripts/bus.py list
 python -I -B -X utf8 skills/daps/scripts/bus.py kb-check
 python -I -B -X utf8 tests/check_bundle.py
+python -I -B -X utf8 tests/check_production_rules.py
+python -I -B -X utf8 tests/check_art_rules.py
+python -I -B -X utf8 tests/check_clients.py
 python -I -B -X utf8 scripts/release.py
 ~~~
 
-Version 1.0.1 should list 13 specialists and report `verified` for library integrity. The tests cover 14 Skills, 50 tasks, 82 methods and 162 task and stage combinations. The Skill archive and the Blender add-on both exclude showcase images and QR codes.
+Version 1.0.2 should list 13 specialists and report `verified` for library integrity. The tests cover 14 Skills, 50 tasks, 82 methods and 162 task and stage combinations. The Skill archive and the Blender add-on both exclude showcase images and QR codes.
 
 </details>
 

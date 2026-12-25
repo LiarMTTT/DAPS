@@ -1,14 +1,22 @@
 ---
 name: daps-base-mesh-fitting
-description: Fit a reusable body or head to reference views. Check proportions, facial identity, neck seams, UVs, rig, shape keys and joint motion.
+description: Fit a reusable head or body to reference views, one per pass. Protect the other part. Check proportions, facial identity, neck seams, UVs, rig, shape keys and joint motion.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
   parent: daps
 ---
 
 # Base Mesh Fitting · 素体拟合
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
+
+## Fit one part per pass
+
+1. Use the selected references, source and last good revision. Honor an explicit choice. If the request is ambiguous or covers both parts, register and measure only. Ask which to fit first. Never chain two writes automatically.
+2. **Head** uses `plan base-fit --fit-target head` or `plan base-identity`. Edit only the selected head region. Lock the body, socket and shared rig. Register eyelids, mouth, jaw, eyes, lashes, brows and teeth. Compare matching front, side and oblique views. Check blinks, mouth opening and reset.
+3. **Body** uses `plan base-fit --fit-target body` or `plan base-stature`. Lock the whole head, facial objects, expression keys and their controls. Never reshape the face to match stature. Match measurement poses first. Do not fit a T-pose directly to an A-pose outline. Record a missing head as absent.
+4. Work on a disposable copy. Stop edits on welded meshes or coupled rigs if isolation cannot be established. Schedule neck assembly, swapping or welding separately. Discard a candidate with a changed protected part, displaced eyes, an exposed oral cavity, a broken jaw or a failed expression reset. Return to the last good revision.
+5. Never script mesh construction or use an MCP to bypass fitting. Use only DAPS and reliable Skills, plugins or extensions already installed and verified for this user. Read-only measurements are allowed. Use [scope checks](scripts/fit_scope.py) to record the target, operation, source, candidate, protected regions and reopened results. Return matched views for visual review.
 
 Start from the artist’s design, available base and approvals. For selection advice, give the judgment and evidence first. For an actual sample, use the [editable plan and commands](references/plan.md) on a copy. The automatic builder covers rigged Blender bases in a rest T-pose with an open neck. Check source and permissions per project. For existing FBX heads compare [two neck joins](references/socket.md). Other poses and realistic DAZ rigs need separate adaptation.
 
@@ -27,11 +35,11 @@ Separate objects and welded loops are both valid. Prefer separate parts for faci
 | Goal | Action | Verify |
 | --- | --- | --- |
 | Register and assess reuse | `base-register` reads source hashes, meshes, order, UVs, rig, relative keys, units and mirror state. | Compare faces, edges, key bases and oriented boundaries per object. A variant label alone cannot establish correspondence. |
-| Compare proportions on one base | `base-fit` records original shape keys or a new control cage separately. Fix height, head ratio, pose, face and camera for variants A, B and C. | Compare front, side, back, trunk and limb sections and shoulder-to-hip relationship with the original. Letters are trial IDs. |
+| Compare proportions on one base | `base-fit --fit-target body` records original shape keys or a new control cage separately. Fix height, head ratio, pose, face and camera for variants A, B and C. | Compare front, side, back, trunk and limb sections and shoulder-to-hip relationship with the original. Letters are trial IDs. |
 | Fit flat-footed views | `base-stature` follows [stature and original binding](references/stature.md). Lock the accepted head. Measure both sides, profile depth and top-view reach before adjusting bone segments and sections. | Use garment differences for measuring only. Show original textures with switchable clay. Measure the body itself. Check original materials, UVs, joints, floor and moving neck. |
 | Fit a face | `base-identity` uses selected views with held-out landmarks. Compare cage, smooth landmark interpolation, local shape preservation and a joint multi-view solve on one head. | Follow [identity and expressions](references/identity.md). Keep eye bones, keys, independent UVs and socket. Check recognition without hair, then smile, blink, gaze, open mouth and reset. |
-| Join separate parts | [Register both neck loops](references/socket.md#分件接头) on the matched pair. Keep two objects, separate UVs, keys and eye bones. | Check moving positions and shading. Follow [neck review](references/review.md) for expressions, turns, shrugs, nods and reset. With no head, measure the body and socket only. |
-| Weld a shared boundary | On an independent copy [create a welded mesh](references/socket.md#头颈焊接副本) while preserving face-corner UVs and resolution per material. | Compare textured, clay, wire and landmark views from the same camera. Check protected vertices, eye motion, seam connectivity, UVs and deformation. |
+| Separate assembly task | [Register both neck loops](references/socket.md#分件接头) on the matched pair. Keep two objects, separate UVs, keys and eye bones. | Check moving positions and shading. Follow [neck review](references/review.md) for expressions, turns, shrugs, nods and reset. With no head, measure the body and socket only. |
+| Separate welding task | On an independent copy [create a welded mesh](references/socket.md#头颈焊接副本) while preserving face-corner UVs and resolution per material. | Compare textured, clay, wire and landmark views from the same camera. Check protected vertices, eye motion, seam connectivity, UVs and deformation. |
 | Check joints and volume | Use original bones, local axes, constraints and weights. Separate flexion from forearm rotation. Compare original skinning with an independent corrective layer at matching frames. | See [binding and voxel muscle checks](references/motion.md). Keep constraints, rest bones and weights intact during the baseline test. |
 | Review and return | `base-check` recomputes from source, opens the candidate in a fresh process and matches the report and attachments. | Deliver the editable file, repeatable commands, inspected angles, issues and rollback. The artist chooses adoption. |
 

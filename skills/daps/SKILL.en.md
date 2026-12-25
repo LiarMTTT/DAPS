@@ -2,12 +2,18 @@
 name: daps
 description: Route requests by English or Chinese Skill name. Coordinate 3D production, an independent Live2D branch and local project reviews.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # DAPS · 数字艺术生产管线
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
+
+**Art production.** Use only DAPS and reliable Skills, plugins or extensions already installed and verified for this user. Never skip observation, script mesh construction or delegate a mesh script to a console, MCP or staged generator. Read-only checks and documented DAPS operations on existing assets are allowed. If the tool is missing, stop at the last safe revision. Record the actual tool, version, part and matched before/after views. A plan, polygon count or successful exit does not establish execution or visual quality.
+
+**Choose one target.** Use `plan base-fit --fit-target head` or `plan base-fit --fit-target body`. For a missing or combined choice, only register and measure until the artist selects one. Lock the other part. Never chain or automatically switch targets. Discard a candidate with displaced eyes, an exposed mouth interior, a broken jaw or changed protected areas. See [fitting safeguards](../daps-base-mesh-fitting/SKILL.en.md#fit-one-part-per-pass).
+
+The installer writes [global rules](scripts/art_rules.py). During a manual installation run `python -I -B scripts/art_rules.py install --client agy` with the appropriate client name. Loading a Skill or preparing a plan leaves global files untouched.
 
 Use either English or Chinese names, for example `$daps Character Modeling` or `$daps 角色建模`. Resolve names with `scripts/bus.py list` and `scripts/bus.py route "角色建模"`. Read the selected Skill and work within the requested scope. A name selects the specialist, without granting permission to edit or upload. 3D is the current development priority. Live2D is independent and its results currently fall short.
 
@@ -20,7 +26,7 @@ DAPS coordinates character production and local repairs. Identify whether the ar
 Record the closest viewing distance, target action and protected objects together. For a revision, reproduce the reported frame first. Prefer project evidence. Consult the [library guide](references/knowledge.en.md) or [offline research library](references/library/README.md) when you need a procedure, criterion or specialist. Read only relevant stages, cards and necessary sources.
 
 - **Unknown task.** From this folder run `python -I -B -X utf8 scripts/bus.py kb "The collar pattern stretches when I raise an arm" --lang en` with the actual symptom. Check the target and guards from evidence beyond object names. Route multiple problems by part. Ordinary props, status requests and Live2D work do not need the full 3D library.
-- **Known task.** Use `plan TASK --lang en`, with a stage such as `--stage P06` where needed. Read the current specialist’s `method` first. Check version, action, verification and fallback. Consult the listed `files` and stage-specific `knowledge` as needed. Keep an established owner. If a specialist or library is missing, continue authorized work with native tools.
+- **Known task.** Use `plan TASK --lang en`, with a stage such as `--stage P06` where needed. Read the current specialist’s `method` first. Check version, action, verification and fallback. Consult the listed `files` and stage-specific `knowledge` as needed. Keep an established owner. If a specialist is missing, verify a trusted installed alternative first. Report missing guidance.
 - **Language.** Follow the artist’s language. English Skill files and method pages use the same task IDs, stage codes, scripts and source records. For a precise lookup use `kb --task dynamic-uv --stage P09 --lang en`. Some tool output, detailed references and original research remain in Chinese. Explain relevant findings in English when requested.
 - **Evidence.** Research values, commands, sample characters, permissions and statements of success describe their original context. Verify actual conditions before use. Respect current decisions, frozen work, rollback and acceptance.
 
@@ -34,7 +40,7 @@ Only the artist decides production depth, quality trade-offs, adoption and order
 
 - **Assess each asset and part.** Recover relevant use, closest view, detail, fidelity, motion, environment, editability, reuse and cost. A scene, prop or placeholder may be completed directly. Avoid applying the most demanding part’s requirements to everything.
 - **Separate priority and depth.** Identify blockers, key shots and deferrable detail. A cabinet door blocking passage needs its pivot checked. A distant crate needs a silhouette. A close-up handle may need a material study. List suggested order, depth, reasons, risks and artist decisions separately. Keep undecided fields empty.
-- **Take the shortest suitable path.** Use native tools directly when sufficient. No mandatory registration, survey or specialist loading. Use a known local entry for a specific issue. For status, diagnosis or assessment alone, stay within that request.
+- **Take the shortest suitable path.** Use the relevant verified tool for local work. Skip unrelated setup and paperwork. Keep status, diagnosis and assessment requests read-only.
 
 | Suggested depth | Suitable work |
 | --- | --- |
@@ -72,10 +78,10 @@ Use the following subcommands with [scripts/bus.py](scripts/bus.py). Append `--l
 | --- | --- |
 | Fit facial identity | Use `plan base-identity` and [identity fitting](../daps-base-mesh-fitting/references/identity.md). Use the specified head, body and confirmed views. Compare the original and four methods at matched angles, including expressions without hair. Count one identity across body variants. |
 | Fit a body from flat-footed views or outfit variations | Use `plan base-stature` and [multi-view measurement](../daps-base-mesh-fitting/references/stature.md). Lock the head and rig, calibrate each segment and measure the actual base independently of clothing. |
-| Register or fit a standard head or body | Use `plan base-register`, `plan base-fit` and `plan base-check` with [Base Mesh Fitting](../daps-base-mesh-fitting/SKILL.en.md). Preserve axes, constraints, weights, maps and order. [Separate and welded necks](../daps-base-mesh-fitting/references/socket.md) share one neckline and retain separate UVs. Compare original skinning and voxel corrections at matching frames. Return source, independent project and reopen evidence. Review shape and motion separately. |
+| Register or fit a standard head or body | Use `plan base-register` for inspection. Select one target in [Base Mesh Fitting](../daps-base-mesh-fitting/SKILL.en.md). Check the original and reopened candidate with `plan base-check`. Schedule [neck assembly or welding](../daps-base-mesh-fitting/references/socket.md) separately. Review appearance and motion independently. |
 | Study muscle topology, voxel references and interface transitions | Use [muscle flow](../character-modeling/references/muscle-flow.md). Choose by real boundaries and poles. Compare shape, movement and failure conditions on an independent mesh. |
 | Standalone modeling, props and mixed work | `plan mesh` uses [General Modeling](../daps-general-modeling/SKILL.en.md) independently or alongside other Skills. |
-| Build, adapt or revise hair | Use `plan hair-model` with [hair construction](../character-modeling/references/hair-modeling.md) from registration to individual locks, UV and motion. Batch demonstrated local steps only. Do not present scripted whole forms as manual construction. |
+| Build, adapt or revise hair | Use `plan hair-model` with [hair construction](../character-modeling/references/hair-modeling.md) from registration to individual locks, UV and motion. Use verified tools for bounded edits. Never script hair mesh construction. |
 | Study or review hair | Use `plan hair-study` for read-only [construction analysis](../character-modeling/references/hair.md) and `plan hair-review` for [both sides](../character-modeling/references/hair-review.md). Separate projection, actual kinks, section twist and missed edits. |
 | Rebuild a wall, opening, layer or surface | Use [General Modeling](../daps-general-modeling/SKILL.en.md). Return to UV work with the new topology and correspondence. |
 
@@ -103,7 +109,7 @@ Use the following subcommands with [scripts/bus.py](scripts/bus.py). Append `--l
 | Dynamic bones, cloth, accessories and collisions | Use `plan physics` and `plan physics-check` with [Physics Tuning](../daps-physics-tuning/SKILL.en.md). Keep the main action independent. |
 | Build or edit characters | `plan model` builds faces, bodies, limbs, hair, garments and accessories directly. Combine with base fitting or general modeling where useful. |
 
-Load the modules relevant to the question. When something is unavailable use native tools or an independent copy within scope and state what remains untested. Templates, face IDs and approvals apply to their own revision only.
+Load the modules relevant to the question. When something is unavailable continue only the authorized work supported by verified tools and state what remains untested. Templates, face IDs and approvals apply to their own revision only.
 
 ## Assess a new model
 

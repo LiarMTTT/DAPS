@@ -10,6 +10,8 @@ metadata:
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
 
+**Production boundary.** Do the art work. Build rigs and skinning with documented DAPS capabilities, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task. Do not use ad hoc scripts or wrapped calls to construct meshes or fit shapes through bulk vertex edits in place of live art work. Read-only checks and documented DAPS tools retain their stated uses. Inspect actual joint and garment motion; weight counts and tool success do not approve deformation.
+
 Take over at P11. Work on an authorized copy. Preserve the project, rig, actions, UVs, textures, locked groups and shape keys. Separate edit, test and export paths as the project specifies. For diagnosis, return observations, causes and proposed corrections only.
 
 Disable secondary motion. Test pivots, weights and helper bones separately in a fixed pose. Check the body first, then add clothing one layer at a time. If the fold persists with sound binding, use the same motion for a P08 topology sample. The destination determines permitted influences and export bones.

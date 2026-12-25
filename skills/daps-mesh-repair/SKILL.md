@@ -10,6 +10,8 @@ metadata:
 
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
 
+**制作边界**　禁止偷懒。局部修复要对照原图、源网格和实际画面，只用 DAPS 明确用途的检查与试修工具、目标软件原生美术工具，或用户已安装并核实可靠的 Skill、插件与扩展。不得临时自写脚本或套壳批量改点、整件造网格来代替现场美术。高亮、计数和脚本成功只提示候选，修后仍要看片并复核动作与保护区。
+
 **本专项的[实作方法](references/techniques.md)**　先隐藏干扰层，把设计开口从非流形结果里分离。局部试修前记点序和接缝，修后复查方向、自交、形态键与 UV。
 
 按问题选读　[把合法边界和真正坏面分开](references/techniques.md#scan) · [限定误焊风险并回看表面](references/techniques.md#repair)。

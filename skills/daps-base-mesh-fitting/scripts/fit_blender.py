@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 import bpy
+from fit_scope import UniqueTargetAction
 from fit_contract import (CHILD,SCHEMA,ARTIFACTS,UNVERIFIED,file_hash,need,read,
                           validate_reports,handback,draft)
 from fit_source import Source, inspect, details
@@ -30,6 +31,7 @@ def main(args):
     parser.add_argument('--rig')
     parser.add_argument('--plan',type=Path)
     parser.add_argument('--out',type=Path)
+    parser.add_argument('--fit-target',choices=('head','body'),action=UniqueTargetAction)
     a=parser.parse_args(args)
     need(bpy.app.background and not bpy.context.preferences.filepaths.use_scripts_auto_execute
          and not bpy.data.filepath,'use factory startup, background mode and disabled autoexec')
@@ -55,6 +57,9 @@ def main(args):
                 put(folder/'draft.plan.json',draft(result))
         print(json.dumps(result,ensure_ascii=False,allow_nan=False))
         return
+    from fit_scope import require_target, digest, _object_state, body_study_scope
+    need(a.fit_target is not None and require_target('base-fit',a.fit_target)=='body',
+         'this builder requires explicit --fit-target body')
     need(not a.object and not a.rig,'take exact object names from the saved plan')
     candidate=folder/'candidate.blend'
     plan_path=folder/'plan.json'
@@ -62,11 +67,18 @@ def main(args):
         from fit_scene import build
         need(a.plan and a.plan.is_file() and not folder.exists(),'use --plan plus a new output folder')
         plan=read(a.plan)
+        need(plan.get('fit_target')==a.fit_target,'command and plan fit_target differ')
         source=Source(path,plan)
+        source_state=digest(_object_state(source.obj))
+        source_name=source.obj.name
         folder.mkdir()
         put(plan_path,plan)
         put(folder/'source.json',source.info)
         build(source,candidate,file_hash(plan_path))
+        scene_state={o.name:digest(_object_state(o)) for o in bpy.context.scene.objects}
+        put(folder/'scope.build.json',dict(fit_target=a.fit_target,
+            source_sha256=plan['source_sha256'],before={source_name:source_state},
+            after=scene_state))
         need(file_hash(path)==plan['source_sha256'],'source changed during build')
         print('Saved independent studies:',candidate)
         return
@@ -74,13 +86,22 @@ def main(args):
     need(not a.plan and candidate.resolve()==candidate and candidate.is_file() and plan_path.resolve()==plan_path,
          'verify uses the saved candidate and its own plan')
     plan=read(plan_path)
+    need(plan.get('fit_target')==a.fit_target,'command and saved plan fit_target differ')
     source=Source(path,plan)
+    source_state=digest(_object_state(source.obj))
     need(all((folder/name).resolve()==folder/name for name in (*ARTIFACTS,'report.json')),
          'linked evidence path')
     need(read(folder/'source.json')==source.info,'registration changed')
     original=file_hash(candidate)
     lines,measurements,reopen=verify(source,candidate,file_hash(plan_path))
     validate_reports(plan,source.info,lines,measurements,reopen)
+    build_scope=read(folder/'scope.build.json')
+    need(build_scope.get('before')=={source.info['object']:source_state},
+         'original body fingerprint changed since build')
+    bpy.ops.wm.open_mainfile(filepath=str(candidate),load_ui=False,use_scripts=False)
+    fit_scope=body_study_scope(build_scope,path,candidate,source.neck,reopen,
+                               [r['id'] for r in plan['variants']])
+    fit_scope['build_sha256']=file_hash(folder/'scope.build.json')
     need(file_hash(path)==plan['source_sha256'] and file_hash(candidate)==original,'study or source changed while verifying')
     report=folder/'report.json'
     for f,d in zip(ARTIFACTS[2:],(lines,measurements,reopen)):
@@ -94,7 +115,8 @@ def main(args):
             put(x,d)
     ident=dict(schema=SCHEMA,child=CHILD,status='needs_visual_review',signoff=None,
                blender=bpy.app.version_string,input_sha256=plan['source_sha256'],candidate_sha256=original,
-               files={f:file_hash(folder/f) for f in ARTIFACTS},unverified=list(UNVERIFIED))
+               files={f:file_hash(folder/f) for f in ARTIFACTS},unverified=list(UNVERIFIED),
+               fit_scope=fit_scope)
     if not report.exists():
         put(report,ident)
     need(read(report)==ident,'report changed')

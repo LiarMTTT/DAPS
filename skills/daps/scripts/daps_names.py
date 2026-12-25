@@ -26,6 +26,25 @@ FORMER = {
     "daps-secondary-motion": "daps-physics-tuning"
 }
 TASK_ALIASES = {'secondary': 'physics', 'secondary-check': 'physics-check'}
+FIT_TASKS = {'base-fit': None, 'base-identity': 'head', 'base-stature': 'body'}
+FIT_REPORTS = {'daps.identity-fit.1': 'head', 'daps.stature-fit.1': 'body', 'daps.base-fit.1': 'body'}
+
+
+def fit_selection(task, target=None):
+    """Keep registration and inspection separate from the two possible edits."""
+    if task not in FIT_TASKS:
+        if target is not None:
+            raise ValueError('--fit-target 只适用于素体拟合')
+        return {}
+    fixed = FIT_TASKS[task]
+    if target is not None and (target not in ('head', 'body') or fixed and fixed != target):
+        raise ValueError('一次只拟合头部 head 或身体 body，目标必须与工序一致')
+    selected = target or fixed
+    if selected is None:
+        return dict(fit_target=None, fit_options=['plan base-fit --fit-target head',
+                                                  'plan base-fit --fit-target body'])
+    return dict(fit_target=selected, protected_target='body' if selected == 'head' else 'head',
+                fit_scope_required=True, auto_switch=False)
 
 
 def key(name):
