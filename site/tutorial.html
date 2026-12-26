@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DAPS 角色制作任务图。按素材选择起模、拟合、续修、捏形或成品 TA 路线，一键复制每步的 AI 制作指令。用图解和练习学习 Poly、SubD 和 NURBS。">
+  <title>角色制作任务图 · DAPS</title>
+  <link rel="stylesheet" href="tutorial.css">
+  <link rel="stylesheet" href="tutorial-flow.css">
+  <link rel="stylesheet" href="tutorial-studio.css">
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="m14.5 3 6.5 6.5-2 2-2-1-4 5 .5 3-8-8 3 .5 5-4-1-2zM9.5 14.5 3 21"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-go" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M7 13V6a1.6 1.6 0 0 1 3.2 0v5-7a1.6 1.6 0 0 1 3.2 0v7-5a1.6 1.6 0 0 1 3.2 0v6-3a1.6 1.6 0 0 1 3.2 0v6a7 7 0 0 1-7 7c-4 0-5-2-7-5l-3-5c-1-2 1-3 2.5-1z"/></symbol>
+    <symbol id="i-pointer" viewBox="0 0 24 24"><path d="m4 3 5 17 3.3-7.7L20 9zM13 13l7 7"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M8 12h4V5h4m-4 7v7h4"/><rect x="2" y="9" width="6" height="6" rx="1"/><rect x="16" y="2" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/></symbol>
+  </defs>
+</svg>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="DAPS 角色制作实验室"><svg width="31" height="30" viewBox="0 0 34 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9 3h16l8 9-5 12-9 5H0zm6 7-4 12h7l5-3 2-6-3-3z"/></svg>DAPS</a>
+  <h1>角色制作教程</h1><small>v1.0.2</small>
+  <nav class="views" aria-label="教程视图">
+    <button id="view-tasks" aria-pressed="true">任务路线</button>
+    <button id="view-library" aria-pressed="false">建模知识</button>
+  </nav>
+  <div id="lookup">
+    <label class="search"><svg class="ico" aria-hidden="true"><use href="#i-find"/></svg>
+      <input id="query" type="search" placeholder="搜索任务、编号或建模知识" aria-label="搜索任务、编号或建模知识" autocomplete="off" aria-controls="results">
+      <kbd>/</kbd>
+    </label>
+    <div id="results" hidden></div>
+  </div>
+  <button id="pins" aria-controls="shelf" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><span>已固定</span><b>0</b></button>
+  <a class="back" href="index.html">角色制作实验室 <svg class="ico" aria-hidden="true"><use href="#i-go"/></svg></a>
+</header>
+<main>
+  <section id="workspace" class="using-flow" aria-label="角色制作任务与建模知识">
+    <section id="workflow" aria-label="DAPS 角色制作任务图">
+      <div class="flow-tools">
+        <div id="routes" role="group" aria-label="选择制作路线"></div>
+        <select id="stage-select" aria-label="跳转到制作阶段"></select>
+        <button id="resume" title="继续上次查看的任务">从头开始</button>
+      </div>
+      <div class="flow-frame">
+        <nav id="stages" aria-label="阶段导航">
+          <div class="stage-steps"></div>
+          <div class="practice-tally"><strong id="tally">已练 0 项</strong><small>本机学习记录</small></div>
+          <div class="mini-map">
+            <svg id="navigator" role="slider" tabindex="0" aria-orientation="vertical" aria-label="全图定位，拖动或按上下键滚动" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></svg>
+            <small>拖动总览定位</small>
+          </div>
+          <div class="flow-help">
+            <span><svg class="ico" aria-hidden="true"><use href="#i-pointer"/></svg>悬停查看步骤</span>
+            <span><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg>图钉固定对照</span>
+            <span class="return-tip">↶ &nbsp; 虚线指向返修</span>
+          </div>
+        </nav>
+        <div id="trail" tabindex="0" aria-label="上下滚动查看各阶段">
+          <div id="board">
+            <svg id="tracks" aria-hidden="true"></svg>
+            <div id="prep" class="prep"></div>
+            <div id="lanes" class="lanes"></div>
+            <div id="parts" class="parts"></div>
+            <div id="parallel" class="parallel"></div>
+            <div id="tech" class="tech"></div>
+            <div id="delivery" class="delivery"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="reader" hidden aria-label="建模知识讲堂" tabindex="-1">
+      <div class="reader-tools">
+        <button id="course-home">知识首页</button>
+        <button id="glossary-open">名词索引</button>
+        <button id="skills-open">选 Skill</button>
+        <button id="classic-open">课程脑图</button>
+        <label class="depth-label"><input id="depth" type="checkbox">展开进阶</label>
+      </div>
+      <div class="reader-scroll" tabindex="0"><div id="pages"></div></div>
+    </section>
+    <div class="topline">
+      <div class="switch surface" role="group" aria-label="学习路线">
+        <button data-mode="all" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg>全图</button>
+        <button data-mode="daps" aria-pressed="false">DAPS 实战</button>
+        <button data-mode="model" aria-pressed="false">建模原理</button>
+      </div>
+      <button id="return-reader">图解与名词</button><div class="progress"><span>学习进度</span><progress value="0" max="48" aria-label="完成课数"></progress><output>0 / 48</output></div>
+    </div>
+    <div id="canvas"><div id="map"><svg id="wires" aria-hidden="true"></svg></div></div>
+    <div class="bottomline">
+      <div class="zoom surface" role="group" aria-label="画布缩放">
+        <button id="minus" aria-label="缩小">−</button><button id="percent" title="恢复默认比例">100%</button><button id="plus" aria-label="放大">+</button>
+        <button id="fit" aria-label="适应画布" title="适应画布"><svg class="ico" aria-hidden="true"><use href="#i-fit"/></svg></button>
+      </div>
+      <div class="tips">
+        <span><svg class="ico" aria-hidden="true"><use href="#i-hand"/></svg>拖动画布</span>
+        <span><svg class="ico" aria-hidden="true"><use href="#i-pointer"/></svg>悬停查看详情</span>
+        <span><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg>图钉固定</span>
+      </div>
+    </div>
+    <div id="preview" hidden role="region" aria-label="节点详情" tabindex="-1"></div>
+  </section>
+  <aside id="shelf" hidden aria-label="固定的详情">
+    <div class="shelf-bar"><h2>已固定的详情</h2><select id="pin-index" hidden aria-label="跳转到固定的详情"></select><button id="fold" aria-label="收起固定栏" title="收起固定栏"><svg class="ico" aria-hidden="true"><use href="#i-go"/></svg></button></div>
+    <div id="saved"></div>
+  </aside>
+</main>
+<div role="status" id="notice"></div>
+<noscript>请在浏览器中启用 JavaScript 以阅读交互脑图。</noscript>
+<script src="tutorial-data.js"></script>
+<script src="tutorial-art.js"></script>
+<script src="tutorial-labs.js"></script>
+<script src="tutorial-tasks.js"></script>
+<script src="tutorial-shaping.js"></script>
+<script src="tutorial-study.js"></script>
+<script src="tutorial-diagrams.js"></script>
+<script src="tutorial-course.js"></script>
+<script src="tutorial-flow.js"></script>
+<script src="tutorial.js"></script>
+</body>
+</html>
