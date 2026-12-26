@@ -3,7 +3,7 @@
 window.dapsTaskData = {
   "tasks": {
     "BOOT": {
-      "title": "安装并试用 DAPS",
+      "title": "安装并使用 DAPS",
       "goal": "确认新会话能读取技能",
       "input": "Python 3.11 或更高版本、解压后的 DAPS v1.0.2 源码，以及要使用的客户端。",
       "steps": [
