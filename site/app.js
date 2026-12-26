@@ -103,6 +103,8 @@ function chooseTask(index) {
   select(skills, index);
   const [name, key, prompt] = tasks[index];
   get('manual').href = docs(key);
+  const lessons = get('control-links');
+  if (lessons) lessons.hidden = key !== 'daps-character-controls';
   get('manual').textContent = name + ' ↗';
   get('prompt').textContent = '$daps ' + name + '，' + prompt;
   get('copy').textContent = '复制提问 ⧉';

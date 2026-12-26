@@ -53,7 +53,183 @@
     render(initial);
     return lab;
   }
+
+  // Schematic joints share the same SVG controls as the geometry lessons.
+  const bone=(a,b,c=blue,w=6)=>{
+    const theta=Math.atan2(b[1]-a[1],b[0]-a[0]);
+    const hub=at(...a,w*1.3,theta);
+    return poly([a,at(...hub,w,theta-1.57),b,at(...hub,w,theta+1.57)],c);
+  };
+  const chain=(pts,c=mint,w=6)=>pts.slice(1).map((p,j)=>bone(pts[j],p,c,w)).join('')+
+    pts.map(p=>circle(p,w*.69,light,ink,1.6)).join('');
+  const ring=(p,r=10,c=teal)=>circle(p,r,'none',c,2);
+  const target=(p,c=accent)=>ring(p,8,c)+line([p[0]-12,p[1]],[p[0]+12,p[1]],c)+line([p[0],p[1]-12],[p[0],p[1]+12],c);
+  // One of the two possible elbows of a fixed-length planar chain.
+  function elbow(a,b,l1,l2,side=1){
+    const d=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const theta=Math.atan2(b[1]-a[1],b[0]-a[0]);
+    const cos=(d*d+l1*l1-l2*l2)/(2*d*l1);
+    return at(...a,l1,theta+side*Math.acos(Math.max(-1,Math.min(1,cos))));
+  }
+  const pair=(p1,p2,mid,c=mint)=>chain([p1,mid,p2],c);
+  const controlLabs={
+    'controls-1':()=>diagram('扶桌起身 · 一次只看一个动作',['撑住桌沿','松手摆臂','转头看门'],0,i=>{
+      const hip=[i?123:93,i?86:103],chest=[i?133:122,i?48:66],hand=[[219,92],[111,126],[173,124]][i];
+      const head=[chest[0]+7,chest[1]-22],eye=[head[0]+7,head[1]-2];
+      let s=line([33,152],[337,152],slate)+path('M205 96H319V103H205ZM217 103V151M306 103V151',ink,2,mint);
+      if(i===0)s+=path('M40 110H108V116H40ZM52 116V151M96 116V151',ink,1.6,violet);
+      for(const foot of [[88,149],[155,149]])s+=pair(hip,foot,elbow(hip,foot,40,37,-1),blue)+line(foot,[foot[0]+12,149],ink,4);
+      s+=chain([hip,chest,head],violet,8)+circle(head,13,light,ink,2)+mark(eye,ink,2.4)+pair(chest,hand,elbow(chest,hand,52,51,i===2?-1:1));
+      s+=ring([hip[0],hip[1]],10,teal);
+      if(i===0)s+=ring(hand,11,accent)+text([268,71],'手掌固定')+line([252,75],[229,85],slate);
+      if(i===1)s+=path('M218 93Q193 145 114 136',accent,2,'none','4 4')+ring(hand,10,accent)+text([237,49],'手臂自由摆动');
+      if(i===2)s+=line(eye,[269,39],teal,1.8,'4 4')+target([269,39])+text([269,68],'注视目标');
+      return [s,['手撑桌面，让身体先离开椅子。橙圈是保持接触的手。','手松开后，用肩、肘的先后转动带出弧线。','身体站稳，双眼和头颈跟向新目标。'][i]];
+    }),
+    'controls-2':()=>diagram('正面选控 · 按角色自己的左右',['选左手','试动左手','换到右手','恢复原姿'],0,i=>{
+      const pose=i===1,side=i>1?-1:1;
+      let s=path('M141 60Q180 49 219 60L207 119H153Z',ink,1.4,'#e2e9f1')+circle([180,30],19,light)+path('M171 29h3m12 0h3M174 38q6 4 12 0',ink,2);
+      for(const sign of [-1,1]){
+        const a=[180+sign*39,60],b=[180+sign*68,94],w=pose&&sign===1?[278,63]:[180+sign*97,125],on=i!==3&&side===sign;
+        if(pose&&sign===1)s+=line(b,[277,125],slate,1.5,'4 3')+ring([277,125],6,slate);
+        s+=chain([a,b,w],on?mint:blue,7)+ring(w,12,on?accent:slate);
+        s+=text([180+sign*100,157],sign===1?'左手 · L':'右手 · R',on?ink:slate,12);
+      }
+      return [s+text([180,89],['左手','屈肘','右手','复位'][i],ink,13),['选中左手。画面右侧的橙圈亮起。','调整一侧手臂。灰色虚线是原姿，另一侧应保持。','先还原左手，再检查右手能否独立选中。','对照起点。两侧位置恢复，清除测试选择。'][i]];
+    }),
+    'controls-3':()=>diagram('同一对脚印 · 谁在移动？',['站立','全局平移','重心下沉','胸腔前倾'],0,i=>{
+      const dx=i===1?55:0,base=143+dx,hip=[base,i>=2?104:85],chest=at(...hip,42,i===3?-1.05:-Math.PI/2),head=at(...chest,26,-1.57);
+      let s=line([25,151],[335,151],slate)+[116,170].map(x=>line([x-6,151],[x+15,151],accent,5)).join('');
+      s+=line([base-13,hip[1]],[base+13,hip[1]],ink,3);
+      for(const sign of [-1,1]){
+        const top=[base+sign*13,hip[1]],foot=[base+sign*27,147];
+        s+=pair(top,foot,elbow(top,foot,35,34,-sign),blue)+line(foot,[foot[0]+11,147],ink,4);
+      }
+      s+=chain([hip,chest,head],mint,9)+circle(head,13,light)+mark([head[0]+7,head[1]-2],ink,2)+ring(hip,11)+ring(chest,10,slate);
+      s+=line([chest[0]+11,chest[1]],[259,39],slate)+text([285,43],'胸腔',ink,12)+line([hip[0]-15,hip[1]],[77,83],teal)+text([52,86],'重心',teal,12);
+      if(i===1)s+=arrow([112,16],[164,16]);if(i===2)s+=arrow([184,75],[184,102]);if(i===3)s+=arrow([189,30],[207,47]);
+      return [s,['橙色短线是起始脚印。先记住落点。','全局控件带动整个角色，双脚一起离开原脚印。','降低骨盆，让双膝弯曲。脚掌仍对准脚印。','保持脚底和骨盆，单独改变胸腔朝向。'][i]];
+    }),
+    'controls-4':()=>diagram('两节手臂 · 同一个手腕目标',['FK 起姿','IK 匹配','极向翻转','目标过远'],1,i=>{
+      const a=[55,84],b=[i===3?255:211,84],m=elbow(a,b,104,96,i===2?1:-1);
+      const pole=[m[0],i===2?158:10],goal=i===3?[315,84]:b;
+      let s=line(a,goal,slate,1.2,'4 4')+text([34,89],'肩')+text([b[0],111],'腕');
+      if(i===2)s+=trace([a,elbow(a,b,104,96,-1),b],slate,1.6,'5 4');
+      s+=chain([a,m,b],i?mint:violet,9)+line(b,[b[0]+23,b[1]],ink,3);
+      if(i===0)s+=ring(a,13)+ring(m,11)+text([286,45],'旋转肩与肘',teal,12);
+      if(i===1||i===2)s+=line(m,pole,accent,2)+mark(pole,accent,4)+ring(b,11)+text([pole[0]+47,pole[1]+4],'极向',ink,11)+text([278,62],'手腕目标',teal,12);
+      if(i===3)s+=target(goal)+line(b,goal,accent,2,'3 3')+text([286,59],'还差 60',ink,12);
+      return [s,['从肩和肘的转角得到腕的位置，紫色表示 FK。','保持腕和肘的原姿。青色表示 IK，极向在弯曲侧。','手腕位置没变，肘却到了另一侧。灰线是切换前的姿势。','上臂 104，前臂 96。目标距肩 260，固定骨长时最多伸到 200。'][i]];
+    }),
+
+    'controls-5':()=>diagram('只看一条轴 · 手掌原本停在 70',['跟随身体','直接换空间','补偿后切换','身体移开'],0,i=>{
+      const x=v=>29+v*2.5,body=i===3?0:20,desk=50,local=i>=2?20:50,world=(i?desk:body)+local;
+      const parent=i?desk:body;
+      let s=line([x(0),128],[x(120),128],slate)+many(7,j=>line([x(j*20),125],[x(j*20),131])+text([x(j*20),146],j*20));
+      s+=path('M154 99H240V106H154ZM160 106V124M234 106V124',ink,1.7,mint)+text([197,119],'桌面',ink,10);
+      s+=circle([x(body),82],13,violet)+text([x(body),108],'身体')+line([x(70),46],[x(70),126],teal,1.3,'3 3');
+      s+=line([x(parent),44],[x(parent),81],slate,1.4,'3 3')+arrow([x(parent),48],[x(world),48],teal)+text([x((parent+world)/2),33],'局部 +'+local,teal,12);
+      s+=ring([x(world),84],11,accent)+line([x(world),60],[x(world),73],accent)+text([x(world),88],world,ink,10);
+      return [s,['身体在 20，手相对身体偏移 50，世界位置是 70。','桌面原点在 50，沿用旧偏移 50，手跳到了 100。','新偏移是 70 − 50 = 20，手仍停在 70。','身体退回 0。手跟桌面，世界位置保持 70。'][i]];
+    }),
+    'controls-6':()=>diagram('平面示意 · 两脚固定，手向右够',{label:'目标距离',min:58,max:220},148,d=>{
+      const reach=120,hip=[91,105],goal=[91+d,49];
+      const tilt=d<=reach?0:Math.min(42,elbow(hip,goal,56,reach,-1)[0]-hip[0]);
+      const chest=[91+tilt,105-Math.sqrt(56**2-tilt**2)];
+      const dist=Math.hypot(goal[0]-chest[0],49-chest[1]),ratio=Math.min(1,reach/dist);
+      const wrist=[chest[0]+(goal[0]-chest[0])*ratio,chest[1]+(49-chest[1])*ratio],gap=Math.max(0,dist-reach);
+      let s=line([30,148],[326,148],slate)+line([91,49],[91,105],slate,1.2,'3 3');
+      for(const p of [[58,145],[121,145]])s+=pair(hip,p,elbow(hip,p,30,29,-1),blue)+line([p[0]-6,148],[p[0]+9,148],teal,4);
+      s+=chain([hip,chest],violet,9)+circle([chest[0],chest[1]-17],12,light)+pair(chest,wrist,elbow(chest,wrist,63,57,1));
+      if(gap>.01)s+=line(wrist,goal,accent,2.4,'4 4');
+      s+=target(goal,gap>.01?accent:teal)+text([255,122],'剩余距离  '+gap.toFixed(1),gap>.01?ink:teal,13);
+      return [s,(gap>.01?'躯干已到示例限制，手还未碰到目标。':tilt?'躯干倾斜，肩膀跟着靠近目标。':'单臂就能触达，躯干可以保持直立。')+'双脚没有移动。',d];
+    }),
+
+    'posing-1':()=>diagram('俯看杯口 · 指尖与杯壁',{label:'弯曲',min:0,max:100},70,k=>{
+      const v=k/100,c=[121,102],pts=[[69,33]];
+      for(const [r,a] of [[76,.02+v*.18],[53,.04+v*1.31],[39,.06+v*2.56]])pts.push(at(...pts.at(-1),r,a));
+      const tip=pts.at(-1),d=Math.hypot(tip[0]-c[0],tip[1]-c[1])-49;
+      const status=d>1?'未接触':d< -1?'已穿入':'接触';
+      let s=circle(c,42,'#e5f1ff',ink,2)+circle(c,36,light,slate,1.4)+text([121,105],'杯口',ink,12);
+      s+=trace(pts,'#eed7af',17)+chain(pts,mint,5.5)+circle(tip,7,d< -1?accent:gold,ink,1.4);
+      s+=text([282,71],'指尖状态',ink,13)+text([282,98],status,d< -1?'#b53c20':teal,16);
+      return [s,(d>1?'弯曲量还小，指尖在杯外。':d< -1?'指尖穿入杯壁。试着减小弯曲量或调整掌位。':'指尖与杯壁接触。')+'图中只检查指尖色块与杯口外圈。',k+'%'];
+    }),
+    'posing-2':()=>diagram('递交道具 · 箭头从驱动者指向跟随者',['右手拿','换手对齐','左手拿','错误示范'],0,i=>{
+      const pt=[[55,78],[180,78],[305,78]];
+      let s=many(3,j=>{
+        const on=(i===0&&j===0)||(i===2&&j===2)||(i===1&&j===1);
+        return circle(pt[j],30,on?mint:j===1?'#fce8af':'#e7eef5',ink,1.5)+text([pt[j][0],83],['右手','道具','左手'][j],ink,13);
+      });
+      const a=i===0;
+      if(i===0||i===2)s+=arrow([a?87:147,78],[a?147:87,78],teal)+arrow([a?212:272,78],[a?272:212,78],teal);
+      if(i===1)s+=line([87,78],[147,78],slate,2,'4 4')+line([212,78],[272,78],slate,2,'4 4')+ring(pt[2],36,teal);
+      if(i===3)s+=arrow([87,78],[147,78],teal)+arrow([212,69],[272,69])+arrow([272,87],[212,87]);
+      s+=text([180,22],['右手主导','保住三个世界姿势','左手主导','左手和道具互相驱动'][i],ink,13);
+      s+=text([180,142],['副手读握点','先解除新主手的跟随','旧手已能独立松开','先打断循环'][i],i===3?'#b43a1c':teal,12);
+      return [s,['右手控制道具。左手跟随道具上的握点。','虚线表示交接前记录的相对关系。先对齐，保持道具位置与朝向。','左手带道具，右手可暂时读握点。松开时再解除右手的跟随。','左手等道具，道具又等左手。两条红色箭头构成循环。'][i]];
+    }),
+    'posing-3':()=>diagram('角色左侧在画面右边',['单眨左眼','张嘴','组合','错误映射'],0,i=>{
+      const blink=i!==1,jaw=i===1||i===2;
+      let s=path('M48 56C46 0 154 0 152 56L147 111Q101 172 53 111Z',ink,2,'#f9e7ca')+path('M60 51q14-10 29-2M110 49q16-8 29 2',ink,2.5);
+      for(const x of [75,125]){
+        const closed=x===125?blink:i===3;
+        s+=path('M'+(x-14)+' 68q14 9 28 0',ink,2);
+        if(!closed)s+=path('M'+(x-14)+' 68q14-15 28 0',ink,2)+circle([x,67],4,ink);
+      }
+      s+=path('M100 77l-4 10h7',slate,1.3);
+      s+=jaw?path('M82 103Q100 97 118 103Q100 133 82 103Z',ink,1.6,'#a95650'):path(i===3?'M82 103Q98 112 119 95':'M82 105Q100 109 118 105',ink,2);
+      const flags=[blink,i===3,jaw,i===3];
+      for(const [j,key] of ['左眨','右眨','张嘴','嘴角'].entries()){
+        const y=35+31*j,err=i===3&&(j===1||j===3);
+        s+=text([203,y+4],key,ink,12)+line([232,y],[312,y],'#dce4e5',9)+(flags[j]?line([232,y],[312,y],err?accent:teal,9):'')+text([329,y+4],+flags[j],ink,12);
+      }
+      return [s,['只闭合角色左眼，右眼与嘴保持中性。','下颌和唇部一起打开，眼睛保持睁开。','单眨叠加张嘴，核对预期中的两个动作。','输入仍然只有左眨，输出却多了右眨和嘴角。查看映射与联动。'][i]+'图示数值是简化的输出开关。'];
+    }),
+
+    'posing-4':()=>diagram('俯视双眼 · 眼球各自朝向目标',{label:'目标横移',min:-150,max:150},20,v=>{
+      const goal=[180+v,22];let misses=0;
+      let s=path('M86 139Q180 51 274 139',slate,1.6)+line([20,22],[340,22],slate,1,'3 5');
+      for(const x of [145,215]){
+        const p=[x,118],dx=goal[0]-x,dy=96;
+        const a=Math.atan2(dx,dy),t=Math.max(-.82,Math.min(.82,a)),limited=Math.abs(t-a)>.0001;
+        const end=[x+Math.tan(t)*dy,goal[1]];
+        if(limited){misses++;s+=line(p,goal,slate,1.3,'4 3')+mark(end,accent,3);}
+        s+=line(p,end,limited?accent:teal,2)+circle(p,21,light,ink,1.6)+circle(at(...p,11,t-Math.PI/2),8,limited?gold:mint,ink,1.6)+mark(at(...p,13,t-Math.PI/2),ink,3);
+      }
+      return [s+target(goal)+text([180,159],misses?'到达转角上限':'双眼会聚',ink,12),(misses?misses+' 只眼已到示例限位。虚线是理想方向，可让头颈分担转角。':'双眼从不同起点看向同一个目标。')+'这里固定头部，角度范围仅供演示。',v];
+    }),
+    'posing-5':()=>diagram('曲线带动长链 · 等参数采样',{label:'弯曲量',min:-90,max:90},65,v=>{
+      const f=t=>[31+298*t,80+v*Math.sin(t*2*Math.PI)*.68];
+      const pts=sample(10,f);
+      let s=trace(sample(120,f),slate,5)+chain(pts,mint,4);
+      for(const [j,p] of pts.entries()){
+        const a=Math.atan2(.68*v*2*Math.PI*Math.cos(j*.2*Math.PI),298);
+        s+=line(p,at(...p,12,a-1.57),teal,2);
+        if(j===0||j===10)s+=ring(p,9,accent);
+      }
+      const lengths=pts.slice(1).map((p,j)=>Math.hypot(p[0]-pts[j][0],p[1]-pts[j][1]));
+      s+=text([180,160],'段长范围  '+Math.min(...lengths).toFixed(1)+' — '+Math.max(...lengths).toFixed(1),ink,12);
+      return [s,(v===0?'曲线拉直，各段等长。':v>0?'前半段下弯，后半段上弯。':'前半段上弯，后半段下弯。')+'短线表示朝向。等参数采样时比较图下方的段长范围。',v];
+    }),
+    'posing-6':()=>diagram('同样转过 90° · 扭转分给谁？',['集中在末段','分段扭转','中段微调'],1,i=>{
+      const ctr=t=>[39+282*t,76-(i===2?23:0)*Math.sin(Math.PI*t)];
+      const edge=(t,sign)=>{
+        const [x,y]=ctr(t),a=(i? t:Math.max(0,(t-.75)*4))*Math.PI*.5;
+        return [x+sign*12*Math.sin(a),y+sign*34*Math.cos(a)];
+      };
+      const side=sign=>sample(48,t=>edge(t,sign));
+      let s=poly(side(1).concat([...side(-1)].reverse()),'#d8eee8',slate,1)+trace(side(1),teal,2.6)+trace(side(-1),accent,2.6);
+      s+=many(9,j=>line(edge(j/8,-1),edge(j/8,1),ink,1.4))+trace(sample(32,ctr),slate,1.3,'4 4');
+      for(const t of [0,.5,1])s+=ring(ctr(t),8,t===.5&&i===2?accent:teal)+mark(ctr(t),ink,2.4);
+      s+=text([39,138],'肘 · 0°')+text([180,138],i?'中段 · 45°':'中段 · 0°')+text([312,138],'腕 · 90°');
+      return [s,['大部分截面没有变化，最后两段承担全部转角。','每个截面逐渐转动，肘端与腕端朝向不变。','保留扭转分配，只抬起中段。对照两个端点是否仍在原处。'][i]];
+    })
+  };
+
   const labs={
+    ...controlLabs,
     'basics-1':()=>diagram('拆开一个纸盒',['顶点','边','面','去顶盖'],0,i=>{
       const v=[[42,52],[113,22],[188,47],[115,78],[42,121],[113,91],[188,116],[115,147]];
       const es=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];

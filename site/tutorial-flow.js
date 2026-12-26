@@ -28,9 +28,11 @@
   const taTasks=[...ready,'T00',...options,'T01',...regions,'T06','T07','T08'];
   const endpoints=['R01-6','R02-3','R03-4','R04-4'];
   const taName='技术美术 · NPR + PBR';
-  const phasesById = {prep,parts:['P02','P03','P04','P06','P05','P07','P08'],parallel:['P09','P10','P11','P12','P13'],delivery:['P14','P15']};
-  const gates=new Set(['P02','P08','T06','T07','T08','P10','P13','P15','R01-6','R02-HC','R02-BC','R03-4','R04-H5','R04-B6','R04-4']);
+  const motionLine=['P11','C01','C02','C03','P12','P13'];
+  const phasesById = {prep,parts:['P02','P03','P04','P06','P05','P07','P08'],parallel:['P09','P10',...motionLine],delivery:['P14','P15']};
+  const gates=new Set(['C03','P02','P08','T06','T07','T08','P10','P13','P15','R01-6','R02-HC','R02-BC','R03-4','R04-H5','R04-B6','R04-4']);
   const references={
+    C01:'controls-1',C02:'controls-4',C03:'controls-2',
     'R05-1':'start-1','R05-2':'finish-4','R05-3':'finish-5',T00:'finish-5',TA01:'basics-4',
     TA02:'finish-5',TA03:'finish-4',TA04:'finish-5',T01:'finish-3',T02:'motion-3',T03:'shape-5',
     T04:'finish-4',T05:'shape-6',T06:'finish-5',T07:'finish-6',T08:'finish-6',
@@ -43,12 +45,15 @@
   };
   // Suggested reading on the geometry behind the task. These are optional lessons.
   const reading={
+    C01:['controls-3','controls-6','posing-3','posing-5'],
+    C02:['controls-3','controls-5','posing-1','posing-2','posing-6'],
+    C03:['controls-4','controls-5','controls-6','posing-2','posing-4'],
     'R05-1':['finish-5'],'R05-2':['finish-3'],TA01:['finish-5'],TA02:['basics-4'],TA03:['subd-6'],
     TA04:['basics-3'],T01:['basics-4'],T02:['finish-5'],T03:['finish-5'],T04:['finish-5'],T05:['finish-5'],T06:['finish-4'],T07:['motion-4'],
     BOOT:['start-3'],P00:['basics-5'],P01:['basics-6'],P02:['poly-1'],P03:['subd-2','subd-5'],
     P04:['motion-2'],P05:['shape-6','nurbs-3'],P06:['nurbs-1','nurbs-2'],P07:['subd-3','nurbs-4'],
-    P08:['poly-4','nurbs-6'],P09:['finish-4','subd-6'],P10:['basics-4'],P11:['motion-1'],
-    P12:['poly-5'],P13:['motion-4'],P14:['basics-5'],P15:['start-1'],
+    P08:['poly-4','nurbs-6'],P09:['finish-4','subd-6'],P10:['basics-4'],P11:['motion-1','controls-1','controls-4'],
+    P12:['poly-5','posing-3','posing-4'],P13:['motion-4','controls-6','posing-5'],P14:['basics-5'],P15:['start-1'],
     'R01-1':['basics-2','basics-3'],'R01-2':['poly-2','subd-1'],'R01-3':['subd-5'],
     'R01-4':['poly-3','subd-3'],'R01-5':['subd-4'],'R01-6':['basics-6'],
     'R02-1':['finish-1'],'R02-H':['motion-3'],'R02-B':['motion-1'],'R02-3':['nurbs-5'],
@@ -62,6 +67,7 @@
     T01:['T00'],T02:['T01'],T03:['T01'],T04:['T01'],T05:['T01'],T06:['T00','T01'],T07:['T06','T03'],T08:['T07'],
     'BOOT':[],'P00':['BOOT'],'REF':['P00'],'P01':['REF'],'P02':['P01'],'P03':['P02'],'P04':['P02'],'P05':['P04'],'P06':['P03','P04'],
     'P07':['P04','P05'],'P08':['P03','P04','P06','P07'],'P09':['P08'],'P10':['P09','P02'],
+    C01:['P11'],C02:['C01','P11'],C03:['C02','P11'],
     'P11':['P04','P08'],'P12':['P03','P11'],'P13':['P07','P11','P12'],'P14':['P09','P10','P11','P13'],'P15':['P14'],
     'R01-6':['R01-1','R01-2','P01'],'R02-2':['R02-1'],'R02-H':['R02-2'],'R02-B':['R02-2'],
     'R02-3':['R02-2'],'R03-3':['R03-2','R01-1','R02-1'],'R03-4':['R03-3'],
@@ -122,8 +128,10 @@
     for(const id of regions)sequence(['T01',id,'T06']);
     sequence(['T06','T07','T08']);
     for(const r of routes)connect(r.path.at(-1),'P02');
+    // This is a teaching path. Keep the production prerequisites intact.
+    sequence(motionLine.slice(0,-1));
     for(const [id,req] of Object.entries(data.requires)) {
-      if(id>='P03')for(const from of req)connect(from,id);
+      if(id>='P03')for(const from of req)if(id!=='P12'||from!=='P11')connect(from,id);
     }
     for(const task of byId.values()) {
       task.back=rollback[task.id]||task.prev;
@@ -335,7 +343,7 @@
       buildTA();
       $('#parts').append(phaseTitle('parts'),makeNode('P02'),block('foundation',['P03','P04']),block('items',['P06','P05','P07']),makeNode('P08'));
       const left=style(block('line look',['P09','P10']),'look');
-      const right=style(block('line motion',['P11','P12','P13']),'motion');
+      const right=style(block('line motion',motionLine),'motion');
       left.prepend(pill('line-caption','外观线'));
       right.prepend(pill('line-caption','动作线'));
       const columns=tag('div','two-lines');columns.append(left,right);
@@ -672,7 +680,7 @@
         across('P05','P07');
         for(const id of parts)down(id,'P08');
         down('P08','P09',boxes.P08.b+22);down('P08','P11',boxes.P08.b+22);
-        internal(['P09','P10']);internal(['P11','P12','P13']);
+        internal(['P09','P10']);internal(motionLine);
         // In the parallel view the optional transfer runs in the gutter between
         // columns. All three outputs meet at the shared review below both columns.
         if(beside) {
@@ -854,6 +862,9 @@
       }
       body.append(actions);
       if(links.length>1)jumps(body,id==='P01'?'选路线':id==='T00'?'按目标选一档':id==='T01'?'逐区转换，跳过没有的部件':t.route?t.route.split:id==='P04'?'后续任务':'并行任务',links,'forward');
+      if(id==='P11'||id==='C01')jumps(body,'已有绑定，直接试动',['C03'],'transfer');
+      if(id==='P11')jumps(body,'已验证控件或无需新控件',['P12'],'transfer');
+      if(id==='P12'||id==='P13')jumps(body,'控件切换有跳变时',['C03'],'transfer');
       if(endpoints.includes(id)||id==='P10')jumps(body,'整套资产与贴图已齐，可选',['T00'],'transfer ta-skip');
       if(regions.includes(id)){
         jumps(body,'其他分区可并行，跳过没有的部件',regions.filter(x=>x!==id),'transfer');
@@ -876,7 +887,7 @@
       if(tool)body.insertBefore(tool,steps);
       if(['T00','TA02','TA03','T02','T04','T05','T06'].includes(id))body.insertBefore(window.dapsDiagrams.material(id),steps);
       ui.resources(t,body);
-      body.append(tag('h4','','关联建模知识'));
+      body.append(tag('h4','','关联图解课'));
       for(const lesson of t.lessons) {
         const ref=nodes.get(lesson);
         const link=control('jump reading-link'+(lesson===t.lesson?' related':''),'',()=>navigate(ref));

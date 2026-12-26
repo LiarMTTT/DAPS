@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="DAPS 角色制作任务图。按素材选择起模、拟合、续修、捏形或成品 TA 路线，一键复制每步的 AI 制作指令。用图解和练习学习 Poly、SubD 和 NURBS。">
+  <meta name="description" content="DAPS 角色制作任务图。按素材选择起模、拟合、续修、捏形或成品 TA 路线，一键复制每步的 AI 制作指令。用图解练习建模、角色控件、IK 与 FK 切换、持物和面部表演。">
   <title>角色制作任务图 · DAPS</title>
   <link rel="stylesheet" href="tutorial.css">
   <link rel="stylesheet" href="tutorial-flow.css">
-  <link rel="stylesheet" href="tutorial-studio.css">
+  <link rel="stylesheet" href="tutorial-studio.css?v=90fa43bb71">
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -30,11 +30,11 @@
   <h1>角色制作教程</h1><small>v1.1.0</small>
   <nav class="views" aria-label="教程视图">
     <button id="view-tasks" aria-pressed="true">任务路线</button>
-    <button id="view-library" aria-pressed="false">建模知识</button>
+    <button id="view-library" aria-pressed="false">图解知识</button>
   </nav>
   <div id="lookup">
     <label class="search"><svg class="ico" aria-hidden="true"><use href="#i-find"/></svg>
-      <input id="query" type="search" placeholder="搜索任务、编号或建模知识" aria-label="搜索任务、编号或建模知识" autocomplete="off" aria-controls="results">
+      <input id="query" type="search" placeholder="搜索任务、编号或名词" aria-label="搜索任务、编号或名词" autocomplete="off" aria-controls="results">
       <kbd>/</kbd>
     </label>
     <div id="results" hidden></div>
@@ -43,7 +43,7 @@
   <a class="back" href="index.html">角色制作实验室 <svg class="ico" aria-hidden="true"><use href="#i-go"/></svg></a>
 </header>
 <main>
-  <section id="workspace" class="using-flow" aria-label="角色制作任务与建模知识">
+  <section id="workspace" class="using-flow" aria-label="角色制作任务与图解知识">
     <section id="workflow" aria-label="DAPS 角色制作任务图">
       <div class="flow-tools">
         <div id="routes" role="group" aria-label="选择制作路线"></div>
@@ -77,7 +77,7 @@
         </div>
       </div>
     </section>
-    <section id="reader" hidden aria-label="建模知识讲堂" tabindex="-1">
+    <section id="reader" hidden aria-label="角色制作知识讲堂" tabindex="-1">
       <div class="reader-tools">
         <button id="course-home">知识首页</button>
         <button id="glossary-open">名词索引</button>
@@ -91,9 +91,9 @@
       <div class="switch surface" role="group" aria-label="学习路线">
         <button data-mode="all" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg>全图</button>
         <button data-mode="daps" aria-pressed="false">DAPS 实战</button>
-        <button data-mode="model" aria-pressed="false">建模原理</button>
+        <button data-mode="model" aria-pressed="false">制作原理</button>
       </div>
-      <button id="return-reader">图解与名词</button><div class="progress"><span>学习进度</span><progress value="0" max="48" aria-label="完成课数"></progress><output>0 / 48</output></div>
+      <button id="return-reader">图解与名词</button><div class="progress"><span>学习进度</span><progress value="0" max="60" aria-label="完成课数"></progress><output>0 / 60</output></div>
     </div>
     <div id="canvas"><div id="map"><svg id="wires" aria-hidden="true"></svg></div></div>
     <div class="bottomline">
@@ -117,14 +117,14 @@
 <div role="status" id="notice"></div>
 <noscript>请在浏览器中启用 JavaScript 以阅读交互脑图。</noscript>
 <script src="tutorial-data.js"></script>
-<script src="tutorial-art.js"></script>
+<script src="tutorial-art.js?v=835da75620"></script>
 <script src="tutorial-labs.js"></script>
-<script src="tutorial-tasks.js"></script>
+<script src="tutorial-tasks.js?v=03bb178ffa"></script>
 <script src="tutorial-shaping.js"></script>
-<script src="tutorial-study.js"></script>
-<script src="tutorial-diagrams.js"></script>
-<script src="tutorial-course.js"></script>
-<script src="tutorial-flow.js"></script>
-<script src="tutorial.js"></script>
+<script src="tutorial-study.js?v=bc9d69473a"></script>
+<script src="tutorial-diagrams.js?v=802c63a95e"></script>
+<script src="tutorial-course.js?v=dd70cecfdc"></script>
+<script src="tutorial-flow.js?v=2cbcae0bce"></script>
+<script src="tutorial.js?v=bbfa791819"></script>
 </body>
 </html>

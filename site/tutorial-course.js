@@ -4,7 +4,7 @@
   window.createCourse=function(ui){
     const {$,$$,tag,button,icon,nodes,cardFor,navigate,read,persist,selectView,close,permalink,done,external}=ui;
     const pages=$('#pages'),scroller=$('.reader-scroll'),depth=$('#depth');
-    const chapters=['basics','poly','subd','nurbs'].map(id=>nodes.get(id));
+    const chapters=['basics','poly','subd','nurbs','controls','posing'].map(id=>nodes.get(id));
     const all=chapters.flatMap(g=>g.children);
     const core=[
       ['三维基础','从纸盒到杯子','先学会选点、量比例、看光影。'],
@@ -12,9 +12,122 @@
       ['SubD','细分曲面','用稀疏的网格控制光滑表面。试着给立方体加一级细分，看棱角怎样变圆。'],
       ['NURBS','非均匀有理 B 样条','用控制点和权重塑造曲线与曲面。比如制作壶口，调一个权重就能得到精确圆弧。']
     ];
-    const names=['三维基础','Poly 多边形网格','SubD 细分曲面','NURBS 曲线与曲面'];
+    const names=['三维基础','Poly 多边形网格','SubD 细分曲面','NURBS 曲线与曲面','角色控件','表演与变形'];
+    const guide=window.dapsControlGuide;
+    let goalKey=read('controlGoal');
+    if(!Object.hasOwn(guide.goals,goalKey))goalKey='';
+    const selectedGoal=()=>guide.goals[goalKey];
+    function goalPicker(change){
+      const label=tag('label','control-pick'),select=tag('select');
+      select.append(new Option('按我的项目选型',''));
+      for(const [key,goal] of Object.entries(guide.goals))select.append(new Option(goal.name,key));
+      select.value=goalKey;
+      select.onchange=()=>{
+        goalKey=select.value;
+        persist('controlGoal',goalKey);
+        for(const field of $$('.control-pick select'))field.value=goalKey;
+        change();
+      };
+      label.append(tag('span','','内容方向'),select);
+      return label;
+    }
+    function controlIntro(){
+      const row=tag('section','control-intro'),copy=tag('div','control-copy');
+      row.insertAdjacentHTML('afterbegin',window.branchIcon('controls'));
+      copy.append(tag('h3','','角色控件'),tag('p','','让角色扶桌、握杯、转头。先选镜头，再试控件。'));
+      row.append(copy,jump('start-course','按内容选控件',()=>learn(nodes.get('controls-1'))),
+        jump('method-link','试试 IK / FK',()=>learn(nodes.get('controls-4'))),
+        jump('method-link','检查已有绑定',()=>navigate(nodes.get('C03'))));
+      return row;
+    }
+    const systemFor=phrase=>{
+      const token=clean(phrase);
+      if(token.length<2)return;
+      const short={ue:['Unreal','Unreal Engine','UE5','Control Rig','Unreal Engine Control Rig'],hik:['HumanIK'],cat:['CAT'],arp:['ARP','Auto-Rig Pro'],biped:['Biped'],mgear:['mGear'],arkit:['ARKit'],metahuman:['MetaHuman'],vrm:['VRM']};
+      return Object.keys(guide.systems).find(key=>
+        [guide.systems[key].name,...(short[key]||[])].some(name=>clean(name)===token));
+    };
+    function openGuide(id,fromIndex=false){
+      const isDirection=id.startsWith('route-'),key=id.slice(isDirection?6:7);
+      if(isDirection){
+        if(!Object.hasOwn(guide.goals,key))return false;
+        goalKey=key;persist('controlGoal',key);ui.changeGoal();
+      }else if(!id.startsWith('system-')||!Object.hasOwn(guide.systems,key))return false;
+      learn(nodes.get('controls-1'),fromIndex);
+      if(!isDirection){
+        const finder=$('.control-finder',pages);
+        $('.finder-bar button',finder).click();
+        const row=$('[data-system="'+key+'"]',finder);
+        row.open=true;
+        $('summary',row).focus({preventScroll:true});
+        row.scrollIntoView({block:'center'});
+      }
+      current=id;
+      permalink(id);
+      return true;
+    }
+    function controlFinder(){
+      const wrap=tag('section','control-finder'),head=tag('div','finder-head'),example=tag('div','finder-example');
+      const list=tag('div','finder-list'),bar=tag('div','finder-bar'),lead=tag('strong');
+      let showAll=false;
+      const switchList=button('show-map','',()=>{showAll=!showAll;draw();});
+      const viewTask=key=>jump('term-go',key+' · '+nodes.get(key).title,()=>navigate(nodes.get(key)));
+      const choose=goalPicker(()=>{
+        showAll=false;draw();ui.changeGoal();
+        current=goalKey?'route-'+goalKey:'learn-controls-1';
+        permalink(current);
+      });
+      head.append(tag('h4','','按内容选方案'),choose);
+      const guidance=tag('p','finder-hint','先看哪一项能解决你的镜头问题。绑定工具、动作编码、采集输入和交付规范可以配合使用。');
+      example.setAttribute('aria-live','polite');
+      bar.append(lead,switchList);
+      const linkControl=key=>{
+        const [name,unit]=guide.controls[key];
+        const b=jump('term-go',name,()=>learn(nodes.get(unit)));
+        b.dataset.control=key;
+        return b;
+      };
+      function draw(){
+        const goal=selectedGoal()||guide.goals.acting;
+        const group=(title,items)=>{
+          const block=tag('div','finder-controls');
+          block.append(tag('b','',title),...items.map(linkControl));return block;
+        };
+        example.replaceChildren();
+        const prompt=tag('p','finder-brief');
+        prompt.append(tag('strong','',selectedGoal()?goal.name:'示例 · '+goal.name),document.createTextNode(goal.brief));
+        const test=tag('p','finder-check');
+        test.append(tag('b','','试做一次　'),document.createTextNode(goal.check));
+        example.append(prompt,tag('p','finder-flow',goal.flow),group('先练',goal.controls),group('按需',goal.extra),test);
+        const ids=showAll?Object.keys(guide.systems):Object.keys(goal.choices);
+        lead.textContent=(showAll?'全部方案与规范':'适合这个方向')+' · '+ids.length;
+        switchList.textContent=showAll?'只看当前方向':'查看全部 '+Object.keys(guide.systems).length+' 项';
+        switchList.setAttribute('aria-pressed',String(showAll));
+        list.replaceChildren();
+        for(const key of ids){
+          const s=guide.systems[key];
+          const box=tag('details','finder-system'),summary=tag('summary'),copy=tag('div','system-info');
+          box.dataset.system=key;
+          const title=tag('b','',s.name);
+          summary.append(tag('span','system-type',s.type),title,tag('span','system-use',showAll?s.use:goal.choices[key]));
+          for(const [name,text] of [['环境',s.host],['做法',s.steps],['检查',s.test],['留意',s.limit]]){
+            const p=tag('p');
+            p.append(tag('b','',name),document.createTextNode(text));copy.append(p);
+          }
+          const links=tag('div','system-links');
+          for(const k of s.sources)links.append(external(...guide.sources[k]));
+          copy.append(links);box.append(summary,copy);list.append(box);
+        }
+      }
+      const tasks=tag('nav','finder-tasks');
+      tasks.setAttribute('aria-label','角色控件任务');
+      tasks.append(...['C01','C02','C03'].map(viewTask));
+      wrap.append(head,example,bar,guidance,list,tasks);
+      draw();
+      return wrap;
+    }
     const dictionary=new Map();
-    const clean=s=>s.toLowerCase().replace(/[\s·/–—\-_.()（）]/g,'').normalize('NFKC');
+    const clean=s=>s.toLowerCase().replace(/[\s·/、–—\-_.()（）]/g,'').normalize('NFKC');
     function entry(zh,en,def,id){
       const key=clean(zh);
       if(!dictionary.has(key))dictionary.set(key,{zh,en,def,ids:[]});
@@ -23,6 +136,7 @@
     }
     for(const n of all)for(const trio of n.study.terms)entry(...trio,n.id);
     for(const row of window.dapsTerms)entry(...row);
+    for(const s of Object.values(guide.systems))entry(s.name,s.type+' · '+s.host,s.use,'controls-1');
     const terms=[...dictionary.values()];
     const jump=(cls,label,fn)=>{
       const el=button(cls,label,fn);
@@ -36,7 +150,7 @@
       for(const el of $$('.expert'))el.open=depth.checked;
     };
     function sync(){
-      if($('#course-count'))$('#course-count').textContent=all.filter(n=>done.has(n.id)).length+' / 24 已学完';
+      if($('#course-count'))$('#course-count').textContent=all.filter(n=>done.has(n.id)).length+' / '+all.length+' 已学完';
       for(const row of $$('[data-unit]',pages))row.classList.toggle('studied',done.has(row.dataset.unit));
     }
     function mount(id,el){
@@ -62,7 +176,7 @@
     function home(){
       backToIndex=false;
       const root=tag('div','course-main'),title=tag('div','course-head'),left=tag('div');
-      left.append(tag('small','eyebrow','DAPS   /   建模知识   01 — 24'),tag('h2','','从点、边、面读懂建模'));
+      left.append(tag('small','eyebrow','DAPS   /   角色制作   01 — '+all.length),tag('h2','','从建模到角色控件'));
       const method=i=>{
         const b=tag('b','',core[i][0]);
         b.style.setProperty('--tint',chapters[i].tone);
@@ -78,7 +192,7 @@
       title.append(left,cta);root.append(title);
       const methods=tag('div','methods');
       for(const [i,g] of chapters.entries()){
-        if(!i)continue;
+        if(!i||i>=core.length)continue;
         const card=tag('section','method method-'+g.id);
         card.style.setProperty('--tint',g.tone);
         const name=tag('h3');
@@ -91,7 +205,7 @@
       }
       const row=tag('div','syllabus-title'),count=tag('span');
       count.id='course-count';
-      row.append(tag('h3','','四章实操课'),count,jump('show-map','查看全部 48 节课程脑图',classic));
+      row.append(tag('h3','','六章实操课'),count,jump('show-map','查看全部 '+window.dapsLessons.reduce((sum,c)=>sum+c.lessons.length,0)+' 节课程脑图',classic));
       const chaptersEl=tag('div','syllabus');
       for(const [i,g] of chapters.entries()){
         const ch=tag('section','unit');
@@ -100,7 +214,7 @@
         for(const [idx,n] of g.children.entries())ch.append(unitButton(n,idx));
         chaptersEl.append(ch);
       }
-      root.append(methods,row,chaptersEl);
+      root.append(controlIntro(),methods,row,chaptersEl);
       mount('learn',root);
     }
     function after(n){return all[all.indexOf(n)+1];}
@@ -126,7 +240,7 @@
       const at=all.indexOf(n);
       const article=tag('div','study-page'),bar=tag('div','page-nav');
       const back=fromIndex?button('','← 名词索引',()=>glossary(true)):button('',at?'← 上一节':'← 知识首页',()=>at?learn(all[at-1]):home());
-      bar.append(back,tag('b','',(at+1)+' / 24'),jump('',at<23?'下一节':'知识首页',()=>at<23?learn(after(n)):home()));
+      bar.append(back,tag('b','',(at+1)+' / '+all.length),jump('',at<all.length-1?'下一节':'知识首页',()=>at<all.length-1?learn(after(n)):home()));
       const main=cardFor(n,true);
       $('.lesson-head small',main).textContent=names[chapters.indexOf(n.parent)]+'   /   '+n.title;
       $('.lesson-head h3',main).textContent=n.study.question;
@@ -140,7 +254,7 @@
       box.append(tag('b','',zh),tag('span','',en),tag('p','',def));
       return box;
     }
-    const aliases={'纹理坐标':'UV','透明度通道':'Alpha','技术美术':'TA','非真实感渲染':'NPR','基于物理的渲染':'PBR','混合风格':'NPR + PBR','通道打包':'ORM','多边形建模':'Poly','网格体':'Mesh','细分曲面':'SubD'};
+    const aliases={'极向':'极向目标','纹理坐标':'UV','透明度通道':'Alpha','技术美术':'TA','非真实感渲染':'NPR','基于物理的渲染':'PBR','混合风格':'NPR + PBR','通道打包':'ORM','多边形建模':'Poly','网格体':'Mesh','细分曲面':'SubD'};
     function lookup(phrase) {
       lastTerm=phrase;
       lastFilter=0;
@@ -169,7 +283,7 @@
       const wrap=tag('div','course-main glossary');
       const hero=tag('div','index-head'),field=tag('input','index-search');
       field.type='search';field.value=lastTerm;
-      field.placeholder='搜中文或英文，如「点序」「Poly」「PBR」';
+      field.placeholder='搜中文或英文，如「点序」「IK」「Rigify」';
       field.setAttribute('aria-label','在名词索引中搜索');
       hero.append(tag('h2','','名词索引'),field);
       const groups=tag('div','term-filter'),status=tag('p','index-count'),results=tag('div','term-results');
@@ -179,7 +293,7 @@
         const found=[];
         for(const t of terms){
           const related=t.ids.map(id=>nodes.get(id));
-          if(lastFilter && !related.some(n=>lastFilter===5?n?.task:n?.parent===chapters[lastFilter-1]))continue;
+          if(lastFilter && !related.some(n=>lastFilter===chapters.length+1?n?.task:n?.parent===chapters[lastFilter-1]))continue;
           const a=clean(t.zh),b=clean(t.en);
           let rank=!q?0:(a===q||b===q||t.en.toLowerCase().split(/[\s·/()]+/).includes(q)?0:a.includes(q)||b.includes(q)?1:clean(t.def).includes(q)?2:3);
           if(rank<3)found.push({t,rank});
@@ -192,7 +306,9 @@
             const n=nodes.get(id);
             const b=jump('term-go',(n.task?id+' · ':'')+n.title,()=>{
               lastPos=scroller.scrollTop;
-              if(n.task)navigate(n);else learn(n,true);
+              const scheme=id==='controls-1'&&systemFor(t.zh);
+              if(scheme)openGuide('system-'+scheme,true);
+              else if(n.task)navigate(n);else learn(n,true);
             });
             b.dataset.target=id;
             jumps.append(b);
@@ -203,7 +319,7 @@
         status.textContent=found.length?'找到 '+found.length+' 项  /  点击下方课程或任务，查看用法。':'没有找到这个词。试试缩短关键词，或切换到全部名词。';
         for(const [i,el] of $$('button',groups).entries())el.setAttribute('aria-pressed',String(i===lastFilter));
       };
-      for(const [i,name] of ['全部','三维基础','Poly','SubD','NURBS','制作与 TA'].entries()){
+      for(const [i,name] of ['全部','三维基础','Poly','SubD','NURBS','角色控件','表演与变形','制作与 TA'].entries()){
         const b=button('',name,()=>{lastFilter=i;draw();scroller.scrollTop=0;});
         groups.append(b);
       }
@@ -223,6 +339,7 @@
       const explanation=tag('div','picture-copy');
       explanation.append(tag('h4','','换个角度想'),tag('p','',s.visual));
       top.append(window.dapsDiagrams.lesson(n.id),explanation);
+      if(n.id==='controls-1'&&full)body.append(controlFinder());
       body.append(top,tag('h4','','先认这些词'));
       const grid=tag('div','term-grid');
       for(const term of s.terms)grid.append(termBox(...term));
@@ -269,7 +386,7 @@
       field.placeholder='搜索 Skill、任务编号或问题，如「穿插」「TA」';
       field.setAttribute('aria-label','查找适合的 Skill');
       hero.append(tag('h2','','按问题选 Skill'),field);
-      const grid=tag('div','term-results'),note=tag('p','index-blurb','DAPS v1.1.0 包含 1 个总入口和 14 个专项。点击下方任务查看备料与可复制指令。英文标识链接到该版本的 Skill 原文，打开原文需要联网。');
+      const grid=tag('div','term-results'),note=tag('p','index-blurb','DAPS v1.1.0 包含 1 个总入口和 14 个专项。点任务查看备料、检查办法和可复制指令，点课程进入图解练习。英文标识链接到该版本的 Skill 原文。');
       const empty=tag('p','index-count','换一个关键词，或清空搜索框查看全部 Skill。');
       empty.hidden=true;
       for(const [id,name,title,intro,entries] of window.dapsSkillMap){
@@ -288,7 +405,9 @@
       field.oninput=()=>{
         const q=clean(field.value);
         for(const block of grid.children){
-          const extra=block.dataset.skill==='daps-technical-art'?' TA 技术美术 NPR PBR':block.dataset.skill==='daps-base-mesh-fitting'?' 捏脸 捏身形':'';
+          const extra=block.dataset.skill==='daps-character-controls'?
+            ' IK FK IK/FK 极向 手指 跟随 面捕 复位 空间切换 角色绑定 控制器 controls-route controls-check 选控面板 骨架 全身IK 足滚 '+Object.values(guide.systems).map(s=>s.name).join(' '):
+            block.dataset.skill==='daps-technical-art'?' TA 技术美术 NPR PBR':block.dataset.skill==='daps-base-mesh-fitting'?' 捏脸 捏身形':'';
           block.hidden=!clean(block.textContent+extra).includes(q);
         }
         empty.hidden=Array.from(grid.children).some(b=>!b.hidden);
@@ -308,6 +427,6 @@
     $('#glossary-open').onclick=()=>glossary(backToIndex);
     $('#skills-open').onclick=skills;
     $('#classic-open').onclick=classic;
-    return {home,learn,lesson,after,glossary,classic,resume,sync,inlineTerms,termMatch,lookup,skills};
+    return {home,learn,lesson,after,glossary,classic,resume,sync,inlineTerms,termMatch,lookup,skills,goalPicker,selectedGoal,openGuide,systemFor};
   };
 })();

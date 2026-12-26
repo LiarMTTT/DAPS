@@ -17,6 +17,9 @@
   const two = n => String(n).padStart(2,'0');
   const root = 'https://github.com/LiarMTTT/DAPS/blob/v1.1.0/';
   const groups = window.dapsLessons;
+  const controlGuide=window.dapsControlGuide;
+  const lessonCount=groups.reduce((sum,chapter)=>sum+chapter.lessons.length,0);
+  const controlsId='daps-character-controls';
   // Read-only bus plans, checked against the 1.1.0 source tree.
   const plans = {
     'start-1':['project-scope','DAPS · 数字艺术生产管线'],
@@ -50,7 +53,9 @@
     ['三维基础','BASICS','#ffe98f','#b59219'],
     ['Poly 多边形','POLYGON','#d6c4ff','#9075ce'],
     ['SubD 细分','SUBDIVISION','#a9dcff','#398bca'],
-    ['NURBS 曲面','SPLINES','#94e4cf','#239c86']
+    ['NURBS 曲面','SPLINES','#94e4cf','#239c86'],
+    ['角色控件','CONTROLS','#a3e8dd','#208875'],
+    ['表演与变形','POSING','#ffcf9a','#c47727']
   ];
   const manual = {
     start:['skills/daps/SKILL.md','README.md#插件安装','README.md#知识库与制作台','character-reference#register','character-modeling#camera','skills/daps/references/blender.md'],
@@ -72,6 +77,7 @@
     'motion-6':['expression.png','Live2D · 眨眼、闭眼与张口试作']
   };
   const links = {
+    ...Object.fromEntries(Object.entries(controlGuide.readings).map(([id,key])=>[id,controlGuide.sources[key]])),
     basics:['Blender · 网格结构','https://docs.blender.org/manual/zh-hans/latest/modeling/meshes/structure.html'],
     poly:['Blender · 网格建模','https://docs.blender.org/manual/zh-hans/latest/modeling/meshes/index.html'],
     subd:['Wolfram MathWorld · Catmull–Clark','https://mathworld.wolfram.com/Catmull-ClarkSubdivision.html'],
@@ -87,7 +93,7 @@
     ['Antigravity','agy','/daps'],['DSH','dsh','使用 daps Skill']
   ];
   const hub = { id:'overview',title:'角色制作与建模',tone:'#ffed39',line:'#948116',num:'DAPS',
-    intro:'第一次用 DAPS，从「入门与设定」开始。有模型要修改，先做网格体评估。学角色建模，先从三维基础入门，再重点练 Poly 和 SubD。对工业建模和产品设计感兴趣，可以继续看 NURBS。' };
+    intro:'第一次用 DAPS，从「入门与设定」开始。有模型要修改，先做网格体评估。学角色建模，先从三维基础入门，再重点练 Poly 和 SubD。对工业建模和产品设计感兴趣，可以继续看 NURBS。要让角色摆姿、持物或说话，打开「角色控件」和「表演与变形」。' };
   const nodes = new Map([[hub.id,hub]]);
   groups.forEach((group,i) => {
     [group.title,group.en,group.tone,group.line] = labels[i];
@@ -114,7 +120,9 @@
     start:['basics-6','start-3','finish-3','basics-3','basics-3','finish-2'],
     shape:['basics-5','motion-3','motion-2','poly-3','subd-1','poly-2'],
     finish:['poly-5','poly-6','finish-4','subd-6','basics-4','motion-4'],
-    motion:['poly-5','poly-5','shape-2','motion-5','shape-5','start-4'],
+    motion:['controls-3','controls-4','posing-3','controls-6','posing-5','start-4'],
+    controls:['controls-4','controls-1','motion-1','controls-5','posing-2','motion-4'],
+    posing:['posing-2','controls-5','motion-3','posing-3','motion-5','motion-2'],
     basics:['shape-1','shape-6','start-5','finish-5','finish-6','shape-6'],
     poly:['shape-4','shape-6','finish-1','finish-2','motion-2','finish-5'],
     subd:['shape-5','finish-1','shape-6','finish-6','finish-5','finish-4'],
@@ -167,8 +175,9 @@
     }
     $('b',pins).textContent = pinned.size;
     pins.setAttribute('aria-expanded',String(!shelf.hidden));
+    $('.progress progress').max=lessonCount;
     $('.progress progress').value=done.size;
-    $('.progress output').textContent=done.size+' / 48';
+    $('.progress output').textContent=done.size+' / '+lessonCount;
     for (const card of $$('article[data-id]')) {
       const id=card.dataset.id;
       const pin=$('.pin',card), marked=$('.mark',card);
@@ -481,8 +490,10 @@
     if(!item.task) return client[2]+' '+item.prompt;
     const [main,...helpers]=uniqueSkills(item);
     const via='请用 '+main.id+(helpers.length?'，需要时协同 '+helpers.map(a=>a.id).join('、'):'')+'。';
+    const route=item.id==='C01'&&course.selectedGoal();
+    const scope=route?'内容方向为「'+route.name+'」。'+(projectHint?'':'示例镜头为「'+route.brief.replace(/。$/,'')+'」。')+'\n':'';
     const context=projectHint?'我的项目要求是「'+projectHint+'」。\n':'';
-    return client[2]+' '+via+'\n'+context+(forTA(item)?specHint():'')+(quick?window.dapsTaskData.quick:item.prompt);
+    return client[2]+' '+via+'\n'+scope+context+(forTA(item)?specHint():'')+(quick?window.dapsTaskData.quick:item.prompt);
   }
   let projectHint='';
   function updateClient(except) {
@@ -557,6 +568,7 @@
     field.oninput=()=>{projectHint=field.value.trim().replace(/[。.]+$/,'');updateClient(field);};
     hint.append(tag('summary','','附上我的项目要求（可选）'),field,tag('small','','同步到本页所有任务指令，刷新后清空。模型与参考图请在 AI 客户端另附。'));
     body.append(hint);
+    if(t.id==='C01')body.append(course.goalPicker(()=>updateClient()));
     if(forTA(t))body.append(specEditor());
     if(t.id==='R05-1')codeBox(body,'整套转换与校准',ask(t,true),'quick');
     codeBox(body,t.id==='R05-1'?'只做此步 · 盘点':t.id==='T00'?'先让 AI 选方案':t.id==='BOOT'?'安装后发给 AI':'给 AI 的指令',ask(t),'ask');
@@ -869,6 +881,9 @@
     const link=custom?[custom[0],root+custom[1]]:lesson.link;
     const target={...t,plan,link};
     if(['R03-3','P06','P10'].includes(t.id))photo(body,{id:{'R03-3':'finish-2',P06:'shape-5',P10:'finish-5'}[t.id]});
+    if(t.work[0].id===controlsId){
+      body.append(button('open-full','打开图解课 · '+lesson.title,()=>course.learn(lesson)));
+    }
     guide(body,target);
     const more=tag('div','skill-nav');
     more.append(button('','查看全部 15 个 Skill 及适用任务　→',()=>course.skills()));
@@ -887,7 +902,7 @@
     pick:t=>{if(shown===t&&locked)closePreview();else display(t,true);},
     tack:t=>togglePin(t,shown===t?$('article',preview):cardFor(t))
   });
-  course=window.createCourse({$,$$,tag,button,icon,nodes,cardFor,navigate,read,persist,selectView,close:closePreview,permalink,sync,done,external,section,root});
+  course=window.createCourse({$,$$,tag,button,icon,nodes,cardFor,navigate,read,persist,selectView,close:closePreview,permalink,sync,done,external,section,root,changeGoal:updateClient});
   for(const id of pinned) saved.prepend(cardFor(nodes.get(id)));
   updatePinIndex();
   if(pinned.size && !mobileShelf()) shelf.hidden=false;
@@ -906,20 +921,26 @@
   }
   function search() {
     closePreview();
-    const clean=s=>s.toLowerCase().replace(/[\s·-–]/g,'');
+    const clean=s=>s.toLowerCase().replace(/[\s·/、–—_.()（）-]/g,'').normalize('NFKC');
     const term=clean(query.value);
     results.replaceChildren();
     results.hidden=!term;
     if(!term) return;
+    const termItem=course.termMatch(query.value);
     const hits=[];
+    const system=course.systemFor(query.value);
+    const direction=Object.keys(controlGuide.goals).find(k=>clean(controlGuide.goals[k].name)===term);
+    const guideId=system?'system-'+system:direction?'route-'+direction:'';
     for(const n of nodes.values()) {
       const fields=[n.title, n.en,n.skill,n.parent?.title,n.parent?.en,n.intro,n.exercise,n.check,n.prompt,n.id,plans[n.id]?.join(' '),
         n.id==='start-2'?'AGY Codex Claude Code Antigravity DSH Python 插件':'',n.practice?.title,n.practice?.steps.join('')];
+      if(n.id==='controls-1')fields.push(...Object.values(controlGuide.systems).map(s=>s.name+' '+s.host),...Object.values(controlGuide.goals).map(g=>g.name+' '+g.brief));
       if(n.task)fields.push(n.short,n.route?.title,n.route?.when,n.arm,window.dapsTaskData.notes[n.id]);
       if(n.study)fields.push(n.study.meaning,n.study.advanced,n.study.terms.flat().join(' '),n.study.visual,n.study.exercise.join(' '));
       let rank=fields.findIndex(v=>v&&clean(v).includes(term));
-      if(n.study?.terms.some(([a,b])=>[a,b].some(t=>clean(t)===term))) rank=-2;
+      if(n.study&&(termItem?.ids.includes(n.id)||n.study.terms.some(([a,b])=>[a,b].some(t=>clean(t)===term))))rank=-2;
       if(clean(n.id)===term)rank=-3;
+      if(guideId&&n.id==='controls-1')rank=-4;
       if(rank!==-1)hits.push({n,rank});
     }
     for(const {n,sample} of inspections.values()) {
@@ -934,16 +955,17 @@
       const jump=button('jump','',()=>{
         query.value='';
         results.hidden=true;
+        if(n.id==='controls-1'&&guideId){course.openGuide(guideId);return;}
         if(sample){goToCheck(n,sample.id);return;}
         if(n.study)course.learn(n);else navigate(n);
         if(foundPractice) $('.practice',preview).open=true;
       });
-      const prefix=sample?sample.id+' / '+n.id:n.task?n.id:foundPractice?'跟着做':(n.parent?.title||'章节');
-      jump.append(tag('small','',prefix),tag('b','',sample?sample.title:foundPractice?n.practice.title:n.title));
+      const direct=n.id==='controls-1'&&guideId;
+      const prefix=direct?'控件选型':sample?sample.id+' / '+n.id:n.task?n.id:foundPractice?'跟着做':(n.parent?.title||'章节');
+      jump.append(tag('small','',prefix),tag('b','',direct?(system?controlGuide.systems[system].name:controlGuide.goals[direction].name):sample?sample.title:foundPractice?n.practice.title:n.title));
       jump.insertAdjacentHTML('beforeend',icon('go'));
       results.append(jump);
     }
-    const termItem=course.termMatch(query.value);
     if(termItem){
       const phrase=query.value.trim();
       const show=button('jump result-definition','',()=>{
@@ -997,6 +1019,7 @@
     const id=location.hash.slice(1);
     if(/^R0[1-5]$/.test(id)){selectView(true);taskMap.selectRoute(id,true);return;}
     if(/^R05-/.test(id)){selectView(true);taskMap.selectRoute('R05',false);}
+    if((id.startsWith('route-')||id.startsWith('system-'))&&course.openGuide(id))return;
     if(id==='learn'){course.home();return;}
     if(id==='glossary'){course.glossary();return;}
     if(id==='skills'){course.skills();return;}

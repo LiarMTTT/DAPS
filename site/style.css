@@ -158,7 +158,12 @@ footer{min-height:70px;border-top:1px solid #484849}
 
 .detail .try{display:inline-block;margin-left:8px;color:white}
 #choices a{grid-column:1/-1;min-height:38px;display:grid;place-items:center;border:1px solid #959793;font-size:14px;font-weight:bold}
-#choices a:hover{background:var(--ink)}
+#choices a:hover{background:var(--ink);color:var(--yellow)}
+#control-links[hidden]{display:none}
+#control-links:not([hidden]){display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:16px}
+#control-links a{display:inline-flex;align-items:center;min-height:38px;font-weight:bold;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+#control-links a:hover{color:#155e52}
+@media(min-width:761px) and (max-width:1040px){#choices a{grid-column:auto}}
 @media(max-width:760px){#choices a{font-size:12px}}
 @media(prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}

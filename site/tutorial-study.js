@@ -1666,6 +1666,11 @@ window.dapsSkillMap = [
     "切换 IK/FK 时手腕跳动，换手时道具错位。",
     "从用途选方案，在副本搭控件。已有控制架可只读试动，核对手腕、肘膝极向、跟随空间与复位。",
     [
+      "C01",
+      "C02",
+      "C03",
+      "controls-1",
+      "controls-4",
       "P11",
       "motion-1"
     ]
@@ -1701,3 +1706,440 @@ window.dapsSkillMap = [
     ]
   ]
 ];
+
+// Each lesson feeds the map, the illustrated reader, search and the glossary.
+(() => {
+  const chapters=[
+    ['controls','从扶桌起身看懂控件、重心和四肢。先选镜头需要的控制关系，再试动、切换和复位。',[
+      {
+        title:"按镜头选控件",
+        question:"做这段动作，需要哪些控件？",
+        meaning:"先找出镜头里必须贴住的点和可以自由摆动的部位。比如扶桌起身时，手掌要留在桌面，重心却要向前移。选一个内容方向，看看该先练哪些控件、用什么方案验证。",
+        visual:"切换三个动作。手扶桌时看掌根，离桌时看手臂的弧线，转头时看眼睛。图中的圆环标出当前值得先调的地方。",
+        terms:[
+          ["角色控件","Character Controls · Control Rig","动画师用来摆姿、切换跟随对象或调整表情的操作入口。可以是能抓取的形状，也可以是一项属性。"],
+          ["控制架","Animation Rig","把控件、约束、解算和变形输出组织成可操作的系统。同一套骨架能有多种控制方式。"],
+          ["变形骨","Deform Bone","网格可按权重跟随的骨骼。制作时先确认哪个控件最终会带动它。"],
+          ["动画烘焙","Bake Animation","把指定时段的求值结果记录成目标端可读的关键帧或曲线。交付前需要回读检查。"]
+        ],
+        exercise:[
+          "挑一段五秒动作，写出准备、接触和离开时各要保住的点。",
+          "用本课开头的路线表选内容方向，对照制作软件和交付端，挑一个能先试的方案。",
+          "列出首批控件，逐个写下谁操作、跟随谁、在哪一帧检查。把没有镜头用途的控件放到备选。"
+        ],
+        target:"桌沿、手掌、躯干都有明确的跟随关系，能用一次起身试出手滑、肘翻或重心不稳。",
+        advanced:"区分制作工具、解算方法、动作语义和交付规范。比如可以在 Blender 中摆姿，把动作烘焙到导出骨，再到引擎里补接触。制作端的选控面板不会自动成为运行端的交互控件。",
+        quiz:[
+          "半身对白只拍到脸和肩，先做什么？",
+          "先验证眼神、口型与头颈跟随。",
+          "先为每根脚趾加独立控件。",
+          "按镜头和交付要求确定先后顺序。镜头外的结构在需要时再扩展。"
+        ],
+        prompt:"镜头是扶桌起身后看向门口。请按动作时刻给我一张最小控件表，说明哪些能复用、哪些需要新建以及怎么验证。"
+      },
+      {
+        title:"选择面板与复位",
+        question:"按钮亮了，怎么知道选对了？",
+        meaning:"图形选择面板像一张角色地图。点左腕后，先看场景里谁被选中，再动一个允许的通道，最后看手套表面。只看到按钮高亮，还缺后两步。",
+        visual:"人物正对镜头，角色左手在画面右侧。切换选中侧、试动和复位，检查另一只手有没有跟着动。",
+        terms:[
+          ["图形选择面板","Picker · Anim Picker","把角色区域映射到控件或选择集的界面。可选单侧、整条手臂或一组表情。"],
+          ["通道","Channel","可查看或调整的属性，如手腕旋转和手指弯曲。锁定、隐藏和被驱动是不同状态。"],
+          ["镜像姿势","Mirror Pose","按角色对称关系把姿势换到另一侧。两侧局部轴可能不同，不能统一把数值取负。"],
+          ["复位","Reset Controls","按记录恢复控件约定的值。缩放通常为一，部分自定义属性有非零初值。"]
+        ],
+        exercise:[
+          "在临时副本上关闭自动打帧，记录当前帧、原选择、姿势与开关值。未知面板只读检查，不执行内嵌脚本。",
+          "先选一只手，核实实际对象和可用通道。小幅调整后看手套表面，再测试一组选择和左右镜像。",
+          "试一次局部复位，确认其他部位没变。最后还原原帧、原选择和原有姿势，核对关键帧数量。"
+        ],
+        target:"选中、能调、表面有响应、能恢复四项都有记录。无法运行的步骤单独标明。",
+        advanced:"角色的默认姿势和打开文件时的当前姿势可能不同。检查复位功能后，仍须恢复测试前的值。批量操作要先确认命名空间、左右对应和锁定范围，防止误选同场的第二个角色。",
+        quiz:[
+          "复位后手腕正确，手指却比原来更直，先比什么？",
+          "比对默认值与测试前记录的姿势。",
+          "把所有通道都设置成零。",
+          "形状、缩放、空间枚举等属性未必以零为默认值。当前姿势也可能包含表演。"
+        ],
+        prompt:"只读盘点这个角色的选择面板和通道。按选中、可调、表面响应、恢复四项列出可确认的内容和需要临时副本才能试的内容。"
+      },
+      {
+        title:"全局、重心与躯干",
+        question:"为什么弯腰时两只脚也滑走了？",
+        meaning:"先找能搬动整个角色的全局控件，再确认根节点怎样记录位移。双脚已踩稳时，单独调骨盆高度和胸腔朝向，让身体向前倾。最后看头颈是否需要保持视线。",
+        visual:"比较整体平移和重心移动。全局平移会带走整个角色。调低重心时，脚底仍留在地面的标记上。",
+        terms:[
+          ["全局控件","Global · Master","控制整套角色在场景中的摆放。不同绑定对缩放和根运动的分工可能不同。"],
+          ["根节点","Root · Root Motion","骨架或动作层级中承担整体变换的节点。交付时需约定角色前进由根运动还是外部对象负责。"],
+          ["重心控件","COG · Center of Gravity","常放在骨盆附近，用来操纵身体的重心感。位置由绑定设计决定，不能直接充当质量计算结果。"],
+          ["脊柱与躯干","Spine · Torso","让骨盆、腰、胸腔和头颈分段弯曲或反向扭转，避免所有转角都挤到一个关节。"]
+        ],
+        exercise:[
+          "在脚底做标记，整体平移再撤回，确认角色和道具各跟谁走。",
+          "把脚控件放在能保持落点的空间，降低骨盆，略微前倾胸腔，让膝盖沿脚尖方向弯曲。",
+          "保持骨盆不动，转动胸腔与头颈，再回到默认姿势。检查衣领、肩线和脚底。"
+        ],
+        target:"脚底保持在标记上，腰胸有连续弧线。回放时没有根节点与外部对象重复累加位移。",
+        advanced:"把全局位移、导出根运动和身体起伏分开记。若目标端还会驱动角色前进，先用一个步周期验证位移只应用一次。重心下降时留意膝盖剩余弯曲空间和后脚跟。",
+        quiz:[
+          "原地深蹲时，首先该尝试哪个控件？",
+          "固定双脚，调低骨盆附近的重心。",
+          "把整个角色连同双脚往下搬。",
+          "整体移动会把脚也带进地面。屈膝需要身体和脚之间的相对变化。"
+        ],
+        prompt:"请给我一组深蹲转身的对照动作，分清 Global、Root、COG 和胸腔分别该动什么，检查脚底滑动与根位移叠加。"
+      },
+      {
+        title:"IK、FK 与极向",
+        question:"手腕没动，为什么肘突然翻了？",
+        meaning:"挥手时用 FK 从肩到肘逐级旋转，自然形成弧线。撑桌时用 IK 指定手腕目标，让解算器反推关节。手腕位置相同，肘仍可以朝不同方向弯。切换时还要匹配手腕朝向和肘的弯曲平面。",
+        visual:"选择 FK 起姿，再换到匹配的 IK，比较手腕与肘。故意把极向翻到另一侧，观察手腕相同、手肘相反的两个解。",
+        terms:[
+          ["正向运动学","FK · Forward Kinematics","沿父子层级逐节旋转。转动上臂时，前臂和手会一起走。"],
+          ["反向运动学","IK · Inverse Kinematics","指定手腕或脚掌等末端的目标，由解算器计算相关关节的姿势。"],
+          ["极向","Pole Target · Pole Vector","极向目标为肘膝提供弯曲方向。目标靠近肩腕连线时，方向容易变得不稳定。"],
+          ["姿势匹配","IK/FK Snap · Match","切换前把即将接手的控件对齐当前姿势，再改变混合或切换属性。"],
+          ["足滚","Foot Roll","按脚跟、前掌和脚尖等支点依次转动脚，模拟落脚、抬跟和蹬离。"]
+        ],
+        exercise:[
+          "摆一个略屈肘的 FK 姿势，标记肩、肘、腕和掌根朝向。脚部另记脚跟、前掌和脚尖落点。",
+          "把 IK 目标对齐手腕位置与朝向，沿肘相对肩腕连线的偏离方向放极向，再切换。反向时按层级匹配 FK。",
+          "对照切换前一帧、当帧和后一帧。脚部从脚跟滚到前掌再到脚尖，检查支点是否滑动，完成后复位。"
+        ],
+        target:"双向切换后腕和掌根不跳，肘膝不翻。足滚各段的支点与接触时刻相符。",
+        advanced:"把肘投影到肩腕连线上，从投影点指向肘就是弯曲方向的参考。完全伸直时这个向量接近零，应沿用上一次可靠方向或预设弯曲面。实做还要核对骨轴、目标偏移、扭转和缩放。",
+        quiz:[
+          "IK 匹配后手掌还在桌上，但手肘穿进胸腔，先查什么？",
+          "检查极向、骨轴和原有弯曲平面。",
+          "加大掌根的蒙皮权重。",
+          "末端位置无法唯一确定弯曲方向，权重也不能替代关节解算。"
+        ],
+        prompt:"请逐步讲解这条手臂如何双向匹配 IK 和 FK，把手腕位置、朝向、极向、伸直退化和切换前后帧分开检查。"
+      },
+      {
+        title:"切换跟随空间",
+        question:"从跟随身体换到扶桌，怎样不跳？",
+        meaning:"空间决定控件跟着谁走。走路时手可以跟胸腔，扶桌时手应跟桌面。切换的瞬间先保住手掌在场景里的位置和朝向，然后让新的跟随对象接手。",
+        visual:"三种状态共用同一张桌子。直接沿用旧的局部值会让手跳开。补偿后再移动身体，看掌根是否还在原处。",
+        terms:[
+          ["空间切换","Space Switching","在世界、胸腔或道具等参考对象之间改变控件的跟随关系。"],
+          ["世界变换","World Transform","从场景统一坐标系观察的物体位置、朝向和缩放。"],
+          ["局部变换","Local Transform","相对于父级或参考空间表示的变换。换父级后，相同的局部值通常对应另一个世界姿势。"],
+          ["偏移补偿","Maintain Offset · Compensation","按新空间反算能保住原世界姿势的偏移，再处理切换帧和后续跟随。"]
+        ],
+        exercise:[
+          "在胸腔空间摆好手，记录掌根世界位置和朝向，标出桌沿接触点。",
+          "切到桌面空间，用匹配功能保持原世界姿势。先让胸腔移动，再单独移动桌子。",
+          "切回胸腔，前后逐帧看掌根和手指。移除试动前核对有无额外的父级或约束重复带动。"
+        ],
+        target:"切换瞬间手掌连续。之后只跟新指定的对象，切回后仍能恢复。",
+        advanced:"用列向量并忽略其他变换层时，新局部矩阵等于新父级世界矩阵的逆乘以原世界矩阵。实际绑定还要考虑父级逆矩阵、附加偏移、约束和非均匀缩放。先用一个只有平移的例子验证方向。",
+        quiz:[
+          "手原来在世界坐标 70，新父级在 50。只考虑同轴平移，局部值应为多少？",
+          "20",
+          "70",
+          "50 + 20 = 70。直接使用 70 会把手带到世界坐标 120。"
+        ],
+        prompt:"请用手扶桌的例子说明换空间时怎样补偿世界姿势，列出多余父级、非均匀缩放、相邻帧与切回测试。"
+      },
+      {
+        title:"全身 IK 与多点接触",
+        question:"双脚要站稳，手还能够到多远？",
+        meaning:"一只手够高处的把手，腿、骨盆和胸腔都可能参与。全身 IK 可以同时考虑多个目标。先说清哪些接触要尽量保持，再决定允许身体哪里动、哪里弯。",
+        visual:"把目标往外移动。示意图先让手臂伸展，再让躯干配合。超出这组限制后，红色虚线显示还差多少。",
+        terms:[
+          ["全身反向运动学","Full Body IK · FBIK","让多条关节链围绕多个目标协同求解。不同工具对刚度、根行为与约束的定义各有区别。"],
+          ["效应器","Effector","为手脚等部位提供目标位置、朝向和影响程度的解算输入。"],
+          ["关节限制","Joint Limits","允许的关节运动范围。解算器可能另有首选弯曲方向和刚度设置。"],
+          ["接触误差","Contact Error · Residual","求解后实际接触点与目标之间剩下的位置或角度差。应按项目单位和镜头要求记录。"]
+        ],
+        exercise:[
+          "给双脚和抓握点做标记，先让单臂伸手，记下不用身体帮忙时能达到的范围。",
+          "逐步允许胸腔、骨盆和膝盖参与，比较手部误差与两只脚的滑动量。",
+          "把目标移到明显够不到的地方，观察是否拉长骨段、翻膝或丢失支撑。恢复目标后再检查。"
+        ],
+        target:"能区分可达、需要躯干配合和仍不可达三种情况。超程时说得清牺牲了哪个目标。",
+        advanced:"单链的长度和只能给出理想伸展上界。关节限位、肩部姿态和碰撞都会缩小可达区域。全身求解要同时看位置、朝向、支撑与身体轮廓。图中只演示固定足点和有限躯干侧倾的平面例子。",
+        quiz:[
+          "双脚必须固定，手的目标又超过可达距离，先交回什么？",
+          "记录差距和关节限制，建议挪目标或安排迈步。",
+          "把两只脚挪走并只报告手已够到。",
+          "改变支撑条件会改变镜头含义，需要同时说明各接触目标的结果。"
+        ],
+        prompt:"我有双脚踩稳、右手够把手的镜头。请设计单链与全身 IK 对照，给出可达、超程及恢复三组测试与观察点。"
+      }
+    ]],
+    ['posing','从握杯、递物和近景对白，到长尾与衣袖。用接触点、视线和表面轮廓检查每次操作。',[
+      {
+        title:"手指与掌型",
+        question:"握住杯子时，哪根手指先碰到杯壁？",
+        meaning:"握杯时四指绕着杯身弯曲，拇指从另一侧对握。先把手掌摆到合适的位置，再用联动控件收拢四指，最后逐节调整指尖。手掌位置错了，单靠弯指很难补救。",
+        visual:"图里用一根手指的三个骨段侧看握杯。缓慢增加弯曲量，观察指尖何时接触，什么时候会穿进杯壁。",
+        terms:[
+          ["手指控制","Finger Rig","控制掌骨、拇指和各指节的系统，通常同时提供联动与逐节调整。"],
+          ["弯指联动","Curl","将一个输入分配到多个指节或手指。不同指节的转角和先后可以不同。"],
+          ["展指","Spread · Splay","让手指在掌面方向分开或靠拢。它和弯指使用的方向不同。"],
+          ["拇指对掌","Thumb Opposition","让拇指转向其他手指以形成对握，通常需要调整拇指根部朝向。"]
+        ],
+        exercise:[
+          "摊开手，单独调一根食指，确认指根、中节和末节的弯曲轴。",
+          "用半握、全握两档对着杯身检查，加入拇指对掌。将手掌转到侧面看接触。",
+          "在半握上单独伸直食指，再松开联动并复位。检查分开的手指有没有互相带动。"
+        ],
+        target:"各指可以分别调整。握杯时指腹贴住杯壁，指尖没有穿入，松手后恢复原掌型。",
+        advanced:"分开记录联动值、逐节偏移和最终指尖位置。若半握已穿透，先查掌位、杯径和通道叠加，避免为了一个角度破坏全手默认姿势。左右手还要各测一次拇指方向。",
+        quiz:[
+          "握拳正常，半握时食指陷进杯里，下一步做什么？",
+          "在半握值检查杯径、掌位和逐节偏移。",
+          "只保留全握时的正面截图。",
+          "联动的中间过程也会出现在镜头里，侧面更容易发现穿透。"
+        ],
+        prompt:"我想让同一只手完成握杯、指向和松开，请列出需要的手指联动和逐节控制，并检查拇指对握与指尖接触。"
+      },
+      {
+        title:"道具与双手交接",
+        question:"两只手都抓着道具，究竟谁带谁？",
+        meaning:"右手递给左手时，先让右手带动道具，左手去跟道具上的握点。换手那一帧先对齐，再让左手接管。右手放开后要能独立移走。",
+        visual:"沿箭头读驱动方向。比较右手持有、换手和左手持有，再试一次循环依赖，看看哪里出现了相互追赶。",
+        terms:[
+          ["道具控制","Prop Rig","定义道具自身的移动、握点、开合和交接关系。道具也可以作为独立的主导对象。"],
+          ["握点","Grip Socket","记录手掌相对道具的位置与朝向。主手、副手可各有一个握点。"],
+          ["循环依赖","Dependency Cycle","一条驱动路径绕回自身，导致输入依赖自己的输出。设计时要能画出清晰的求值方向。"]
+        ],
+        exercise:[
+          "为道具画两个握点，先让右手带动道具。左手 IK 跟随副握点，核对手掌朝向。",
+          "记录道具和双手的世界姿势。先解除左手对握点的依赖，匹配左手，换主导关系时补偿道具偏移。",
+          "让旧主手独立离开，再反向交接。逐帧查看道具标记、两手指腹和约束权重。"
+        ],
+        target:"交接当帧道具位置与朝向连续，放开的旧手不会再带走道具。没有闭合的驱动路径。",
+        advanced:"双手持长杆也可以让道具独立运动，双手分别读握点。方案取决于谁需要主导镜头。切换时要保留两只手的偏移，并检查父级缩放和插值，避免两条路径重复叠加。",
+        quiz:[
+          "左手要接管道具，却仍由道具的握点驱动，先做什么？",
+          "保留左手的世界姿势，解除原跟随，再换主导关系。",
+          "同时让左手和道具完全跟随对方。",
+          "相互依赖会让求值顺序不清。先把新主手变成独立输入。"
+        ],
+        prompt:"请画出递物前、换手当帧和放手后的驱动关系，说明怎样保存道具朝向、消除循环并复查旧手释放。"
+      },
+      {
+        title:"面部、口型与面捕",
+        question:"为什么眨左眼时，嘴角也跟着动？",
+        meaning:"先将角色恢复中性，单独测试一侧眨眼。面部动作可以由控制骨、形态键或组合驱动完成。接入面捕后，还要核对采集信号、左右命名、映射曲线和最终脸部形状。",
+        visual:"正面图以角色自身为准。先单眨，再张嘴，最后把两个输入合起来。错误映射会让另一侧眼睛或嘴角出现多余运动。",
+        terms:[
+          ["面部控制","Facial Rig","把眉眼、颊部、唇和下颌组织为能单独调整又能组合的表演入口。"],
+          ["面部动作编码","FACS · Facial Action Coding System","用动作单元 AU 描述可观察的面部动作，便于分析表演和沟通。"],
+          ["面捕系数","ARKit BlendShapes · ARFaceAnchor","设备输出的面部通道值，例如 eyeBlinkLeft。需要映射到角色实际拥有的目标。"],
+          ["面部描述标准","MetaHuman Facial Description Standard","约定目标面部通道的动作语义，例如 eyeBlinkL。映射前仍需核对动作、左右和范围。"],
+          ["视素","Viseme","话音在口唇和下颌上呈现的可见口型。相邻发音可以共享口型并连续过渡。"]
+        ],
+        exercise:[
+          "取中性脸，单独试角色左眨、右眨和张嘴。分清角色左右与镜像预览。",
+          "记录输入名、目标名、中性值和范围。用低、中、高三档检查眼皮、嘴角和下颌。",
+          "叠加眨眼、微笑与张嘴，再清空输入。对比中性脸，检查牙齿、上下唇和未参与的一侧。"
+        ],
+        target:"单侧动作落在正确的一侧，叠加时没有额外闭眼或嘴角拉扯，输入归中后表情恢复。",
+        advanced:"FACS 可用于描述参考表演，ARKit 可提供采集输入，MetaHuman 标准可用于理解目标通道。三者没有普遍适用的一对一换算。先测中性漂移，再核左右与增益。自动眨眼与实时追踪还要约定谁优先。",
+        quiz:[
+          "只有眼睛的采集系数，角色缺少闭眼形状，能直接闭眼吗？",
+          "需先补能闭眼的目标或驱动，再建立映射。",
+          "改成目标通道的名字就能闭眼。",
+          "输入需要能产生对应形变的输出。命名一致也要逐项试动。"
+        ],
+        prompt:"请把单侧眨眼和对白口型拆成动作描述、面捕输入、目标通道和表面检查，设计单侧、中间值、组合与复位测试。"
+      },
+      {
+        title:"视线与头颈跟随",
+        question:"角色回头时，眼睛要一直盯着哪里？",
+        meaning:"让双眼看向同一个目标，再让头和颈分担转动。近处目标会让双眼向内收，远处目标的两条视线更接近平行。先在中等距离调好，再处理近处和侧面的极限。",
+        visual:"这是从头顶往下看的示意图。把目标移向一侧，比较两只眼的朝向。超出眼球可转范围后，看哪只眼先偏离目标。",
+        terms:[
+          ["注视目标","Look At · Aim Target","让眼球或头部的指定轴朝向空间中的一点。需先确认每只眼的本地前向轴。"],
+          ["会聚","Vergence · Convergence","看近处目标时两眼视轴向内转动。左右眼出发点不同，通常需要分别计算方向。"],
+          ["头部跟随","Head Follow","分配头颈随视线目标转动的程度，让眼睛保留一部分相对头部的转角。"]
+        ],
+        exercise:[
+          "先看正前方，核对双眼前向轴和瞳孔位置。单独移动左、右眼，确认没有镜像错误。",
+          "把注视目标移到近、中、远三处，再横向扫过角色左右。查看虹膜、眼白和上眼睑。",
+          "逐步让头颈跟随，在视线极限试一次眨眼。把目标复位，检查颈部、眼皮和双眼。"
+        ],
+        target:"中间区域两眼能看向目标，极端位置不翻转或过度内收，眨眼叠加后仍能恢复视线。",
+        advanced:"用目标减去各眼中心得到独立方向，再转到各自父空间。靠近眼球中心时方向可能不可靠，要保留稳定朝向。眼球角度限制按角色造型和镜头制定，图中的限制只为演示。",
+        quiz:[
+          "看远处正常，看近处却像在看目标后面，先查什么？",
+          "检查两眼是否用了各自的眼球中心。",
+          "把两个眼球设成永远相同的旋转值。",
+          "平行视线无法在近处交会。还要确认目标距离是否适合角色。"
+        ],
+        prompt:"请为近景回头镜头设计双眼注视与头颈跟随测试，检查左右轴、目标距离、极限、眨眼和复位。"
+      },
+      {
+        title:"长链与附属控件",
+        question:"尾巴能沿弧线走，为什么辫子还会扭？",
+        meaning:"长尾、辫子和触须可以用少数曲线控件带动许多骨段。弧线决定链往哪儿走，骨段绕自身的转动还会影响表面朝向。头发、衣摆和饰品也常要保留手动修形入口。",
+        visual:"移动曲线中段。浅线表示参考路径，圆点表示各段采样位置，短线表示朝向。看弧线改变后段间距离如何变化。",
+        terms:[
+          ["样条反向运动学","Spline IK","用一条曲线引导连续骨链。曲线采样、骨段长度和朝向规则会共同影响最终形状。"],
+          ["附属控件","Secondary Controls","给发束、衣摆、尾巴或挂件保留的额外操作入口，可用于主动作之后的局部修正。"],
+          ["弧长","Arc Length","沿曲线量得的长度。按相同参数间隔取点，点之间的实际距离可能不同。"]
+        ],
+        exercise:[
+          "在副本中先选一条链，记录根、中、末端位置与总长。分清哪些部分手调，哪些由物理驱动。",
+          "固定根部，分别改变曲线中段和末端，在骨段侧面放方向标记。检查拉伸、折角和突然反转。",
+          "动骨全开并保留原配置。对照同一帧的手调输入、逐链解算、骨骼回写和最终表面。再恢复起始状态。"
+        ],
+        target:"链条跟随弧线，根部接缝稳定，长度变化符合约定。扭转和二次运动的来源可以分别复查。",
+        advanced:"图中等参数采样仅演示路径。实际项目要指定长度保持或拉伸策略，并规定沿切线的扭转参考。衣摆等宽片还要检查两侧边缘。物理和手动偏移应分层，避免两套系统同时覆盖最终值。",
+        quiz:[
+          "尾链中心线很平滑，表面的条纹却突然翻面，先看什么？",
+          "看每段朝向、扭转参考与接缝。",
+          "只增加曲线控制点数量。",
+          "同一条中心线可以有多种截面朝向，增加控制点无法保证扭转连续。"
+        ],
+        prompt:"请用一根辫子的副本讲解样条 IK、长度和扭转检查，保持动骨全开和原配置，说明如何同帧核对手调、解算、回写和最终网格。"
+      },
+      {
+        title:"柔性、扭转与微调",
+        question:"前臂拧成一股绳，该改哪里？",
+        meaning:"一根前臂从肘到腕逐渐旋转，比把全部转角压在手腕一圈更容易保持轮廓。柔性骨、带面、扭转分配和局部微调各有用途。先找到问题出在弧线、朝向还是网格。",
+        visual:"比较集中扭转和分段扭转。彩色边线代表带面的两侧，横线代表截面。最后调中段，观察端点是否仍在原处。",
+        terms:[
+          ["柔性骨","Bendy Bones · B-Bones","把骨骼分成多段，通过手柄、曲率和扭转等参数控制连续弯曲。"],
+          ["带面绑定","Ribbon Rig","沿有宽度的曲面布置附着点，从表面取得位置和方向，再驱动对应部位。"],
+          ["扭转分配","Twist","把绕肢体长轴的旋转分给多个位置，减少单一截面承受的转角。"],
+          ["局部微调","Tweak","在主动作上叠加小范围塑形，常用于手肘、膝盖、衣袖或卡通弧线。"]
+        ],
+        exercise:[
+          "在肘、前臂中段和腕部标两条边线。先只转腕，记录接缝、截面宽度和总转角。",
+          "按需求选柔性骨或带面，再逐段分配扭转。对照相同角度下条纹是否折回或过度挤压。",
+          "用中段微调修轮廓，保持腕部接触点不动。测试反向旋转、弯肘叠加和回零，再检查烘焙输出。"
+        ],
+        target:"腕端朝向仍正确，中段过渡连续。局部微调可撤回，袖口没有明显塌陷或反转。",
+        advanced:"观察内部骨段和最终网格两层。分段旋转正确时，塌陷也可能来自权重或蒙皮算法。带面要另查表面法线和附着方向。图中带宽变化为截面投影，不能单凭投影推断实际体积。",
+        quiz:[
+          "条纹只在腕部一圈骤然旋转，先比较哪两项？",
+          "各段转角与同位置的蒙皮权重。",
+          "灯光颜色与背景亮度。",
+          "先分辨转角集中在解算层，还是被过于集中的权重传给网格。"
+        ],
+        prompt:"请比较柔性骨和带面在前臂的适用条件，给出扭转分配、微调、蒙皮表面、复位和导出检查。"
+      }
+    ]]
+  ];
+  for(const [id,intro,rows] of chapters){
+    const lessons=rows.map(({title,question,meaning,terms,visual,exercise,target,advanced,quiz,prompt},i)=>{
+      window.dapsStudy[id+'-'+(i+1)]={question,meaning,terms,visual,exercise,target,advanced,quiz};
+      return [title,meaning,exercise[0],target,prompt];
+    });
+    window.dapsLessons.push({id,intro,lessons});
+  }
+  const words={
+    C01:'角色控件 控制架 重心控件 全身反向运动学',
+    C02:'正向运动学 反向运动学 极向 空间切换',
+    C03:'图形选择面板 姿势匹配 接触误差 复位'
+  };
+  Object.assign(window.dapsConcepts,words);
+  const terms=chapters.flatMap(([, ,rows])=>rows.flatMap(r=>r.terms));
+  for(const [id,list] of Object.entries(words)){
+    for(const name of list.split(' '))window.dapsTerms.push([...terms.find(([zh])=>zh===name),id]);
+  }
+})();
+// A public reading guide. These references describe tools and interfaces, not installed dependencies.
+window.dapsControlGuide={
+  controls:{
+    root:["全局与重心","controls-3"],
+    torso:["脊柱与躯干","controls-3"],
+    limb:["IK / FK 与足滚","controls-4"],
+    space:["空间切换","controls-5"],
+    finger:["手指与掌型","posing-1"],
+    face:["面部与口型","posing-3"],
+    full:["全身 IK","controls-6"],
+    spline:["样条 IK","posing-5"],
+    flex:["柔性骨与带面","posing-6"],
+    twist:["扭转与微调","posing-6"],
+    look:["视线与头颈","posing-4"],
+    extra:["附属控件","posing-5"],
+    prop:["持物与交接","posing-2"],
+    picker:["选择面板","controls-2"]
+  },
+  goals:{
+    acting:{"name":"剧情短片","brief":"角色扶桌起身，松手后回头看向门口。","flow":"先定重心与胸腰 → 接触时用 IK → 离桌后用 FK 摆臂 → 补眼神。","check":"看掌根是否滑动、手肘是否翻转。回头时检查颈侧轮廓，前后各看一帧。","controls":["root","torso","limb","look"],"extra":["space","face","finger","picker","twist"],"choices":{"rigify":"从 Blender 起步，保留元骨架，快速试手脚和头颈。","blender":"已有可用绑定时，沿用原控制层，只补缺口。","advanced":"Maya 项目需要身体和脸部一起迭代时选。","mgear":"多角色共用一套手感与选控面板时选。"}},
+    game:{"name":"游戏与过场","brief":"角色跑上台阶，抓住门把手并开门。","flow":"核对根节点、比例与全部动骨 → 按约定烘焙骨与曲线 → 按需在引擎补接触 → 回放实机关卡。","check":"重新导入后核对帧率和根节点轨迹。观察脚底是否滑动、手掌是否贴合，检查扭转和缩放。","controls":["root","limb","twist","space"],"extra":["full","prop","look","finger"],"choices":{"arp":"Blender 制作，主要交付可导入的游戏动作。","ue":"目标在 Unreal，需要门把手、坡地或过场动态调整。","advanced":"Maya 制作角色时，先核导出与目标骨表。"}},
+    mocap:{"name":"身体动捕","brief":"把同一段走路和拿物动作交给不同身高的角色。","flow":"对齐参考姿势并核对骨长 → 迁移动作 → 固定支撑脚和抓握手 → 烘焙后回放。","check":"让高矮不同的角色走过同一段路，拿起同一道具。对比步长、脚底滑动、髋部高度和手掌落点。","controls":["root","torso","limb","full"],"extra":["space","prop","finger"],"choices":{"hik":"人形跨比例重定向和接触修正优先看。","biped":"已有 BIP 动作库时保留原管线并分层清理。","ue":"在 Unreal 端继续修脚底和握点。重定向环节单独配置。"}},
+    avatar:{"name":"虚拟形象与直播","brief":"一边说话眨眼，一边用手势切换表情。","flow":"检查人形骨架与视点 → 绑定口型和双眼 → 排好手势、眨眼与面捕的优先级 → 实机回放。","check":"边说话边转头和眨眼。追踪中断后看表情能否恢复中性，再观察发饰等部件的运动。","controls":["root","face","look","finger"],"extra":["limb","extra","picker"],"choices":{"vrm":"交付可移植模型时按 VRM 表情覆盖规则验证。","vrchat":"交付社交平台形象时按客户端的追踪和头像要求验证。","arkit":"有兼容采集端时提供输入，目标端仍需映射。"}},
+    portrait:{"name":"表演与对白","brief":"特写里做出单侧挑眉、微笑和一段清晰对白。","flow":"按面部区域拆分动作 → 测中性与单侧 → 组合下颌、嘴角和视线 → 对照镜头检查。","check":"先单独闭眼、闭唇、张嘴，再把动作叠起来。检查眼皮、牙齿和嘴唇有没有穿插。","controls":["face","look","torso"],"extra":["picker"],"choices":{"facs":"先让导演和动画师对动作含义达成一致。","advanced":"Maya 中要建面板、骨骼与表情目标联动时选。","metahuman":"项目接受 MetaHuman 通道时用作目标字典。","blender":"接手现成骨与形态键时，逐个查驱动与极限。"}},
+    capture:{"name":"实时面捕","brief":"把真人的单眼眨眼、张口和微笑转到虚拟角色。","flow":"采集系数 → 中性校准 → 语义与左右映射 → 组合限幅 → 目标回放。","check":"先确认 eyeBlinkLeft 对应角色左眼，再试映射到 eyeBlinkL。测对侧串动、掉帧和延迟。","controls":["face","look"],"extra":["torso","picker"],"choices":{"arkit":"设备可输出这些系数时，用它做采集入口。","metahuman":"目标为 MetaHuman 时，对照动作描述和目标曲线。","facs":"复核动作语义时使用，保留强度和时间差异。","advanced":"目标是一套 Maya 绑定时，用其面部流程接通目标。"}},
+    prop:{"name":"双手持物与交接","brief":"双手持一件道具，换到另一只手，最后放回桌面。","flow":"确定主手 → 标出握点 → 对齐副手 → 保持道具姿势换手 → 移开原来的手。","check":"沿主手、道具、副手检查驱动方向。换手前后各看一帧，确认道具没跳、指尖没穿进去。","controls":["prop","space","limb","finger"],"extra":["root","full","twist"],"choices":{"blender":"已有 IK 手时，先用临时握点验证单向依赖。","ue":"需要运行时交互或过场换空间时用。","mgear":"团队需要复用武器组件、握姿和选控布局时考虑。"}},
+    contact:{"name":"攀爬与接触","brief":"双脚踩稳台阶，双手去够高处的扶手。","flow":"先试单臂能伸多远 → 加入髋部和胸腔 → 调整效应器权重 → 再试手够不到的目标。","check":"分别看脚底和掌根的位置、角度与滑动量。够不到时，试着调整支点、道具位置或动作。","controls":["full","root","torso","limb"],"extra":["space","prop","finger"],"choices":{"ue":"Unreal 项目用 Control Rig 的 FBIK 节点协调多目标。","hik":"在 Maya 或 MotionBuilder 的人形动作上测试固定与触达。"}},
+    creature:{"name":"长尾与多足角色","brief":"多足角色转身时稳定落脚，让尾巴沿路径绕开障碍。","flow":"先做一条腿和一条尾巴 → 检查长度与扭转 → 按组扩展 → 加局部微调。","check":"抬脚换支撑，再让尾巴绕一个急弯。看中间的骨段是否翻转、穿插，最后检查复位。","controls":["root","limb","spline","extra"],"extra":["flex","twist","picker"],"choices":{"cat":"3ds Max 里优先试多足骨架与步态层。","maya":"Maya 里用样条 IK 管长链方向与扭转。","blender":"Blender 原生曲线与链控可做独立样例。","advanced":"已有合适的动物模板时先试比例与关节落点。"}},
+    stylized:{"name":"卡通变形与附属","brief":"角色翻掌、压弯手臂，发辫与衣摆做夸张弧线。","flow":"选中心弧或带面 → 分配扭转 → 局部塑形 → 动骨全开，核对手调与回写。","check":"保持两端不动，量中段和实际表面。导出不支持时改用分段骨或经确认的烘焙结果。","controls":["flex","twist","extra"],"extra":["spline","torso","limb"],"choices":{"blender":"需要 B-Bone 弧度、曲线或双轨控制时先试原生组件。","maya":"需要有参数的带状曲面与附着方向时先看曲面路线。","rigify":"已有生成架先查 Tweak、分段骨和自定义控制。"}},
+    team:{"name":"系列角色与团队","brief":"同场多角色共享操作习惯，单独换装或升级绑定。","flow":"约定共用控件 → 完成首个角色 → 用同一套规则重建第二个角色 → 复查老动作和面板。","check":"同时载入两名角色。选中其中一人的左手，检查会不会误选另一人，再看重建后按钮和默认值是否保留。","controls":["picker","root","limb"],"extra":["face","finger","space","torso"],"choices":{"mgear":"团队需要模块化构建和图形选择器时优先看。","advanced":"以模板和身体、面部重建为主时选。","rigify":"Blender 项目保留元骨架和重生成约定。","blender":"只缺选控层时，先用现有集合或独立 Picker。"}},
+    repair:{"name":"接手已有绑定","brief":"控件难选、拖不动，或切 IK/FK 时手突然跳开。","flow":"只读盘点 → 查选择与锁定 → 逐个试动 → 观察骨骼与网格 → 恢复原姿和原帧。","check":"分别记录能否选中、驱动、保持姿势和复位。只检查时不插帧、不保存。","controls":["picker","limb","space"],"extra":["face","look","twist","root","torso","finger","extra"],"choices":{"blender":"在独立副本上追查控件、驱动与网格响应。","rigify":"确认是生成架后，检查集合、开关和原生匹配。","arp":"确认生成器后，对照属性范围、扭转与导出层。"}}
+  },
+  systems:{
+    rigify:{"name":"Rigify","host":"Blender","use":"个人短片、教学与需要反复调整比例的人形角色。","steps":"对齐元骨架 → 生成控制架 → 分组显示手脚 IK、FK 和细调。","test":"先匹配再切换。核对腕肘、脚跟、颈部和分段骨，重生成后复查自定义项。","limit":"生成架、元骨架和导出骨各管一层。改生成结果前确认如何保留。","type":"绑定方案","sources":["rigify","rigtypes"]},
+    arp:{"name":"Auto-Rig Pro · ARP","host":"Blender","use":"将制作架上的动画交给游戏团队，或接手已有 ARP 风格资产。","steps":"确认 IK 开关与掌指属性 → 隔离扭转和拉伸 → 为目标骨架烘焙。","test":"在目标软件重新导入，核对帧率、根节点轨迹、手指、扭转骨和脚底滑动。","limit":"c_ 前缀只作线索。先核生成器、版本、导出预设及目标端支持的比例动画。","type":"绑定方案","sources":["arp","export"]},
+    mgear:{"name":"mGear Shifter + Anim Picker","host":"Maya","use":"系列角色、多人分工、共享控制命名与选择面板。","steps":"组合 Shifter 组件 → 构建控制层 → 绑定选择器并测试重建。","test":"同场放两名角色。选左手只命中当前角色，重建后旧动画和按钮仍有目标。","limit":"选控面板不能替代解算。接手布局先审自定义命令和脚本。","type":"绑定方案","sources":["mgear","picker"]},
+    ue:{"name":"UE Control Rig","host":"Unreal Engine","use":"游戏中临场修正、过场动画、角色贴地和交互抓取。","steps":"用正向求解让控件驱动骨架。要把骨骼动画烘焙回控件时配置反向求解，多点接触可加 FBIK 节点。","test":"在 Sequencer 和目标环境各回放一次。对比切换空间前后的根节点补偿和接触点滑动。","limit":"Control Rig 是框架，FBIK 是可选解算器。动画曲线回烘需单测反向路径。","type":"引擎框架","sources":["ue","fbik","space"]},
+    advanced:{"name":"AdvancedSkeleton","host":"Maya","use":"同一角色需要身体、复杂面部和多轮比例调整。","steps":"先试身体模板 → 构建身体 → 根据资产选面部方案 → 在副本试重建。","test":"抽测弯肘、闭眼、张口和口角。重建前后核权重、额外约束和自定义项。","limit":"身体模板通过不能证明脸部适配。现有通道、拟合与重建保留项要单独确认。","type":"绑定方案","sources":["as","build","asface","asarkit"]},
+    hik:{"name":"Autodesk HumanIK","host":"Maya · MotionBuilder","use":"跨身高人形角色动捕迁移、全身接触修正与局部补帧。","steps":"映射人体关节 → 选择动作源 → 调整触达与固定 → 必要时烘焙到控制架。","test":"让腿长不同的角色各走一步，抓住同一把手。量脚底滑动、手到把手的距离、髋高和根节点轨迹。","limit":"先解决关节映射和源姿误差。面部、非人长链和道具约束另设控制层。","type":"全身解算","sources":["hik","hikopts"]},
+    cat:{"name":"3ds Max CAT","host":"3ds Max","use":"多足、异形比例、循环步态与分层动作调整。","steps":"搭建 CATRig → 验各肢体 FK / IK → 试 CATMotion 步态与层叠加。","test":"改变路径和步幅。逐脚核接地、骨盆摆动与烘焙后的额外骨。","limit":"先确认项目使用 CAT。既有 Biped 动画须另做转换验证。","type":"绑定方案","sources":["cat"]},
+    biped:{"name":"3ds Max Biped","host":"3ds Max","use":"已有 Biped / BIP 库的人形角色、脚步动作和动捕修层。","steps":"在 Figure 模式检查体形 → 选择脚步或自由关键帧方式 → 分层修正姿势。","test":"保留原动作，对比脚步、手部固定、重心轨迹和合层结果。","limit":"与 CAT 分属独立系统。先核旧动作库的依赖再决定是否迁移。","type":"绑定方案","sources":["biped","layers"]},
+    facs:{"name":"FACS","host":"动作编码","use":"导演、动画师和面部绑定师约定可观察的局部动作。","steps":"从动作外观拆分 AU → 选角色能实现的目标 → 对照组合表演。","test":"以眨眼为例，核双侧闭合与重开。把左右不对称留在审核表。","limit":"AU 描述可观察动作，不能直接当作情绪标签、控制骨名称或连续驱动值。","type":"动作编码","sources":["facs","mhblink"]},
+    arkit:{"name":"ARKit BlendShapes","host":"Apple · ARFaceAnchor","use":"设备面捕输入、实时驱动和采集回放。","steps":"采中性和单侧极值 → 校左右、偏置、增益 → 分配到形态键或骨。","test":"单侧眨眼、张口微笑，再中断并恢复追踪。检查延迟、抖动、通道越界和复位。","limit":"系数是输入。角色没有目标形状时先补目标。设备、镜像预览和角色左右分别核对。","type":"采集输入","sources":["arkit","blink"]},
+    metahuman:{"name":"MetaHuman Facial Description Standard","host":"Epic · MetaHuman","use":"约定高精度面部通道语义，交接表演数据或对齐目标角色。","steps":"按动作外观配对 → 区分左右与组合条件 → 生成目标曲线映射。","test":"分别测试 eyeBlinkL 与 jawOpen。检查眼睑、下颌、牙齿和唇缝，标出缺少对应目标的通道。","limit":"描述标准本身不会采集、生成绑定或保证源与目标一一对应。","type":"通道语义","sources":["mh","mhblink","mhjaw"]},
+    blender:{"name":"Blender 原生控件","host":"Blender","use":"保留已有架、独立修一处控件、试柔性链或制作选控面板。","steps":"先查原控制链 → 只补缺的手柄或约束 → 对照原姿与新输入。","test":"重开测试自定义外形、隐藏组、锁、驱动、内部骨段和变形。","limit":"脚本依赖缺失时记录未测项。复杂全身接触另选解算器，导出前另验烘焙。","type":"软件原生","sources":["pose","blspline","bbone","track"]},
+    maya:{"name":"Maya 原生控件","host":"Autodesk Maya","use":"样条扭转、表面附着和定制的非标准角色。","steps":"选择样条 IK 或表面附着 → 分开位置、切线和法线 → 接变形关节。","test":"拉伸、弯折、扭转，查端点、法线翻向、接缝和双重变换。","limit":"样条控制路径，带面还要提供截面朝向。附着点要单独检查法线与扭转。","type":"软件原生","sources":["spline","ribbon"]},
+    vrm:{"name":"VRM 1.0","host":"VRM","use":"可移植虚拟形象的表情、眨眼、注视和口型交付。","steps":"建立输出映射 → 明确眨眼、口型与注视覆盖关系 → 目标端回放。","test":"叠加喜悦、闭眼与元音，检查优先级、左右和中性恢复。","limit":"制作面板留在源工程。运行时的骨和表情行为需在实际播放器复核。","type":"运行与交付","sources":["vrm"]},
+    vrchat:{"name":"VRChat Avatars","host":"Unity · VRChat","use":"社交虚拟形象、游戏内口型、眼神和追踪适配。","steps":"核骨架与视点 → 选择表情输入 → 设定追踪、动画和参数的写入权。","test":"在客户端复核转头、说话、手势表情叠加与停止追踪后的恢复。","limit":"不要把 Blender 可选控件计入客户端能力。运行时约束与物理另验。","type":"运行与交付","sources":["vrc","vrcface"]}
+  },
+  sources:{
+    rigify:["Rigify · Generated Rig Features","https://docs.blender.org/manual/en/4.5/addons/rigging/rigify/rig_features.html"],
+    rigtypes:["Rigify · Limbs","https://docs.blender.org/manual/en/4.5/addons/rigging/rigify/rig_types/limbs.html"],
+    arp:["Auto-Rig Pro · Rig properties","https://www.lucky3d.fr/auto-rig-pro/doc/rig_behaviour_doc.html"],
+    export:["Auto-Rig Pro · Game Engine Export","https://www.lucky3d.fr/auto-rig-pro/doc/ge_export_doc.html"],
+    mgear:["mGear · Shifter Quick Start","https://mgear4.readthedocs.io/en/master/quickStart.html"],
+    picker:["mGear · Anim Picker","https://mgear4.readthedocs.io/en/master/animPickerUserDocumentation.html"],
+    pose:["Blender · Pose selection","https://docs.blender.org/manual/en/4.5/animation/armatures/posing/selecting.html"],
+    ue:["Unreal · Solve directions","https://dev.epicgames.com/documentation/unreal-engine/control-rig-forwards-solve-and-backwards-solve-in-unreal-engine"],
+    fbik:["Unreal · Full-Body IK","https://dev.epicgames.com/documentation/unreal-engine/control-rig-full-body-ik-in-unreal-engine"],
+    space:["Unreal · Space switching","https://dev.epicgames.com/documentation/en-us/unreal-engine/re-parent-control-rig-controls-in-real-time-in-unreal-engine"],
+    as:["AdvancedSkeleton · Fit Skeletons","https://www.animationstudios.com.au/help/asFitSkeletons.html"],
+    build:["AdvancedSkeleton · Build & rebuild","https://animationstudios.com.au/help/asBuildRig.html"],
+    asface:["AdvancedSkeleton · Face rig type","https://animationstudios.com.au/help/facePreRigType.html"],
+    asarkit:["AdvancedSkeleton · ARKit","https://www.animationstudios.com.au/help/facePreARKit.html"],
+    hik:["Autodesk · HumanIK","https://help.autodesk.com/cloudhelp/2025/ENU/Maya-CharacterAnimation/files/GUID-EDBDA3DB-4715-40EF-9ADF-412F78BFF98E.htm"],
+    hikopts:["HumanIK · Retarget Specific","https://help.autodesk.com/view/MAYAUL/2026/ENU/?guid=GUID-EB2A8BB0-801E-4251-8C4C-09986049CCBB"],
+    cat:["Autodesk · CAT","https://help.autodesk.com/view/3DSMAX/2026/ENU/?guid=GUID-EA1D6D09-A2CD-4204-8093-A7AE5EC5E333"],
+    biped:["Autodesk · Understanding Biped","https://help.autodesk.com/cloudhelp/2026/ENU/3DSMax-Character-Animation/files/GUID-C828940D-A40E-4A4C-96C5-D936DC3951E1.htm"],
+    layers:["Biped · Using Layers","https://help.autodesk.com/cloudhelp/2023/ENU/3DSMax-Character-Animation/files/GUID-D51E697D-E12C-4E37-9E24-2CF82314351A.htm"],
+    spline:["Maya · Spline IK solver","https://help.autodesk.com/cloudhelp/2025/ENU/Maya-CharacterAnimation/files/GUID-B4EF8784-92D1-4D83-9CA5-A692D06607B8.htm"],
+    blspline:["Blender · Spline IK","https://docs.blender.org/manual/en/4.3/animation/constraints/tracking/spline_ik.html"],
+    bbone:["Blender · Bendy Bones","https://docs.blender.org/manual/en/4.5/animation/armatures/bones/properties/bendy_bones.html"],
+    ribbon:["Maya · UV Pin","https://help.autodesk.com/view/MAYAUL/2026/ENU/?guid=GUID-AADA4417-39D1-4EE0-84DB-2DCEE2F72B1F"],
+    track:["Blender · Damped Track","https://docs.blender.org/manual/en/latest/animation/constraints/tracking/damped_track.html"],
+    mh:["MetaHuman · Facial Description Standard","https://dev.epicgames.com/documentation/metahuman/mh-standards-docs"],
+    mhblink:["MetaHuman · eyeBlinkL","https://dev.epicgames.com/documentation/en-us/metahuman/mh-standards-docs/eyeBlinkL"],
+    mhjaw:["MetaHuman · jawOpen","https://dev.epicgames.com/documentation/metahuman/mh-standards-docs/jawOpen"],
+    facs:["Paul Ekman Group · FACS","https://www.paulekman.com/facial-action-coding-system/"],
+    arkit:["Apple · ARFaceAnchor.blendShapes","https://developer.apple.com/documentation/arkit/arfaceanchor/blendshapes"],
+    blink:["Apple · eyeBlinkLeft","https://developer.apple.com/documentation/arkit/arfaceanchor/blendshapelocation/eyeblinkleft"],
+    vrm:["VRM 1.0 · Expressions","https://github.com/vrm-c/vrm-specification/blob/master/specification/VRMC_vrm-1.0/expressions.md"],
+    vrc:["VRChat · Rig requirements","https://creators.vrchat.com/avatars/rig-requirements/"],
+    vrcface:["VRChat · Face tracking","https://creators.vrchat.com/avatars/face-tracking/"]
+  },
+  readings:{
+    "controls-1":"rigify",
+    "controls-2":"picker",
+    "controls-3":"pose",
+    "controls-4":"rigtypes",
+    "controls-5":"space",
+    "controls-6":"fbik",
+    "posing-1":"arp",
+    "posing-2":"space",
+    "posing-3":"mh",
+    "posing-4":"track",
+    "posing-5":"blspline",
+    "posing-6":"bbone"
+  }
+};
