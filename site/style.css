@@ -157,7 +157,7 @@ footer{min-height:70px;border-top:1px solid #484849}
 }
 
 .detail .try{display:inline-block;margin-left:8px;color:white}
-#choices a{display:grid;place-items:center;border:1px solid #959793;font-size:14px;font-weight:bold}
+#choices a{grid-column:1/-1;min-height:38px;display:grid;place-items:center;border:1px solid #959793;font-size:14px;font-weight:bold}
 #choices a:hover{background:var(--ink)}
 @media(max-width:760px){#choices a{font-size:12px}}
 @media(prefers-reduced-motion:no-preference){

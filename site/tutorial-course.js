@@ -269,7 +269,7 @@
       field.placeholder='搜索 Skill、任务编号或问题，如「穿插」「TA」';
       field.setAttribute('aria-label','查找适合的 Skill');
       hero.append(tag('h2','','按问题选 Skill'),field);
-      const grid=tag('div','term-results'),note=tag('p','index-blurb','DAPS v1.0.2 包含 1 个总入口和 13 个专项。点击下方任务查看备料与可复制指令。英文标识链接到该版本的 Skill 原文，打开原文需要联网。');
+      const grid=tag('div','term-results'),note=tag('p','index-blurb','DAPS v1.1.0 包含 1 个总入口和 14 个专项。点击下方任务查看备料与可复制指令。英文标识链接到该版本的 Skill 原文，打开原文需要联网。');
       const empty=tag('p','index-count','换一个关键词，或清空搜索框查看全部 Skill。');
       empty.hidden=true;
       for(const [id,name,title,intro,entries] of window.dapsSkillMap){

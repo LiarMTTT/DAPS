@@ -15,9 +15,9 @@
     return b;
   };
   const two = n => String(n).padStart(2,'0');
-  const root = 'https://github.com/LiarMTTT/DAPS/blob/v1.0.2/';
+  const root = 'https://github.com/LiarMTTT/DAPS/blob/v1.1.0/';
   const groups = window.dapsLessons;
-  // Read-only bus plans, checked against the 1.0.2 source tree.
+  // Read-only bus plans, checked against the 1.1.0 source tree.
   const plans = {
     'start-1':['project-scope','DAPS · 数字艺术生产管线'],
     'start-4':['reference','Character Reference Sheets · 角色设定集'],
@@ -577,7 +577,7 @@
   function guide(body,item) {
     if(!item.task)clientPicker(body,item);
     if(item.id==='start-2'||item.id==='BOOT') {
-      body.append(external('下载 v1.0.2 源码 ZIP','https://github.com/LiarMTTT/DAPS/archive/refs/tags/v1.0.2.zip'));
+      body.append(external('下载 v1.1.0 源码 ZIP','https://github.com/LiarMTTT/DAPS/archive/refs/tags/v1.1.0.zip'));
       codeBox(body,'在解压后的源码根目录运行',install(),'install');
       body.append(tag('p','install-note',installNote()));
     }
@@ -661,7 +661,7 @@
     const top=tag('div','lesson-head');
     const pin=button('pin','固定详情',()=>togglePin(item,card));
     const title=tag('div');
-    title.append(tag('small','',item.num+'  /  '+(item.parent?.title||item.en||'1.0.2')),tag('h3','',item.title));
+    title.append(tag('small','',item.num+'  /  '+(item.parent?.title||item.en||'1.1.0')),tag('h3','',item.title));
     top.append(title,pin);
     const close=button('close','',()=>closePreview(true));
     close.innerHTML=icon('close');
@@ -871,7 +871,7 @@
     if(['R03-3','P06','P10'].includes(t.id))photo(body,{id:{'R03-3':'finish-2',P06:'shape-5',P10:'finish-5'}[t.id]});
     guide(body,target);
     const more=tag('div','skill-nav');
-    more.append(button('','查看全部 14 个 Skill 及适用任务　→',()=>course.skills()));
+    more.append(button('','查看全部 15 个 Skill 及适用任务　→',()=>course.skills()));
     body.append(more);
   }
   taskMap=window.createTaskMap({
