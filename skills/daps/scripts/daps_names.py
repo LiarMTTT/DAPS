@@ -15,6 +15,7 @@ SKILLS = (
     ('daps-uv-texture', 'UV & Textures', 'UV 与纹理', 'unwrap', 'UV与贴图', 'UV 拆分与纹理补全', 'UV and Textures', 'UVs and Textures', 'UV', '纹理贴图'),
     ('daps-technical-art', 'Technical Art', '技术美术', 'ta', 'TA', 'TA 技术美术'),
     ('daps-rigging', 'Rigging & Skinning', '骨骼与蒙皮', 'rig', '绑定', 'Rigging', 'Rigging and Skinning', '骨骼绑定'),
+    ('daps-character-controls', 'Character Controls', '角色控件', 'controls', '角色控制器', 'Character Controllers', 'Rig Controls'),
     ('daps-animation', '3D Animation', '三维动作', 'animate', '三维角色动作', '三维动画', '3D 动作'),
     ('daps-physics-tuning', 'Physics Tuning', '物理调试', 'physics', '动骨调试', '物理调校', 'Physics Debugging', 'Physics'),
     ('daps-live2d', 'Live2D', '二维角色制作', 'live2d', 'Live2D 角色制作', '二维角色', '二维皮套', '二维角色制作与返修'),
@@ -28,6 +29,14 @@ FORMER = {
 TASK_ALIASES = {'secondary': 'physics', 'secondary-check': 'physics-check'}
 FIT_TASKS = {'base-fit': None, 'base-identity': 'head', 'base-stature': 'body'}
 FIT_REPORTS = {'daps.identity-fit.1': 'head', 'daps.stature-fit.1': 'body', 'daps.base-fit.1': 'body'}
+TOPOLOGY_SCOPES = ('full-body', 'local')
+
+
+def topology_selection(task, scope=None):
+    """Keep an unspecified plan on the supplied target, including non-character meshes."""
+    if scope is not None and (task != 'topology-plan' or scope not in TOPOLOGY_SCOPES):
+        raise ValueError('--topology-scope 仅适用于 topology-plan，可选 full-body 或 local')
+    return dict(topology_scope=scope or 'whole-target') if task == 'topology-plan' else {}
 
 
 def fit_selection(task, target=None):

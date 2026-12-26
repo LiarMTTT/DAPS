@@ -4,7 +4,9 @@
 
 [插件安装](#插件安装) · [辅助项目](#blender-辅助项目) · [快速开始](#快速开始) · [制作流程](#制作流程) · [选择 Skill](#按任务选-skill) · [制作案例](#制作案例) · [离线知识库](#知识库与制作台) · [更新日志](CHANGELOG.md)
 
-**DAPS（Digital Art Production Pipelines）** 把角色制作流程整理成了 14 个 Skill。从一张原画开始，生成角色设定集，再用素体拟合或从零建模，在 Blender 里完成角色制作。
+**DAPS（Digital Art Production Pipelines）** 用 15 个 Skill 串起角色制作。从一张原画开始，生成角色设定集，再用素体拟合或从零建模，在 Blender 里完成角色制作。
+
+**[v1.1.0 更新](CHANGELOG.md#daps-v110)**　新增[角色控件](skills/daps-character-controls/SKILL.md)，可以按用途选方案、搭控件、排查 IK/FK 切换跳变。全身重拓扑先看底模和关节试弯，再还原形态键。升级时请同步更新下方的制作规则。
 
 **目前主力开发 3D 方向。Live2D 是独立的二维分支，目前效果不佳。**
 
@@ -13,6 +15,8 @@
 ## 插件安装
 
 安装会给所选客户端的用户级全局规则文件加入一段可读、可移除的 [DAPS 美术制作规则](skills/daps/scripts/art_rules.py)。**禁止偷懒、跳过原图对照或用脚本构造网格。制作美术资产只用 DAPS 和用户已安装且核实可靠的 Skill、插件、扩展。** 只读测量与检测可以使用脚本。素体拟合一次只选头部或身体，另一侧只读。异常直接回到最近可用版本。
+
+进入动画或物理项目时，必须动骨全开并全程保持。模型已有全套物理动骨时，禁止只用部分，禁止擅自修改、简化、替换或重建原配置。逐链核对原始清单和实际解算，排错、预览和导出也不得关层减骨。缺少配置、插件或运行环境时，保留原件并说明阻塞，不得自行降级。
 
 先准备 Python 3.11+ 和相应客户端的命令行工具。克隆源码或解压[源码 ZIP](https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip)，进入有 `scripts/` 和 `skills/` 的目录。Windows 可以用 `py -3` 代替 `python`。
 
@@ -30,9 +34,9 @@ cd DAPS
 | [Google Antigravity（AGY）](https://antigravity.google/docs/rules/) | `python -I -B scripts/install.py agy` | `~/.gemini/AGENTS.md` |
 | [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/context/agent-instructions/README.md) | `python -I -B scripts/install-dsh.py "<项目根目录>"` | `~/.dsh/AGENTS.md` |
 
-DSH 将 14 个 Skill 安装在指定项目的 `.dsh/skills/`，遇到同名副本会停止。其他客户端安装为插件。安装后开新会话调用 DAPS，核对客户端读到的版本与规则。安装器只管理 DAPS 标记区块，重复写入规则不会叠加，标记损坏会停下。文件检查只说明规则已写入，客户端是否加载、模型是否执行需分别验证。
+DSH 将所选版本的全部 Skill 安装在指定项目的 `.dsh/skills/`，遇到同名副本会停止。其他客户端安装为插件。安装后开新会话调用 DAPS，核对客户端读到的版本与规则。安装器只管理 DAPS 标记区块，重复写入规则不会叠加，标记损坏会停下。文件检查只说明规则已写入，客户端是否加载、模型是否执行需分别验证。
 
-**已安装插件、只更新规则或手动复制时**，从含本补丁的源码目录执行下列命令。原生市场按钮和直接复制目录不会调用 DAPS 安装器。把示例里的 `agy` 换成实际客户端名，可选 `codex`、`claude`、`agy`、`dsh`，另支持 [Gemini CLI](https://geminicli.com/docs/reference/configuration/) 的 `gemini`。规则操作不会安装或卸载插件。
+**已安装插件、只更新规则或手动复制时**，从新版源码目录执行下列命令。原生市场按钮和直接复制目录不会调用 DAPS 安装器。把示例里的 `agy` 换成实际客户端名，可选 `codex`、`claude`、`agy`、`dsh`，另支持 [Gemini CLI](https://geminicli.com/docs/reference/configuration/) 的 `gemini`。规则操作不会安装或卸载插件。
 
 ```bash
 python -I -B skills/daps/scripts/art_rules.py install --client agy
@@ -44,10 +48,10 @@ python -I -B skills/daps/scripts/art_rules.py check --client agy
 <details>
 <summary>手动安装 · 发行包或源码 ZIP</summary>
 
-- [正式发行记录](https://github.com/LiarMTTT/DAPS/releases)：请核对版本和校验值。Skill 发行包的 14 个目录在解压根目录，规则命令从该处运行时去掉 `skills/` 前缀。独立的 Blender 附加组件包不含 Skill。
-- [随 main 更新的源码 ZIP](https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip)：14 个 Skill 目录在解压后仓库的 `skills/` 下，含新的客户端适配文件。
+- [正式发行记录](https://github.com/LiarMTTT/DAPS/releases)：请核对版本和校验值。Skill 发行包的各专项和总入口目录在解压根目录，规则命令从该处运行时去掉 `skills/` 前缀。独立的 Blender 附加组件包不含 Skill。
+- [随 main 更新的源码 ZIP](https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip)：各 Skill 目录在解压后仓库的 `skills/` 下，含新的客户端适配文件。
 
-把 14 个完整目录并排放入客户端的技能目录，不要只复制 `SKILL.md`。DSH 项目级路径是 `.dsh/skills/`；AGY 如不用插件，可按[官方 Skill 文档](https://antigravity.google/docs/skills/)放入 `.agents/skills/`。插件安装和手动安装任选一种，避免同名副本。中文 `SKILL.md` 与英文 `SKILL.en.md` 共用脚本。
+把同一版本的全部 Skill 目录并排放入客户端的技能目录，不要只复制 `SKILL.md`。DSH 项目级路径是 `.dsh/skills/`；AGY 如不用插件，可按[官方 Skill 文档](https://antigravity.google/docs/skills/)放入 `.agents/skills/`。插件安装和手动安装任选一种，避免同名副本。中文 `SKILL.md` 与英文 `SKILL.en.md` 共用脚本。
 
 </details>
 
@@ -75,6 +79,7 @@ AGY 原生插件还随附[常驻规则](rules/daps-art.md)，用于启用插件�
 | 一个想法 | 我没学过建模，想做一个半身角色。先帮我定脸和发型，看看还要补哪几张图。 |
 | 正面立绘 | 想把她做成 3D。先标出头身比、眼线和发际线。侧脸看不准的地方给我两种方案。 |
 | 已绑模型 | 保留这张脸、表情和骨架，按新设定改身材。先给我看改前、改后的正面和侧面。 |
+| 现有控件 | 切换 IK/FK 时手腕跳变。只读检查手腕和肘部的姿势，找出跳变原因。 |
 
 示例角色、素体和原始工程不随包提供。画图需要接入你能用的绘图工具，三维制作需要 Blender。只查[知识库](#知识库与制作台)用浏览器就够了。
 
@@ -107,7 +112,7 @@ AGY 原生插件还随附[常驻规则](rules/daps-art.md)，用于启用插件�
 
 - **[Character Reference Sheets · 角色设定集](skills/character-reference/SKILL.md)**　从一张原画生成[全套角色设定集](skills/character-reference/references/techniques.md#register)。已有整套设定集时，整理好直接使用。
 - **[Character Modeling · 角色建模](skills/character-modeling/SKILL.md)**　角色特化的手工建模，制作头脸、身体、手足、[头发](skills/character-modeling/references/techniques.md#strand)、服装和配饰。
-- **[Mesh Assessment · 网格体评估](skills/daps-mesh-assessment/SKILL.md)**　评估网格结构、面数、布线和[变形表现](skills/daps-mesh-assessment/references/techniques.md#salvage)。接手模型时可判断哪些部分能沿用。
+- **[Mesh Assessment · 网格体评估](skills/daps-mesh-assessment/SKILL.md)**　只读评估网格结构、面数、布线和[变形表现](skills/daps-mesh-assessment/references/techniques.md#salvage)。[比较重铺前后两版](skills/daps-mesh-assessment/references/review.md)，检查原问题、邻区、接口和关节。
 - **[Base Mesh Fitting · 素体拟合](skills/daps-base-mesh-fitting/SKILL.md)**　每轮[只拟合头部或身体](skills/daps-base-mesh-fitting/SKILL.md#一次只拟合一个部位)，保护另一侧。检查颈口与表情。[用同一原头比较拟合方案](skills/daps-base-mesh-fitting/references/techniques.md#face)
 - **[General Modeling · 通用建模](skills/daps-general-modeling/SKILL.md)**　[手工建模](skills/daps-general-modeling/references/techniques.md#block)的全局兜底，可独立制作各类物件，也可与其他 Skill 混合使用。
 
@@ -115,16 +120,17 @@ AGY 原生插件还随附[常驻规则](rules/daps-art.md)，用于启用插件�
 
 [看网格高亮](#接手生成模型)　·　[看材质试光](#技术美术)
 
-- **[Retopology · 拓扑优化](skills/daps-topology-optimization/SKILL.md)**　把网格拓扑成[干净的四边面](skills/daps-topology-optimization/references/techniques.md#flow)。
+- **[Retopology · 拓扑优化](skills/daps-topology-optimization/SKILL.md)**　[在高模表面重铺全身底模](skills/daps-topology-optimization/references/rebuild.md)，减面并保留细节。核对[主环与转线](skills/daps-topology-optimization/references/techniques.md#flow)、细分和关节试弯，底模确认后再还原形态键。也可指定局部返修。
 - **[Mesh Repair · 网格纠错](skills/daps-mesh-repair/SKILL.md)**　高亮退化面、交穿和断边，在副本试修并复扫。[区分设计开口与破洞](skills/daps-mesh-repair/references/techniques.md#scan)
 - **[UV & Textures · UV 与纹理](skills/daps-uv-texture/SKILL.md)**　切缝、展开、补绘图集，追查错位、接缝和动作中的纹样变形。[分清几何拉伸与图案滑移](skills/daps-uv-texture/references/techniques.md#strain)
 - **[Technical Art · 技术美术](skills/daps-technical-art/SKILL.md)**　试光、分区着色、烘焙和渲染特调，分别控制脸、眼、头发、衣料与配件。[对比试光效果](skills/daps-technical-art/references/techniques.md#same)
 
 #### 绑定、动作与物理
 
-- **[Rigging & Skinning · 骨骼与蒙皮](skills/daps-rigging/SKILL.md)**　设骨位、轴向、IK 和权重，检查衣袖粘连、肩部塌陷和手腕扭曲。[查跨层权重](skills/daps-rigging/references/techniques.md#layer)
-- **[3D Animation · 三维动作](skills/daps-animation/SKILL.md)**　设计关键姿势和节奏，迁移动作后核对接触点与落脚。[按臂长迁移手腕目标](skills/daps-animation/references/techniques.md#reach)
-- **[Physics Tuning · 物理调试](skills/daps-physics-tuning/SKILL.md)**　给头发、服装和需要物理支持的配饰调试[动骨、布料模拟和碰撞](skills/daps-physics-tuning/references/techniques.md#solve)。
+- **[Rigging & Skinning · 骨骼与蒙皮](skills/daps-rigging/SKILL.md)**　设骨位、轴向、IK 和权重，检查衣袖粘连、肩部塌陷和手腕扭曲。[按关节看形变](skills/daps-rigging/references/joint-review.md) · [查跨层权重](skills/daps-rigging/references/techniques.md#layer)
+- **[Character Controls · 角色控件](skills/daps-character-controls/SKILL.md)**　从[交互路线图](skills/daps-character-controls/references/routes.html)按内容选方案，制作手柄和联动总控，检查 IK/FK、换手、表情、长链与复位。[控件试动](skills/daps-character-controls/references/techniques.md#response)
+- **[3D Animation · 三维动作](skills/daps-animation/SKILL.md)**　编排迈步、转身和腕指动作，按[左右脚支撑时段与手势](skills/daps-animation/references/verification.md#travel)复查接地、滑步和指节转动。[按臂长迁移手腕目标](skills/daps-animation/references/techniques.md#reach)
+- **[Physics Tuning · 物理调试](skills/daps-physics-tuning/SKILL.md)**　保持全套动骨运行，核对[实时回写、碰撞与回稳](skills/daps-physics-tuning/references/verification.md#runtime)。内置[自然重力参考](skills/daps-physics-tuning/references/natural-gravity.json)，按宿主上轴和单位换算，保留原配置。
 
 ### Live2D
 
@@ -213,7 +219,7 @@ python -I -B -X utf8 skills/daps/scripts/bus.py plan dynamic-uv --stage P09
 | --- | --- |
 | 只有一张立绘，没有模型 | 角色建模 · [先确定相机与比例](skills/character-modeling/references/techniques.md#camera) |
 | 耳前鬓角没改，耳后反而动了 | 角色建模 · [核对真正被修改的发束](skills/character-modeling/references/techniques.md#hair) |
-| 转身急停后鬓角甩进脸里 | 物理调试 · [分层重放并比较时间轨迹](skills/daps-physics-tuning/references/techniques.md#isolate) |
+| 转身急停后鬓角甩进脸里 | 物理调试 · [全开重放并比较逐链轨迹](skills/daps-physics-tuning/references/techniques.md#isolate) |
 
 [离线制作台](skills/daps/references/project.md#使用离线制作台)分别记录制作、专项复核和创作者确认。比如左肘的权重改过，下一次打开工程就知道还要回看袖口屈肘。下图由仓库内的[示例计划](skills/daps/assets/project-plan.example.json)导出。
 
@@ -242,7 +248,7 @@ python -I -B -X utf8 tests/check_clients.py
 python -I -B -X utf8 scripts/release.py
 ~~~
 
-1.0.2 应列出 13 个专项，知识库完整性为 `verified`。基础测试覆盖 14 个 Skill、50 道工序、82 条方法和 162 组工序与阶段的对应关系。主包和 Blender 网格高亮插件独立构建，均不包含本页展示图与收款码。
+当前源码应列出 14 个专项，知识库完整性为 `verified`。基础测试覆盖 15 个 Skill、53 道工序、85 条方法和 165 组工序与阶段的对应关系。主包和 Blender 网格高亮插件独立构建，均不包含本页展示图与收款码。
 
 </details>
 

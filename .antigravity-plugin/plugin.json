@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "daps",
   "displayName": "DAPS",
-  "description": "14 character art skills for reference sheets, 3D modeling, rigging, shading, animation, and Live2D.",
-  "version": "1.0.2",
+  "description": "15 character art skills for reference sheets, 3D modeling, rigging, character controls, shading, animation, and Live2D.",
+  "version": "1.1.0",
   "homepage": "https://github.com/LiarMTTT/DAPS"
 }

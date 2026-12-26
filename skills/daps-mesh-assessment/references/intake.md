@@ -17,7 +17,7 @@ $bg = @('--background','--factory-startup','--disable-autoexec','--python-exit-c
 - 复制 `brief.json` 到独立的 `checked.json`，保留原 SHA-256。不要改原报告。若源件变化，重新扫描和选区。第二次核算会重读网格并核对版本。
 - `decision.json` 给出整件和分部件建议，`report.json` 用于交回。可从本技能目录运行 `python -B ../daps/scripts/bus.py handback review/report.json --source source.blend`。总线重算决定、比对报告和输入摘要。它不能证明工单内的人工观察属实。
 
-交给拓扑优化专项时，将需要保护的计划动作区一并传递。两次命令均可用 `--protect-brief review/brief.json` 锁定本对象登记的完整区域。可对照[保护与试做说明](../../daps-topology-optimization/references/operations.md)。
+交给拓扑优化专项时，区分动作复查区与禁止改动区。全身蒙皮的正权重并集可能覆盖所有顶点。全身重铺保留功能、重建映射、逐项复测，别把整个复查清单当成点位硬锁。局部静态试片有明确锁区时，单独准备同版本保护工单。计划和试改均可用 `--protect-brief locks.json` 锁定该工单列出的全部区域。见[保护与试做说明](../../daps-topology-optimization/references/operations.md)。
 
 ## 从疑点定位到待测动作
 
@@ -30,6 +30,8 @@ $bg = @('--background','--factory-startup','--disable-autoexec','--python-exit-c
 | purpose、target | still 静帧、realtime 实时、animation 动画、editable 可编辑交付、unknown 待定。target 写镜头、软件、设备或交付条件。用途不清时先补依据 |
 | scope、exclude | 默认 selection 只对所选件提出建议。仅在核实本轮为完整资产时使用 asset。其他场景网格均需在 exclude 中按对象名写明排除理由，包含互斥款和备份。这只覆盖当前场景 |
 | motions | 必测动作名，须和 checks.test 一致。单键、组合和回程可分别登记。默认适用于所选的全部对象 |
+| topology_scope | 只在重拓扑场景填写。full 整身或 local 局部。它与场景对象选择 scope 独立。[前后复测](review.md)用相同范围 |
+| motion_areas | 按动作、对象、必查部位逐一核对，例如 `{"弯膝":{"Body":["左膝","右膝"]}}`。逐项对上 checks.area 才算覆盖。未指定时需要该动作的整对象记录。局部失败仍单列 |
 | motion_targets | 可选。只有部分对象参与某个动作时，写出具体名单。例如 `{"闭眼":["Face"],"收袖":["Coat","Cuff"]}`。未单独指定的动作仍检查全选区 |
 | regions | 以当前对象名为键，列出需要单独查看的区域。一个区域指定 vertices 或 group 之一。已有键自动读取，不必按口、眼等固定词命名 |
 | checks | 一条记录对应对象、区域、测试、结果、影响范围及观察依据。记录同版截图、时间点或测量来源，区分线框判断、动作实测和推断。缺证据填 unknown，不能为了生成结论而代填 |
@@ -45,6 +47,7 @@ $bg = @('--background','--factory-startup','--disable-autoexec','--python-exit-c
   "target": "近景动作，袖口随前臂弯曲",
   "scope": "selection",
   "motions": ["弯肘后回正"],
+  "motion_areas": {"弯肘后回正":{"Body":["左袖"]}},
   "regions": {"Body": [{"name":"袖口褶线","group":"Cuff"}]},
   "checks": [
     {"object":"Body","area":"左袖","test":"弯肘后回正","extent":"zone","result":"flow","note":"示例：第 24 帧出现夹痕，排除了跨区权重，另一侧仍正常"}

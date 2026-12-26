@@ -1,6 +1,7 @@
 """Read an isolated Blender file and write assessment artifacts only."""
 import argparse
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import sys
@@ -52,10 +53,36 @@ def structural_flags(mesh):
     return dict(counts)
 
 
-def collect(source,version,objects,regions):
+def measure_flow(name,path,saved,inner,angle,jump):
+    """Use the same world-space masks and statistics for intake and comparison."""
+    import math
+    script=HERE.parents[1]/'daps-topology-optimization'/'scripts'/'flow_check.py'
+    need(script.is_file(),"分区布线评估需要同套的拓扑优化专项")
+    mod=importlib.util.spec_from_file_location('daps_flow_metrics',script)
+    flow=importlib.util.module_from_spec(mod)
+    mod.loader.exec_module(flow)
+    need(0<angle<90 and 1<jump<math.inf,"核对偏斜角和面积比")
+    need(len(inner)==len(set(inner)) and all(x.strip() for x in inner),"核对内层材质")
+    spec=flow.parse_spec(read(path))
+    boxes=spec.get('regions',[])
+    need(boxes,"请填写要检查的区域，焊接点号留给候选接口检查")
+    cage,info=flow.scene_cage(name,saved,inner)
+    layers=sorted(set(cage.layers.tolist()))
+    rows=[]
+    for box in [dict(layer=k) for k in layers]+boxes:
+        layer=box.get('layer','exterior')
+        need(layer in layers,'缺少分区对应层 '+layer)
+        data,_=cage.stats(layer,angle,jump,box if 'name' in box else None)
+        rows.append(dict(name=box.get('name','all/'+layer),layer=layer,stats=data))
+    return dict(info=info,saved_shape=saved,inner_materials=inner,boxes=boxes,regions=rows,
+                angle_deviation=angle,area_ratio=jump,joins_checked=False)
+
+
+def collect(source,version,objects,regions,flow_options=None):
     import bpy
     from geometry import inspect_mesh
-    bpy.ops.wm.open_mainfile(filepath=str(source),load_ui=False,use_scripts=False)
+    need('FINISHED' in bpy.ops.wm.open_mainfile(filepath=str(source),load_ui=False,use_scripts=False),
+         "无法读取指定工程")
     scene=bpy.context.scene
     by_name={o.name:o for o in scene.objects if o.type=="MESH"}
     if objects is None:
@@ -79,6 +106,19 @@ def collect(source,version,objects,regions):
                 need(isinstance(spec["group"],str) and spec["group"].strip(),"顶点组名称为空")
         need(len(set(s["name"] for s in zones))==len(zones),"同一对象不能用重复的计划区域名称")
         row=inspect_mesh(obj,zones)
+        # A category can survive even when one of its layers or groups silently vanishes.
+        active={w.group for v in data.vertices for w in v.groups if w.weight>0}
+        row['dependencies']=dict(uv=[x.name for x in data.uv_layers],
+            colors=[x.name for x in data.color_attributes],materials=[x.name for x in obj.material_slots],
+            groups=[x.name for x in obj.vertex_groups],weighted_groups=[x.name for x in obj.vertex_groups if x.index in active],
+            deform_bones=[b.name for b in obj.find_armature().data.bones if b.use_deform] if obj.find_armature() else [],
+            key_drivers=[[d.data_path,d.array_index] for d in data.shape_keys.animation_data.drivers]
+            if data.shape_keys and data.shape_keys.animation_data else [])
+        if flow_options:
+            row['flow']=measure_flow(name,*flow_options)
+            for zone in row['flow']['regions']:
+                if not zone['stats']['faces']:
+                    row['warnings'].append("布线评估区无面 "+zone['name'])
         row["defects"]=structural_flags(data)
         for flag,present in (("shared",data.users>1),("linked",obj.library or data.library),
               ("rig",obj.find_armature()),("animation",obj.animation_data or data.animation_data),
@@ -105,13 +145,20 @@ def main(argv):
     scope.add_argument("--object",dest="objects",action="append")
     scope.add_argument("--all",action="store_true",help="当前场景的全部网格，包括隐藏对象和替代件")
     parser.add_argument("--brief",type=Path)
+    parser.add_argument("--flow-spec",type=Path)
+    parser.add_argument("--inner-material",action="append",default=[])
+    parser.add_argument("--saved-shape",action="store_true")
+    parser.add_argument("--angle-deviation",type=float,default=45.)
+    parser.add_argument("--area-ratio",type=float,default=2.)
     parser.add_argument("--purpose",choices=PURPOSES)
     parser.add_argument("--target")
     parser.add_argument("--triangle-budget",type=int)
     args=parser.parse_args(argv)
     import bpy
-    need(bpy.app.background and not bpy.data.filepath and '--factory-startup' in sys.argv
-         and '--disable-autoexec' in sys.argv,"只在新的后台 Blender 禁用自动执行后运行")
+    flags=sys.argv[:sys.argv.index('--')] if '--' in sys.argv else sys.argv
+    need(bpy.app.background and not bpy.data.filepath and '--factory-startup' in flags
+         and '--disable-autoexec' in flags and not bpy.context.preferences.filepaths.use_scripts_auto_execute,
+         "只在新的后台 Blender 禁用自动执行后运行")
     source=args.source.resolve(strict=True)
     need(source.is_file() and source.suffix.lower()=='.blend',"请提供可编辑的 .blend 源件")
     need(not args.out.exists(),"请选择不存在的新输出目录")
@@ -124,7 +171,14 @@ def main(argv):
         brief=dict(input_sha256=version,purpose=args.purpose or "unknown",target=args.target or "",
                    scope="selection",motions=[],motion_targets={},regions={},exclude={},checks=[],preserve=[],
                    triangle_budget=args.triangle_budget,hour_limit=None,hours={})
-    metrics=collect(source,version,args.objects,brief.get("regions",{}))
+    flow=None
+    if args.flow_spec:
+        need(args.objects and len(args.objects)==1,"分区对照请一次明确指定一个网格")
+        flow=(args.flow_spec,args.saved_shape,args.inner_material,args.angle_deviation,args.area_ratio)
+    else:
+        need(not args.inner_material and not args.saved_shape and args.angle_deviation==45. and args.area_ratio==2.,
+             "分层、姿态和角度选项需要 --flow-spec")
+    metrics=collect(source,version,args.objects,brief.get("regions",{}),flow)
     decision=decide(metrics,brief)
     need(sha(source)==version,"评估过程中源文件已改变")
     text=report_text(metrics,brief,decision)

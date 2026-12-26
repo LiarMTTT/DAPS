@@ -46,10 +46,10 @@
 
 **做法**　区分控制网、求值结果和导出三角。盘点每个形态键的活动区、边界和可映射锚点，选择最坏弯曲点与一段平缓区对照。
 
-**复查**　在许可的试片上计入接缝、变形转移、极值与回零的额外工作。比较能否保留原控制笼和既有键。
+**复查**　单点试验用于查原因和估算成本。全身按相同分区对照原问题、相邻带与平缓对照区。先查焊接、跨缝边流、突然收线和左右试弯。底模确认后再核对权重及键映射。逐侧复播起弯、中段、极限、组合和回零，定位最先起棱及最严重的边。
 
 **失败处理**　评估中止于明确的成本差异。缺映射、越界或关键表情不可复现时退回可编辑源，改提分件替换或保留。
 
-**本地配套**　[geometry.md](geometry.md) · [assess.py](../scripts/assess.py)
+**本地配套**　[geometry.md](geometry.md) · [assess.py](../scripts/assess.py) · [review.md](review.md) · [review.py](../scripts/review.py)
 
 **研究对照**　[P08-K-GEN-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-k-gen-01) · [P08-K-PRO-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-k-pro-01) · [P08-T-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-t-01) · [P15-K-PRO-01](../../daps/references/library/06-输出与维护/P15-交付、复开与回归.md#p15-k-pro-01)

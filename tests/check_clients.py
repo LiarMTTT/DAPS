@@ -7,14 +7,14 @@ import sys
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
-TEST_ROOT = ROOT.parent / "工作产物" / "DAPS" / "1.0.2-拟合与制作规则补丁-20261225" / "安装规则"
+TEST_ROOT = Path(os.environ.get("DAPS_TEST_ROOT", ROOT.parent / "工作产物" / "DAPS" / "本地回归" / "测试"))
 TEST_ROOT.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(ROOT / "scripts"))
 from release import metadata, tree
 
 files = tree()
 versions, _ = metadata(files)
-assert len(versions) == 14 and "daps" in versions
+assert len(versions) == 15 and {"daps", "daps-character-controls"} <= versions.keys()
 for client in ("antigravity", "claude", "codex"):
     data = json.loads((ROOT / f".{client}-plugin/plugin.json").read_text(encoding="utf-8"))
     assert data["name"] == "daps" and data["version"] == versions["daps"], client
@@ -97,5 +97,26 @@ with TemporaryDirectory(dir=TEST_ROOT) as tmp:
         root / "daps/scripts/bus.py", "kb", "耳前那束没改到，耳后反而动了"],
         cwd=project, encoding="utf-8", timeout=30, env=session_env)
     assert "character-review" in route and "P06" in route
+
+    # Resolve the real method files from the installed tree, with no checkout on sys.path.
+    def installed_json(script, *args):
+        raw = subprocess.check_output([sys.executable, "-I", "-B", "-X", "utf8",
+                                       root / script, *args], cwd=project, encoding="utf-8",
+                                      env=session_env, timeout=30)
+        return json.loads(raw)
+
+    for task, owner, helper in (("motion-check", "daps-animation", "motion_windows.py"),
+                                ("physics", "daps-physics-tuning", "natural_gravity.py")):
+        plan = installed_json("daps/scripts/bus.py", "plan", task)
+        method = plan["method"]
+        assert plan["child"] == owner and method["version"] == versions[owner]
+        assert method["available"] and not method["missing_files"]
+        resolved = {(root / "daps" / ref).resolve() for ref in method["files"]}
+        assert (root / owner / "scripts" / helper).resolve() in resolved
+        if task == "physics":
+            preset = root / owner / "references" / "natural-gravity.json"
+            assert preset.resolve() in resolved
+            assert json.loads(preset.read_text(encoding="utf-8"))["reference_only"] is True
+            assert installed_json(owner + "/scripts/" + helper, "--up", "Z")["gravity"] == [0, 0, -9.81]
 
 print(f"Client manifests + DSH isolated install: {len(versions)} Skills, {len(files)} exact files, P06 route, conflict guards")

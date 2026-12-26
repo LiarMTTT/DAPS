@@ -46,7 +46,7 @@ The local specialist supplies `version`, `path`, `action`, `check` and `fallback
 | Half the face is hidden in the drawing | Label visible, hidden and inferred features. | Test depth on a camera-matched blockout. |
 | An idea without assets | At P00 establish use, silhouette and recognizable features. | Register one or more views at P01. |
 | The intended lock never changed | Match the target and protected regions across revisions. | Edit only the confirmed lock. |
-| Bangs enter the face at rest | Inspect the isolated lock and profile at P06. | If motion alone causes it, replay separate layers at P13. |
+| Bangs enter the face at rest | Inspect the isolated lock and profile at P06. | If motion alone causes it, compare controls and solver outputs with every dynamic chain active at P13. |
 | The cuff stretches on an arm raise | Check whether silhouette and pattern deform together. | Inspect UVs for pattern drift, weights for torso drag and physics settings for overshoot. |
 | New triangles after editing | Compare source and evaluated mesh. | Send reversed, duplicate or internal faces to repair. |
 | A key disappears in the engine | Compare export and clean import. | If missing earlier after retopology, inspect key correspondence. |

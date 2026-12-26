@@ -204,7 +204,7 @@
 
 **Task** `model` **Stage** `P11`
 
-**Procedure** On one copy disable follow-through, hide the coat, then move one main bone. Keep frames immediately around the first failure. Compare the pivot, moving points and inner and outer clothing in matched sections.
+**Procedure** On a copy track one main bone and its clothing with all dynamics active. Keep frames immediately around the first failure. Compare the pivot, moving points and inner and outer clothing in matched sections.
 
 **Check** Check rest, midpoint, extreme and reset. Distinguish existing offset from folding caused by skinning.
 
@@ -236,11 +236,11 @@
 
 **Task** `model` **Stage** `P13`
 
-**Procedure** Warm up from the same pose and replay body only, one secondary layer and all layers. Track the supporting foot, hair tips, hems and attachments at matched times.
+**Procedure** Warm up from the same pose and compare controls and solver outputs with every original dynamic chain running. Track the supporting foot, hair tips, hems and attachments at matched times.
 
 **Check** Compare idle, walking, running, abrupt stop, landing and outfit changes. Mark first penetration and settling. Align different frame rates in seconds.
 
-**If it fails** Failures with layers off belong to motion or binding. Check collision and constraints for one layer, dependencies and solve order for combinations.
+**If it fails** Locate the first deviation across body controls, binding, collisions, constraints and solve order. Keep every dynamic bone active and preserve the original configuration.
 
 **Local files** [建模执行规范.md](建模执行规范.md)
 

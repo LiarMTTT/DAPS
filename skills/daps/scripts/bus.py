@@ -27,6 +27,7 @@ LIVE2D = 'daps-live2d'
 ASSESS = 'daps-mesh-assessment'
 TOPO = 'daps-topology-optimization'
 RIG = 'daps-rigging'
+CONTROLS = 'daps-character-controls'
 ANIM = 'daps-animation'
 PHYSICS = 'daps-physics-tuning'
 FIT = 'daps-base-mesh-fitting'
@@ -43,6 +44,7 @@ CHILDREN = {
     UV: ('diagnose','trial','unwrap','paint','repair','verify','preview','dynamic-uv','material-readback'),
     TA: ('ta','ta-check'),
     RIG: ('rig','rig-check','rig-presets'),
+    CONTROLS: ('controls','controls-check','controls-route'),
     ANIM: ('animate','retarget','motion-check'),
     PHYSICS: ('physics','physics-check'),
     LIVE2D: ('live2d','live2d-layers','live2d-rig','live2d-motion','live2d-check'),
@@ -52,9 +54,62 @@ OWNERS = {**{t: name for name, tasks in CHILDREN.items() for t in tasks},
           **dict.fromkeys(PARENT_TASKS,'daps')}
 TASKS = list(OWNERS)
 TOOLS = ('relay','research','workbench','omni')
+FULL_DYNAMICS_POLICY = {
+    'zh': '进入动画或物理项目时，必须动骨全开并全程保持。模型已有全套物理动骨时，禁止只用部分，禁止擅自修改、简化、替换或重建原配置。逐链核对原始清单和实际解算，排错、预览和导出也不得关层减骨。缺少配置、插件或运行环境时，保留原件并说明阻塞，不得自行降级。',
+    'en': 'Enable all existing dynamic bones on entry to any animation or physics project and keep them active throughout. Never use only a subset of a complete setup or change, simplify, replace or rebuild it without explicit user authorization. Check every original chain against the running solver, including during diagnostics, previews and export. If configuration, plugins or runtime are missing, preserve the source and report the blocker. Never silently downgrade.',
+}
+MOTION_POLICY = {
+    'zh': '除非用户明确允许本次任务使用顶点动画，否则严禁提出、试做、制作、烘焙或交付顶点动画。禁止用逐帧改点、形态键序列、VAT 或网格缓存驱动表演和摆动。保留正常骨骼蒙皮。',
+    'en': 'Never propose, prototype, create, bake or deliver vertex animation unless the user explicitly authorizes it for this task. This covers animated vertex edits, morph sequences, VAT and mesh caches. Normal skeletal skinning is allowed.',
+}
+LIVE_BONE_POLICY = {
+    'zh': '实时动骨须逐骨比对原清单、实际解算与回写。只提供恒定自然重力参考，保留原配置。利用动作自身的加减速和定姿续算观察滞后与回稳，记录实际步频与帧率。跟随、预制骨姿、缓存和视频不能证明实时模拟。',
+    'en': 'Check original bone IDs against solver participation and evaluated feedback. Use only the constant natural gravity reference. Preserve existing settings. Observe lag and settling during motion and holds. Report solver and display rates. Following, cached poses and video cannot prove live simulation.',
+}
+RIG_STEPS = {
+    'rig': {
+        'zh': '在同版独立副本上分开控制骨与变形骨，按关节布骨和配权，复核锁区、骨轴与回退路径。做独立重绑对照时先封存首版和姿势清单，再读作者绑定。',
+        'en': 'Separate control and deform bones on a matching work copy. Place and weight each joint. Check protected areas, axes and rollback. For independent comparisons, save the first rig and pose list before inspecting the author’s rig.',
+    },
+    'rig-check': {
+        'zh': '核对同版输入、候选和区域，逐关节试动后查组合动作、跨区权重、足底、衣身接触、回零与目标端。腿根和膝盖分开看，屈肘先看中段。肩部轮廓与肩带联动分开验。位移差只量复现程度。',
+        'en': 'Match the input, candidate and regions. Test single joints, combinations, weight leaks, foot and garment contact, reset and target import. Review hip and knee separately, check the elbow at mid-flexion and distinguish shoulder shape from girdle motion. Displacement differences measure reproduction only.',
+    },
+    'rig-presets': {
+        'zh': '在绑定副本选 animation、ue 或 vrc。三个预设都保留手脚 IK 与肘膝方向控件。逐一试拖并核对导出层级和目标端。',
+        'en': 'Select animation, ue or vrc on a copy. All presets retain hand and foot IK and elbow and knee pole controls. Test each control, then verify the exported hierarchy and target import.',
+    },
+    'export': {
+        'zh': '将源件、空工程重导和目标端的骨架层级、轴向、单位、蒙皮与同帧姿势分开比较。先定位丢失或错位环节，保留原绑定。',
+        'en': 'Compare hierarchy, axes, units, skinning and poses at matching frames across the source, a clean reimport and the target. Keep the original rig and identify the first stage with missing or misaligned data.',
+    },
+}
+MOTION_STEPS = {
+    'animate': {
+        'zh': '动骨全开。分脚标出支撑窗，排重心、制动、掌面和指节时序。主动作只写原生主控，定姿后保留回稳时间。',
+        'en': 'Keep all dynamic bones active. Mark separate foot plants, weight shifts, braking and hand timing. Key primary controls only. Allow time for settling.',
+    },
+    'retarget': {
+        'zh': '先对齐朝向、单位与参考姿态，按目标臂长和锚点换算手脚与方向目标。超出范围就改姿势或停下，逐帧检查接触和漂移。',
+        'en': 'Align units, axes and the rest pose. Transfer end and pole targets by limb length. Verify reach, contact anchors, elbow and knee directions.',
+    },
+    'motion-check': {
+        'zh': '用 motion_windows.py 分段核对实际鞋底、腕指相对转角和肘膝弯曲方向。区分移动收势和约定回零，另查迁移与目标端。',
+        'en': 'Use motion_windows.py for foot plants, relative finger angles and bend direction. Check the intended end pose, transfer and destination separately.',
+    },
+    'physics': {
+        'zh': '保留完整配置，逐骨核对锚点、参与解算与回写。唯一参考为 references/natural-gravity.json。确认配置缺失且用户授权后，才在副本中补全。',
+        'en': 'Preserve the full setup. Check anchors, solver participation and feedback. The sole reference is references/natural-gravity.json. Only fill confirmed gaps on a copy with explicit authorization.',
+    },
+    'physics-check': {
+        'zh': '用 natural_gravity.py 对照原清单与运行记录。动骨全开，连续播放转身与急停，检查碰撞和定姿后的回稳。',
+        'en': 'Use natural_gravity.py to compare the original inventory with live observations. Keep all dynamic bones running and inspect collisions and settling after turns and stops.',
+    },
+}
 ART_RULE = ('美术资产只用 DAPS 或用户已安装且已核实可靠的 Skill、插件、扩展制作。'
             '禁止偷懒用脚本构造网格或绕过拟合。缺工具就停在可验证的步骤。'
-            '记录实际入口和版本、改动部位、同机位前后对照与回退点。计划不证明执行。')
+            '记录实际入口和版本、改动部位、同机位前后对照与回退点。计划不证明执行。'
+            + FULL_DYNAMICS_POLICY['zh'])
 QUADS = ('编辑源网格以四边面为主。不进游戏引擎时，非必要不用三角面。必要例外标明位置、理由和变形复查结果。'
          '不强改已有资产，求值和导出副本的三角化分开统计。')
 STARTS = {
@@ -206,10 +261,11 @@ def inventory():
 
 
 def plan(task, *, available=(), live=False, annotation=False, surface=False, busy=False,
-         start=None, stage=None, fit_target=None):
+         start=None, stage=None, fit_target=None, topology_scope=None):
     task = names.task_name(task)
     require(task in TASKS and set(available) <= set(TOOLS), "unknown task or tool")
     fit = names.fit_selection(task, fit_target)
+    topology = names.topology_selection(task, topology_scope)
     if task == 'base-fit' and fit_target is not None:
         if fit_target == 'head':
             task = 'base-identity'
@@ -235,7 +291,7 @@ def plan(task, *, available=(), live=False, annotation=False, surface=False, bus
                     display_name=names.LABELS[skill or 'daps'],
                     child_present=(SKILLS/skill/'SKILL.md').is_file() if skill else None,
                     state=state, steps=steps, notes=issues, execution='plan_only',
-                    knowledge=knowledge, method=method, art_rule=ART_RULE, **fit,
+                    knowledge=knowledge, method=method, art_rule=ART_RULE, **fit, **topology,
                     reported_available=sorted(set(available)), live_requests=0, signoff=None)
     if task in ('project-scope','delivery-review'):
         require(not (annotation or surface or live or busy), '项目统筹只读，不连接现场')
@@ -302,7 +358,7 @@ def plan(task, *, available=(), live=False, annotation=False, surface=False, bus
             issues.append('没有成熟资产时先用 assets/first-review.html 学会分层看差异。仅作示范。用角色自身设计建立小样，无需购买模型或启用外部服务。')
         issues.append('详见 references/character-start.md。先看最能暴露错误的角度，尚未确认的部分保留可撤回小样。')
         return dict(result('refer_child'), starting_point=start, suggested_tasks=list(follow))
-    if skill in (ASSESS,FIT,TOPO,RIG,ANIM,PHYSICS,TA) or task in ('character-review','dynamic-uv','material-readback','hair-study','hair-review','shape-review'):
+    if skill in (ASSESS,FIT,TOPO,RIG,CONTROLS,ANIM,PHYSICS,TA) or task in ('character-review','dynamic-uv','material-readback','hair-study','hair-review','shape-review'):
         require(not (annotation or surface or live or busy),'使用保存过的独立版本，现场参数不适用')
         if task == 'base-fit' and fit_target is None:
             issues.append('先选本轮只拟合头部 head 或身体 body。未选、全身或两者都要时，只登记测量，不交给写入工具。')
@@ -311,35 +367,63 @@ def plan(task, *, available=(), live=False, annotation=False, surface=False, bus
             issues.append('只改目标副本。锁住另一侧及其形态键、绑定和颈口。重开检查保护区与眼口、下颌，异常就丢弃候选，回到上次可用版本。')
         issues.append({
             'character-review':'按 references/character-review.md 看同尺整体和失误视角。先核对目标部件与保护区，scripts/check_targets.py 可发现漏改和越界。确认目标发生变化后，还要核对造型、拓扑与受影响的动作。',
-            'topology-check':'用 scripts/edit_check.py 只读检查编辑前后基础网格，分列新增三角、坏面、开边候选与依赖。坏面走 mesh-check，走线走 topology-plan。只诊断时不改网格。',
+            'topology-check':('只读检查。按 references/flow-check.md 用 scripts/flow_check.py 分区核对静态连接、共点共边和线距，'
+                              '按 references/joint-check.md 用 scripts/joint_check.py 对照同姿态关节的弯曲棱角。'
+                              '重建对照用 scripts/rebuild_check.py 核对高模与新底模的面量和表面偏差。普通编辑用 scripts/edit_check.py 比较前后基础网格，分列新增三角、坏面、开边候选与依赖。坏面走 mesh-check。'),
             'ta':'按 references/workflow.md 选择 TA01 基础试光、TA02 轻度、TA03 标准或 TA04 特调。锁定源材质、视角与姿态，保留已认可部分。渲染、动作与目标端分别验证。',
             'ta-check':'按 references/comparison.md 用 scripts/ta_check.py 只读核对同源对照与单项变化，不代替看图、连续动作或引擎验收。',
             'hair-study':'按 references/hair.md 只读检查原件。逐层核对发底、发束截面、UV、材质与绑定。用 scripts/hair_flow.py 区分共点、共边、分岛和重合候选。禁止将参考资产或脚本生成的网格移入角色。',
             'hair-review':'只读已保存的副本。按 references/hair-review.md 单显投诉的发束，用 scripts/hair_review.py 追实际纵边、截面变化和扭转，左右分别核验。对照同一束修前修后，漏测与分叉记未决，禁止自动修形或签收。',
             'shape-review':'只读已保存的独立工程。在 references/shape-review.md 核对原稿、标尺、姿态和分组，用 scripts/shape_review.py 定位转折与缝宽偏差。该结果不能代替看图或用户决定。',
-            'assess':'按用途评估当前网格的结构、密度、布线与形变。自建、生成、扫描或外来网格均可，按需比较修补、重铺或重建。',
+            'assess':('只读评估自建、生成、扫描或外来网格。用 scripts/assess.py 按用途检查结构、密度、布线与形变。'
+                      '有重拓扑前后两版时，用 scripts/review.py 对照两份评估与分区、动作证据，复查原问题、邻区、接口及受保护的 UV、形态键和权重。'
+                      '全身底模先独立复查。形态键未迁移时保留依赖提示，缺证据的项目列为未测。仅评估时到建议为止，不改网、不自动转制作或签收。'),
             'base-register':'在同版素体上登记网格、形态键、关节、朝向、颈口和原始单位。按各自拓扑核对有向边环，禁止跨模板套点号。',
             'base-fit':'只拟合身体。以同姿、同尺和同机位核对骨段、截面和接触。无头输入登记缺失，不补造头。接颈和焊接另开任务。',
             'base-identity':'按指定角色的母图与已选多视图，在同一分件头比较控制笼、关键点插值、局部保形和多视角联合拟合。原表情、权重、颈口和 UV 随副本重开复查。单人结果只算一位。',
             'base-stature':'根据已选平足多视图拟合体型。分开量骨段和截面，原绑定、头形、UV 与贴图保留。参考图中的服装只作测量，投影和读数共用原身体。重开核对左右、足底和动态接颈。',
             'base-check':'从原件重算并重开候选，核对实测接地、颈口、关节、锁区、UV、原权重和表情。分件接头另查同位点与动态法线，焊接另查共边和面角 UV。交回后由驾驶员看图决定，另验动作。',
-            'topology-plan':'沿轮廓与形变方向规划干净的四边面布线，标记锁区，已有绑定或形态键时先确定迁移方法。',
-            'topology-trial':'仅在独立副本试做已复核的局部操作，重开后复查保护区与下游依赖。',
-            'pose-compare':'按显式点面映射、同骨架和同动作逐帧对照局部走线，核对折角、伸缩与回零。接缝外观、穿插与导出另验。',
-            'rig':'基于同版关节与区域记录，在独立工作副本建立分离的控制骨、变形骨和蒙皮。保存前复核锁区、骨轴与回退路径。',
-            'rig-check':'读取同版输入、绑定候选和区域清单，逐关节试动，核对完整动作、跨区权重、足底与回零。另查衣身接触和目标端。',
-            'rig-presets':'在绑定副本选 animation、ue 或 vrc。三个预设都保留手脚 IK 与肘膝方向控件。逐一试拖并核对导出层级和目标端。',
-            'animate':'先定关键姿势、时长与支撑，保留可编辑曲线。关闭物理解算，核对节奏、手脚目标和动作衔接。',
-            'retarget':'先对齐朝向、单位与参考姿态，按目标臂长和锚点换算手脚与方向目标。超出范围就改姿势或停下，逐帧检查接触和漂移。',
-            'motion-check':'独立重开原件和动画副本，核对四肢求解、同键曲线对照、鞋底与回零。手工动作、迁移和目标端分别交证。',
+            'topology-plan':('按 references/rebuild.md 保留原高模，贴着高模表面重铺低面数底模，保留细节。'
+                             + ('只处理指定局部，锁定边界和邻层。参考 references/body-flow.md 复查该处与周边的衔接。' if topology_scope=='local' else
+                                '角色默认全身，按 references/body-flow.md 优先检查臀部、会阴、胸腋与周边及关节弯曲棱角。其他对象以所给目标为限。')
+                             + '同一连续皮面上保留片与重铺片须焊接共点共边，衔接流向、间距和密度，保留设计开口及分件。按密度和变形需要给关节增线。'
+                             '按 references/flow-check.md 分区查连接，按 references/joint-check.md 同姿态查弯曲棱角。'
+                             + ('局部返修须保留原有键和驱动，复查改动区的依赖与动作。' if topology_scope=='local' else
+                                '全身重铺先看未细分底模、细分预览和骨骼试弯。底模确认后再还原形态键与驱动，复查 UV、权重和实际动作。')
+                             + '禁止只凭减面或折面总数验收。'),
+            'topology-trial':'仅在独立副本试做已复核的局部操作，重开后复查保护区与下游依赖。局部试片只证明该处的变化。',
+            'pose-compare':'按显式点面映射、同骨架和同动作逐帧对照局部走线，核对折角、伸缩与回零。换网后关节棱角用 topology-check 同姿态复查。接缝外观、穿插与导出另验。',
+            'rig':RIG_STEPS['rig']['zh'],
+            'rig-check':RIG_STEPS['rig-check']['zh'],
+            'rig-presets':RIG_STEPS['rig-presets']['zh'],
+            'controls':'在角色副本上核对现有控制链、约束与驱动，再按操作者需要布置控件。保护变形骨、权重和已有动作，试动并核对回零。',
+            'controls-route':'只读选型。从内容、宿主与交付目标选择控件和工具，列操作路径、验收动作与未验证的接口。可打开角色控件专项的 references/routes.html，或用 scripts/route.py 查询。',
+            'controls-check':'只读检查。仅限离线分析时不启动宿主或调用许可证。HumanIK 的 Maya ASCII 文件用角色控件专项 scripts/inspect_maya_ascii.py 只读连线。允许试动时再比较末端姿势、肘膝方向与复位。记录异常与未测项，不插帧、不保存改动。',
+            'animate':MOTION_STEPS['animate']['zh'],
+            'retarget':MOTION_STEPS['retarget']['zh'],
+            'motion-check':MOTION_STEPS['motion-check']['zh'],
             'dynamic-uv':'锁定原件、动作和三角划分，逐帧量拉伸与压缩。同材质断边沿物理方向配对，材质边界保护。贴图差异先定位，禁止自动抹平。',
             'material-readback':'重开导出文件，核对贴图、色彩空间、骨权重与整段蒙皮。衣片消失时，先区分几何缺失、背面剔除和透明排序。固定镜头比较底色、中性光和指定目标端，无实机记录则留待验。',
-            'physics':'在独立副本调动骨、布料与刚体关节。保留主动作，不以顶点或形态键动画代替物理。',
-            'physics-check':'对照物理关闭和各解算器分别开启时的同一段主动作，检查锚点、碰撞、急停回弹和缓存。',
+            'physics':MOTION_STEPS['physics']['zh'],
+            'physics-check':MOTION_STEPS['physics-check']['zh'],
             'key-compare':'分别重读原件与候选，按明确的映射核对任意形态键与权重，缺少证据不代签。'
         }[task])
+        if task in CHILDREN[ANIM] + CHILDREN[PHYSICS]:
+            issues.insert(0, FULL_DYNAMICS_POLICY['zh'])
+            issues.append(MOTION_POLICY['zh'])
+        if task in CHILDREN[PHYSICS]:
+            issues.append(LIVE_BONE_POLICY['zh'])
         if task=='rig-check' and stage=='P14':
-            issues.append('将源件、空工程重导和目标端的骨架层级、轴向、单位、蒙皮与同帧姿势分开比较。先定位丢失或错位环节，保留原绑定。')
+            issues.append(RIG_STEPS['export']['zh'])
+        if task in ('assess','topology-check','controls-check','controls-route','rig-check'):
+            return dict(result('refer_child'), access='read_only')
+        if task=='topology-plan':
+            issues.append(('局部复查限指定区域、邻层及受影响的接口。' if topology_scope=='local' else '角色全身重铺须做前后网格体评估。')
+                          + '用 plan assess --stage P08 只读评估原件与重开候选。以同一对象口径和分区分别运行 assess.py，'
+                          '再用 review.py 核对两份评估、flow 静态检查和 joint 同姿态动态检查。'
+                          '分开记录原问题、邻区、接口、动作和受保护的 UV、形态键、权重与绑定。缺证据列为未测。')
+            if library and topology_scope in names.TOPOLOGY_SCOPES:
+                return dict(result('refer_child'), assessment=library.topology_assessment(OWNERS, topology_scope))
         return result('refer_child')
     if skill == LIVE2D:
         require(not (annotation or surface or live or busy), 'Blender 场景选项不适用于 Live2D')
@@ -777,6 +861,8 @@ def main():
         q.add_argument('--'+name, action=_ScopeValue, choices=options, help=' / '.join(row[1] for row in options.values()))
     q=sub.add_parser('plan', allow_abbrev=False)
     q.add_argument('--fit-target', action=_ScopeValue, choices=('head','body'), help='一次只拟合头或身体')
+    q.add_argument('--topology-scope', action=_ScopeValue, choices=names.TOPOLOGY_SCOPES,
+                   help='仅用于 topology-plan，默认整个目标。角色全身用 full-body，明确局部用 local')
     q.add_argument('--lang', choices=('zh', 'en'), default='zh', help='Language for the practical method')
     q.add_argument('task', type=names.task_name, choices=TASKS)
     if library:
@@ -817,6 +903,46 @@ def main():
             answer=plan(**opts)
         if lang == 'en' and library:
             library.english_methods(answer)
+        if cmd == 'plan' and lang == 'en' and answer.get('state') == 'refer_child' and answer.get('notes'):
+            if answer['task']=='assess':
+                answer['notes'][-1] = (
+                    'Read-only. Use scripts/assess.py for structure, spacing, flow and deformation. '
+                    'Use scripts/review.py for matched regions, neighbors, interfaces and motion. '
+                    'Review the full-body cage separately. Keep warnings for pending shape keys, UVs and weights. '
+                    'Mark missing evidence untested. Do not edit, start production or sign off.')
+            elif answer['task']=='topology-check':
+                answer['notes'] = [
+                    'Read-only. Prefer quads in the editable source. Review necessary triangles separately '
+                    'from evaluated and export triangulation.',
+                    'Use references/flow-check.en.md and scripts/flow_check.py to inspect spacing and welds. '
+                    'Compare the same bends with references/joint-check.en.md and scripts/joint_check.py. '
+                    'Use scripts/rebuild_check.py for budgets and surface errors on a rebuild. '
+                    'For edits use scripts/edit_check.py and locate suspect faces with mesh-check.']
+            elif answer['task']=='topology-plan':
+                local = answer.get('topology_scope')=='local'
+                answer['notes'] = [
+                    'Prefer quads in the editable source. Document necessary triangles, their location and motion checks. '
+                    'Keep evaluated and exported counts separate. Preserve the original.',
+                    'Follow references/rebuild.en.md and references/body-flow.en.md. Build on the high-resolution '
+                    'surface and preserve details. Weld retained patches on continuous skin, match spacing and direction, '
+                    'protect intentional openings and add support at bends. '
+                    + ('Limit repairs to the requested region and protect its boundary, keys and drivers.' if local else
+                       'For characters cover the full body. For other assets stay within the requested target. '
+                       'Review the raw cage, subdivision preview and trial bends first. '
+                       'Restore shape keys and drivers after cage approval, then verify UVs, weights and actual motion.'),
+                    'Use plan assess --stage P08 and assess.py on the source and reopened candidate. '
+                    'Check original defects, neighbors, interfaces, motion and dependencies with review.py. '
+                    'Use references/flow-check.en.md and references/joint-check.en.md for matching poses. '
+                    'Mark missing evidence untested. Counts alone cannot establish approval.']
+        if cmd == 'plan' and lang == 'en' and answer.get('child') in (RIG, ANIM, PHYSICS):
+            translations = {rule['zh']:rule['en'] for rule in (FULL_DYNAMICS_POLICY, MOTION_POLICY, LIVE_BONE_POLICY, *RIG_STEPS.values(), *MOTION_STEPS.values())}
+            answer['notes'] = [translations.get(s, s) for s in answer.get('notes', [])]
+        if cmd in ('kb', 'route'):
+            primary = (answer.get('primary') or {}).get('skill')
+            if primary in (ANIM, PHYSICS):
+                answer['notice'] = FULL_DYNAMICS_POLICY[lang] + ' ' + answer['notice'] + ' ' + MOTION_POLICY[lang]
+                if primary == PHYSICS:
+                    answer['notice'] += ' ' + LIVE_BONE_POLICY[lang]
         print(json.dumps(answer,ensure_ascii=False,indent=2,allow_nan=False))
     except (KeyError,ValueError,TypeError,OSError,IndexError,AttributeError,OverflowError,subprocess.TimeoutExpired) as exc:
         p.error(str(exc))

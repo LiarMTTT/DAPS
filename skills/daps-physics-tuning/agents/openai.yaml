@@ -1,4 +1,4 @@
 interface:
   display_name: "Physics Tuning · 物理调试"
-  short_description: "调试动骨、布料、刚体与碰撞 · Tune bone and cloth physics"
-  default_prompt: "用 $daps-physics-tuning 调试头发、服装和活动配饰的物理效果，保留主动作。 / Tune hair, clothing and accessory physics without editing the main action."
+  short_description: "自然重力下核对动骨回写、碰撞与回稳 · Check live bone feedback"
+  default_prompt: "用 $daps-physics-tuning 在自然重力下逐链核对回写、碰撞与回稳。进入项目必须动骨全开，严禁只用部分或擅改、简化原配置。未经用户明确允许，严禁考虑或使用顶点动画。 / Check feedback under natural gravity. Keep all original dynamics active from entry. No subsets or unauthorized changes. Never propose or use vertex animation without explicit user permission."

@@ -1,8 +1,8 @@
 ---
 name: daps
-description: Route requests by English or Chinese Skill name. Coordinate 3D production, an independent Live2D branch and local project reviews.
+description: Route requests by English or Chinese Skill name. Coordinate 3D production, character controls, an independent Live2D branch and local project reviews.
 metadata:
-  version: "1.0.2"
+  version: "1.1.0"
 ---
 
 # DAPS · 数字艺术生产管线
@@ -12,6 +12,8 @@ metadata:
 **Art production.** Use only DAPS and reliable Skills, plugins or extensions already installed and verified for this user. Never skip observation, script mesh construction or delegate a mesh script to a console, MCP or staged generator. Read-only checks and documented DAPS operations on existing assets are allowed. If the tool is missing, stop at the last safe revision. Record the actual tool, version, part and matched before/after views. A plan, polygon count or successful exit does not establish execution or visual quality.
 
 **Choose one target.** Use `plan base-fit --fit-target head` or `plan base-fit --fit-target body`. For a missing or combined choice, only register and measure until the artist selects one. Lock the other part. Never chain or automatically switch targets. Discard a candidate with displaced eyes, an exposed mouth interior, a broken jaw or changed protected areas. See [fitting safeguards](../daps-base-mesh-fitting/SKILL.en.md#fit-one-part-per-pass).
+
+**All dynamic bones.** Enable all existing dynamic bones on entry to any animation or physics project and keep them active throughout. Never use only a subset of a complete setup or change, simplify, replace or rebuild it without explicit user authorization. Check every original chain against the running solver, including during diagnostics, previews and export. If configuration, plugins or runtime are missing, preserve the source and report the blocker. Never silently downgrade.
 
 The installer writes [global rules](scripts/art_rules.py). During a manual installation run `python -I -B scripts/art_rules.py install --client agy` with the appropriate client name. Loading a Skill or preparing a plan leaves global files untouched.
 
@@ -70,7 +72,7 @@ Use the following subcommands with [scripts/bus.py](scripts/bus.py). Append `--l
 | Layers, binding, motion, runtime or repair in 2D | Use [Live2D](../daps-live2d/SKILL.en.md) and `plan live2d`. Hand off approved standards for new art. For existing projects start at the faulty pose. Keep missing work open if only static references exist. |
 | An idea, single image or no existing assets | Use `plan character-start` with [Character Modeling](../character-modeling/SKILL.en.md). Establish scale and a sample without requiring a finished model. Assess usable parts separately. |
 | Confirm which part changed | Use `plan character-review` with original feedback, matching targets and locks. Begin with the most revealing angle, then check the target, neighbors and whole silhouette. Use local measurement for a narrow question. |
-| Assess mesh structure, density, deformation and the cost of repairs | Use [Mesh Assessment](../daps-mesh-assessment/SKILL.en.md) read-only per part, intended use, all key regions and future motion. Return the decision to the artist. |
+| Assess mesh structure, density, deformation and the cost of repairs | Use `plan assess` with [Mesh Assessment](../daps-mesh-assessment/SKILL.en.md). Inspect each part against its intended use and motion. Keep an assessment request read-only and stop at recommendations. |
 
 ### Fitting and local construction
 
@@ -83,14 +85,16 @@ Use the following subcommands with [scripts/bus.py](scripts/bus.py). Append `--l
 | Standalone modeling, props and mixed work | `plan mesh` uses [General Modeling](../daps-general-modeling/SKILL.en.md) independently or alongside other Skills. |
 | Build, adapt or revise hair | Use `plan hair-model` with [hair construction](../character-modeling/references/hair-modeling.md) from registration to individual locks, UV and motion. Use verified tools for bounded edits. Never script hair mesh construction. |
 | Study or review hair | Use `plan hair-study` for read-only [construction analysis](../character-modeling/references/hair.md) and `plan hair-review` for [both sides](../character-modeling/references/hair-review.md). Separate projection, actual kinks, section twist and missed edits. |
-| Rebuild a wall, opening, layer or surface | Use [General Modeling](../daps-general-modeling/SKILL.en.md). Return to UV work with the new topology and correspondence. |
+| Repair a local wall, opening or layer | Use [General Modeling](../daps-general-modeling/SKILL.en.md). Return to UV work with the new topology and correspondence. |
 
 ### Mesh and appearance
 
 | Request | Action |
 | --- | --- |
-| New triangles, holes, folds or sudden flow changes | Use `plan topology-check` and [before/after review](../daps-topology-optimization/references/edit-check.md). Locate defects through `mesh-check`, then use `mesh-fix` on a copy only with permission. Send flow issues to `topology-plan`. Reopen and recheck that area. |
-| Dense fans, excess subdivision or keyed retopology | Use [Topology](../daps-topology-optimization/SKILL.en.md) to scope the selection. Trial and reopen separately. Compare keys and binding with explicit anchors. Return structural changes to P08. |
+| New triangles, holes, folds or breaks | Use `plan topology-check` for [before/after review](../daps-topology-optimization/references/edit-check.md). Locate defects through `mesh-check`, then use `mesh-fix` on a copy only with permission. |
+| Disconnected patches, abrupt spacing changes or angular joint bends | Use `plan topology-check` with [regional flow and joins](../daps-topology-optimization/references/flow-check.en.md) and [flow_check.py](../daps-topology-optimization/scripts/flow_check.py) for static checks. Review [joint bends](../daps-topology-optimization/references/joint-check.en.md) with [joint_check.py](../daps-topology-optimization/scripts/joint_check.py) at matching poses. Keep inspection read-only. |
+| Retopologize a character or rebuild a base on the high | Use `plan topology-plan` with [Retopology](../daps-topology-optimization/SKILL.en.md). By default [build the full-body base on the high surface](../daps-topology-optimization/references/rebuild.en.md). Use [body flow](../daps-topology-optimization/references/body-flow.en.md) to prioritize the gluteal, perineal, chest and underarm transitions. Weld retained and rebuilt patches on continuous skin so they share vertices and edges. Continue flow across joins and grade spacing and density. Add loops where bending needs them. Check local joins and motion as well as overall silhouette, detail and budget. Reduction and total fold counts alone cannot establish acceptance. Compare the original defects and adjacent strips with [Mesh Assessment](../daps-mesh-assessment/references/review.en.md). Review the cage, subdivision preview and trial bends before restoring shape keys. |
+| Repair a specified area, address a local fan or trial one connection | Stay within the requested area. Lock boundaries and neighboring layers. Recheck joins, keys and binding after surface retopology. Use `plan topology-trial` for a local sample. Return structural changes to P08. |
 | Does changing a diagonal improve bending? | Use `plan pose-compare` on two trial bindings with the same rig and action differing only in internal quad diagonals. Track folds, strain, reset and neighboring costs per frame. Inspect clipping and export separately. |
 | Precise picks, layered folds, alternate views or human reselection | Use `plan pick` with [precise selection](references/selection.md). Confirm frontmost surface, direction, adjacent edges and protected faces on a matching copy. Offer candidates first. On explicit instruction change selection only. Reselect after revision. |
 | Broken or flipped faces, intersections or highlighting | Use [Mesh Repair](../daps-mesh-repair/SKILL.en.md). Distinguish confirmed structural errors from candidates needing a visual check. Return a review project for diagnosis. Trial on a copy and recheck UVs after reshaping. |
@@ -103,10 +107,11 @@ Use the following subcommands with [scripts/bus.py](scripts/bus.py). Append `--l
 
 | Request | Action |
 | --- | --- |
-| Skeleton, axes, controls, skinning, stuck sleeves or sliding feet | Use `plan rig` or `plan rig-check` with [Rigging](../daps-rigging/SKILL.en.md). Bind a copy and preserve order and UVs. Check single joints, combinations, garment allowance and clean import. Return `handback report.json --source input.blend --candidate rigged.blend`. |
+| Skeleton, axes, skinning, stuck sleeves or sliding feet | Use `plan rig` or `plan rig-check` with [Rigging](../daps-rigging/SKILL.en.md). Bind a copy and preserve order and UVs. Check single joints, combinations, garment allowance and clean import. [Review each joint](../daps-rigging/references/joint-review.en.md) separately. Distinguish the hip from the knee and the shoulder silhouette from shoulder girdle motion. Return `handback report.json --source input.blend --candidate rigged.blend`. |
+| Build or organize controls, test a controller, investigate IK/FK pops or pole flips | Use `plan controls` with [Character Controls](../daps-character-controls/SKILL.en.md) to lay out controls on a copy. Use `plan controls-check` for read-only checks of end poses, pole directions and reset. Preserve the original rig and actions. |
 | Animation, UE or VRC rig presets | Use `plan rig-presets`. Derive separate copies from the animation master. Each has four two-bone limb IK chains and eight target and pole controls. Keep the control layer and test export hierarchy, reference pose and actual use per destination. |
-| Poses, timing, curves, contacts or retargeting | Use `plan animate`, `plan retarget` and `plan motion-check` with [3D Animation](../daps-animation/SKILL.en.md). Check the main action, matched-key interpolation, feet, reset, transfer and export. |
-| Dynamic bones, cloth, accessories and collisions | Use `plan physics` and `plan physics-check` with [Physics Tuning](../daps-physics-tuning/SKILL.en.md). Keep the main action independent. |
+| Poses, timing, curves, contacts or retargeting | Use `plan animate`, `plan retarget` and `plan motion-check` with [3D Animation](../daps-animation/SKILL.en.md). Check support intervals, relative finger motion, elbow and knee direction and the intended end pose. Never propose or make vertex animation unless the user explicitly authorizes it. |
+| Dynamic bones, cloth, accessories and collisions | Use `plan physics` and `plan physics-check` with [Physics Tuning](../daps-physics-tuning/SKILL.en.md). Never propose or make vertex animation unless the user explicitly authorizes it. The sole reference is [natural gravity](../daps-physics-tuning/references/natural-gravity.json). Verify solver participation and bone feedback. Observe settling after the main action stops. Follow constraints and caches cannot substitute. |
 | Build or edit characters | `plan model` builds faces, bodies, limbs, hair, garments and accessories directly. Combine with base fitting or general modeling where useful. |
 
 Load the modules relevant to the question. When something is unavailable continue only the authorized work supported by verified tools and state what remains untested. Templates, face IDs and approvals apply to their own revision only.
@@ -115,7 +120,9 @@ Load the modules relevant to the question. When something is unavailable continu
 
 Use existing purpose and motion requirements. Handle clear local work directly. For an investment decision use `plan assess` to compare retention, local repair, rebinding, retopology, rebuilding or pausing. High density, many triangles or prior token spending cannot decide this alone. Recommend stopping if the principal forms are unusable or rebuilding is clearly cheaper. Identify salvageable assets. Wait for edit scope before repairing or rebuilding.
 
-For an approved goal use `plan topology-plan` for selection, `plan topology-trial` for an isolated sample, `plan key-compare` for shapes and weights and `plan pose-compare` for trial bindings. Adoption is a separate decision. Check `handback report.json --source original.blend` and add `--candidate candidate.blend` for key or pose comparisons. For poses the source is the matched control binding. Check `list` when an older Blender package may lack specialists. Distinguish static readings, samples, motion and target evidence.
+For full-body retopology use `plan assess --stage P08 --lang en` before and after the rebuild. Record the original issues, neighboring regions, joins and protected dependencies. Run [assess.py](../daps-mesh-assessment/scripts/assess.py) on the source and reopened candidate with matching objects, regions and poses. Use [review.py](../daps-mesh-assessment/scripts/review.py) to compare both assessments with the regional flow and joint reports. Check motion, UVs, shape keys, weights and binding. Report improvements, regressions and missing evidence separately. For local work, keep the boundary fixed and inspect the requested region and affected neighbors.
+
+For inspection alone use `plan topology-check`. Plan the authorized target with `plan topology-plan --topology-scope full-body` for the whole body or `--topology-scope local` for an explicitly limited request. A patch only tests its own region. Use `plan key-compare` for shapes and weights. Reserve `plan pose-compare` for matched trial bindings with stable vertex order and local diagonal changes. Validate correspondence and actual motion separately after a rebuild. Adoption is a separate decision. For key or pose comparisons use `handback report.json --source original.blend --candidate candidate.blend`. For poses the source is the matched control binding. Check `list` when an older Blender package may lack specialists.
 
 ## Continue a project
 
@@ -134,3 +141,4 @@ Before initial registration or applying feedback, check the agreed components, a
 5. **Review.** Compare matched before and after images, reopened samples, failure locations and rollback revision. Record technical, visual, motion, destination and artist decisions separately. An accepted prototype applies only to its own project.
 
 The local dispatcher suggests depth, lists modules, prepares conditional plans, verifies handoffs and updates local records for explicit project operations. It makes no live or external requests and grants no approval. For a Live2D runtime package, first run `node scripts/check-live2d.mjs --model model.model3.json --report runtime-check.json` from the Live2D folder. In DAPS use `handback runtime-check.json --source model.model3.json` with the actual paths. This confirms current references only. Check editor behavior and playback separately. See [coordination examples](references/blender.md). Continue an explicitly active Soul session. Default to ordinary production.
+| Choose rigging, solver, picker or face capture workflows | Use read-only `plan controls-route` and the [route specification](../daps-character-controls/references/routes.en.md) or [interactive guide](../daps-character-controls/references/routes.html). Compare by host and handoff. |

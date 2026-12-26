@@ -2,6 +2,23 @@
 
 **简体中文** · [English](CHANGELOG.en.md)
 
+## DAPS v1.1.0
+
+**新增角色控件，升级拓扑、网格评估、蒙皮、动作和物理。** 相比 v1.0.2，Skill 从 14 个增至 15 个，工序从 50 道增至 53 道，实作方法从 82 条增至 85 条。
+
+| 专项 | 版本变化 | 现在可以怎么用 |
+| --- | --- | --- |
+| [角色控件](skills/daps-character-controls/SKILL.md) | 新增 0.2.0 | 按表演、游戏、直播等用途选方案，在副本搭建手脚、表情和道具控件。切换 IK/FK 或换手时检查姿势跳变，试动后核对复位。 |
+| [拓扑优化](skills/daps-topology-optimization/references/rebuild.md) | 0.2.0 → 0.4.0 | 分开处理全身重铺与局部返修。全身重铺先在高模上做底模，核对焊接、主环、细分和关键关节试弯。确认底模后再还原形态键与驱动。 |
+| [网格体评估](skills/daps-mesh-assessment/references/review.md) | 0.1.1 → 0.2.0 | 在同一范围对照新旧网格，分别列出原问题、邻区、接口和关节折角的变化，结合批注复查漏报与误报。 |
+| [骨骼与蒙皮](skills/daps-rigging/references/rebind.md) | 0.2.0 → 0.3.0 | 分开研习原绑定与独立重绑。对照同姿位移和关节两侧的等权线，逐个判断腿根、膝、肘和肩部表现。位移差衡量复现程度，效果仍需看图。 |
+| [三维动作](skills/daps-animation/references/verification.md#travel) | 0.2.0 → 0.3.0 | 分左右脚检查支撑时段、滑步和离地，按相对转角检查腕指动作与肘膝弯向。移动收势和循环回零分开验。 |
+| [物理调试](skills/daps-physics-tuning/references/verification.md#runtime) | 0.2.0 → 0.3.0 | 随包提供[自然重力参考](skills/daps-physics-tuning/references/natural-gravity.json)。逐骨核对解算、回写和重复驱动，用转身与急停观察惯性和回稳。 |
+
+[角色控件路线图](skills/daps-character-controls/references/routes.html)解压后可离线打开。用 `plan controls-route` 只读选型，`plan controls` 规划制作，`plan controls-check` 检查现有控件。路线图覆盖 12 个内容方向、14 类控件、15 项工具与接口。外部软件、设备与导出结果需在对应环境验证。
+
+**升级提示**　动画和物理任务全程保持动骨全开，保护完整原配置。缺运行条件时保留原件并说明阻塞。未经本次任务明确授权，严禁顶点动画。已安装用户请按[安装说明](README.md#插件安装)更新整套 Skill 和客户端规则。Blender 网格高亮插件仍为 0.1.0，无需重装。
+
 ## DAPS v1.0.2
 
 - 素体拟合每轮只选头部或身体。未选时只登记测量。头部拟合保护身体和颈口，身体拟合保护头脸与表情。接颈、焊接另开工序。

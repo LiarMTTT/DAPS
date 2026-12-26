@@ -7,10 +7,17 @@ import sys
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
-TEST_ROOT = ROOT.parent / "工作产物" / "DAPS" / "1.0.2-拟合与制作规则补丁-20261225" / "安装规则"
+TEST_ROOT = Path(os.environ.get("DAPS_TEST_ROOT", ROOT.parent / "工作产物" / "DAPS" / "本地回归" / "测试")) / "安装规则"
 TEST_ROOT.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(ROOT / "skills" / "daps" / "scripts"))
 import art_rules
+
+
+template = (ROOT / "rules" / "daps-art.md").read_text(encoding="utf-8")
+assert template.split("---\n", 2)[2].strip() == art_rules.RULES.strip()
+assert "必须动骨全开" in art_rules.RULES and "禁止只用部分" in art_rules.RULES
+assert "Enable all existing dynamic bones" in art_rules.RULES and "simplify" in art_rules.RULES
+assert "本次任务使用顶点动画" in art_rules.RULES and "explicit permission for the current task" in art_rules.RULES
 
 
 with TemporaryDirectory(dir=TEST_ROOT) as temporary:
@@ -40,6 +47,7 @@ with TemporaryDirectory(dir=TEST_ROOT) as temporary:
         assert first["state"] == "current" and first["action"] == "created"
         raw = path.read_bytes()
         assert b"DAPS ART RULES BEGIN" in raw
+        assert art_rules.RULES in raw.decode("utf-8-sig").replace("\r\n", "\n")
         assert art_rules.install(client, env)["action"] == "unchanged"
         assert path.read_bytes() == raw
         assert art_rules.remove(client, env)["action"] == "removed"

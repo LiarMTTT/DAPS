@@ -2,7 +2,9 @@
 
 [简体中文](techniques.md) · **English** · [Back to the Skill](../SKILL.en.md)
 
-[Locate the first new triangle or defect](#edit) · [Plan loops around moving boundaries](#flow) · [Separate cage density from export budget](#density) · [Change one connection at a time](#patch) · [Verify shape keys by displacement](#keys) · [Compare folds and sections on one rig](#pose)
+Start character retopology with [building the full-body cage on the high-resolution surface](rebuild.en.md). Preserve the source, shape and functions. Give the new cage its own vertex order based on anatomy and motion. Apply selection and vertex locks to local edits. Favor quads and avoid unnecessary triangles outside game engines.
+
+[Reduce geometry on the high-resolution surface while preserving detail](#density) · [Route loops around form and motion](#flow) · [Locate the first new triangle or defect](#edit) · [Change one connection in a local trial](#patch) · [Verify shape keys by displacement](#keys) · [Compare folds and sections on one rig](#pose)
 
 <a id="edit"></a>
 
@@ -16,45 +18,45 @@
 
 **If it fails** Without stable mapping, report each state independently. Send duplicate or internal faces to repair. Test worse edge flow on a sample.
 
-**Local files** [edit-check.md](edit-check.md) · [edit_check.py](../scripts/edit_check.py)
+**Local files** [edit-check.md](edit-check.md) · [edit_check.py](../scripts/edit_check.py) · [flow-check.md](flow-check.md) · [joint-check.md](joint-check.md) · [flow_check.py](../scripts/flow_check.py) · [joint_check.py](../scripts/joint_check.py)
 
 **Research records** [P08-K-GEN-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-k-gen-01) · [P08-K-PRO-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-k-pro-01) · [P04-K-GEN-01](../../daps/references/library/02-头脸与身体/P04-身体与关节.md#p04-k-gen-01) · [P12-K-GEN-01](../../daps/references/library/05-绑定与运动/P12-形态键与变形修正.md#p12-k-gen-01) · [P08-T-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-t-01)
 
 <a id="flow"></a>
 
-## Plan loops around moving boundaries
+## Route loops around form and motion
 
 **Task** `topology-plan` **Stage** `P03` `P04` `P07`
 
-**Procedure** Follow eyelid and mouth opening paths. Preserve arc length on stretched shoulders, elbows and knees. Reduce bands gradually on the compressed side. Match clothing to underlying motion only where fitted. Move poles and redirects away from folds, eye corners and silhouette peaks.
+**Procedure** Mark outlines, folds and contacts on the high-resolution surface. Snap quad strips to it. Loop around eyes and lips. Connect shoulder and chest to armpit and back, pelvis to thigh, wrists and ankles to hands, feet and digits. Leave room for stretch and compression at elbows and knees. Reduce density on gentle spans. Match clothing to underlying motion only where fitted.
 
-**Check** Walk the boundary. Verify counts, orientation, anchors, seams and key influence. Name the action each new loop should improve.
+**Check** Follow major loops through every reused patch. Check welded common edges, direction and spacing across continuous skin. Revisit annotations and neighbors for face shape, density, highlights and trial bends at midrange and extremes. Restore shape keys after full-body cage approval. For local repairs, protect existing keys, anchors and boundaries.
 
-**If it fails** Keep the mesh without a clear gain. Agree on transfer and reset comparison before changing vertex order in active areas.
+**If it fails** Isolate the intended layer before projecting again. Shift poles and redirects away from pinches on folds and silhouette peaks. Limit trial findings to the area tested.
 
-**Local files** [operations.md](operations.md)
+**Local files** [rebuild.md](rebuild.md) · [body-flow.md](body-flow.md) · [flow-check.md](flow-check.md) · [joint-check.md](joint-check.md) · [flow_check.py](../scripts/flow_check.py) · [joint_check.py](../scripts/joint_check.py)
 
 **Research records** [P03-K-GEN-01](../../daps/references/library/02-头脸与身体/P03-头脸与表情预演.md#p03-k-gen-01) · [P04-K-GEN-01](../../daps/references/library/02-头脸与身体/P04-身体与关节.md#p04-k-gen-01) · [P07-K-PRO-01](../../daps/references/library/03-头发与衣装/P07-服装、附件与换装.md#p07-k-pro-01) · [P08-K-GEN-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-k-gen-01)
 
 <a id="density"></a>
 
-## Separate cage density from export budget
+## Reduce geometry on the high-resolution surface while preserving detail
 
 **Task** `topology-plan` **Stage** `P08` `P14`
 
-**Procedure** Recover the cage before subdivision. Map silhouette, joints, keys, UV boundaries and density reduction zones. Try one loop strip in a low-curvature, low-motion region. Store export triangulation and diagonals separately.
+**Procedure** Preserve the high-resolution source and build a lean cage directly on its surface. Cover the entire character by default. Respect explicit local boundaries. Allocate density to primary loops and motion. Keep contours, contacts and moving folds in geometry. Reproject or bake fine relief for the target. Handle export-only budgets on an output copy.
 
-**Check** Use identical framing for silhouette and highlights at near and far distances. Recount real export faces and materials, replay deformation and compare bones, keys and normals.
+**Check** Track original defects, adjacent strips and previously even regions separately. Inspect density transitions, slivers, clustered poles and single-edge joint kinks. Add support where bending requires it. Then check total and exterior budgets. Match cameras across the source, raw cage and subdivision preview. Inspect sections, details, seams and trial bends. Restore shape keys after full-body cage approval, then verify deformation and output.
 
-**If it fails** Restore any area that loses shape or a key. Remove invisible duplicate layers first or create a separate export branch.
+**If it fails** If the budget is missed, coverage is partial or details are lost, redistribute density on the source and revisit how each detail is carried. Protect functional layers and interfaces. List pending transfers.
 
-**Local files** [operations.md](operations.md)
+**Local files** [rebuild.md](rebuild.md) · [rebuild-check.md](rebuild-check.md) · [rebuild_check.py](../scripts/rebuild_check.py) · [body-flow.md](body-flow.md) · [flow-check.md](flow-check.md) · [joint-check.md](joint-check.md) · [flow_check.py](../scripts/flow_check.py) · [joint_check.py](../scripts/joint_check.py)
 
 **Research records** [P00-K-PRO-01](../../daps/references/library/01-设计与造型/P00-立项与验收.md#p00-k-pro-01) · [P08-K-PRO-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-k-pro-01) · [P14-K-GEN-01](../../daps/references/library/06-输出与维护/P14-优化、导出与回读.md#p14-k-gen-01) · [P14-D-GEN-01](../../daps/references/library/06-输出与维护/P14-优化、导出与回读.md#p14-d-gen-01) · [P14-D-GEN-02](../../daps/references/library/06-输出与维护/P14-优化、导出与回读.md#p14-d-gen-02) · [P14-T-01](../../daps/references/library/06-输出与维护/P14-优化、导出与回读.md#p14-t-01)
 
 <a id="patch"></a>
 
-## Change one connection at a time
+## Change one connection in a local trial
 
 **Task** `topology-trial` **Stage** `P08` `P04` `P07` `P14`
 
@@ -64,7 +66,7 @@
 
 **If it fails** Revert for moved locks, folding, drifting patterns or lost keys. Test geometry separately from weights.
 
-**Local files** [patch.md](patch.md) · [optimize.py](../scripts/optimize.py)
+**Local files** [operations.md](operations.md) · [patch.md](patch.md) · [optimize.py](../scripts/optimize.py)
 
 **Research records** [P08-K-GEN-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-k-gen-01) · [P08-K-PRO-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-k-pro-01) · [P09-K-GEN-01](../../daps/references/library/04-拓扑与表面/P09-UV、纹理与烘焙.md#p09-k-gen-01) · [P15-K-PRO-01](../../daps/references/library/06-输出与维护/P15-交付、复开与回归.md#p15-k-pro-01) · [P08-T-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-t-01)
 

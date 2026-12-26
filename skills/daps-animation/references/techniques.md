@@ -4,7 +4,11 @@
 
 曲线与重定向采用本技能现有实现。研究对照用于补充关节、接触、表情与跨端回读边界。
 
-[从接触事件排关键姿势](#curve) · [跨比例迁移动作](#reach) · [先复播主动作再拆附件](#play) · [验证交付动作的时间与落点](#playback)
+**进入项目**　进入动画或物理项目时，必须动骨全开并全程保持。模型已有全套物理动骨时，禁止只用部分，禁止擅自修改、简化、替换或重建原配置。逐链核对原始清单和实际解算，排错、预览和导出也不得关层减骨。缺少配置、插件或运行环境时，保留原件并说明阻塞，不得自行降级。
+
+**方案边界**　除非用户明确允许，严禁提出或制作顶点动画，包括逐帧改点、形态键序列、VAT 和网格缓存。只为主控编排动作。动骨交给宿主实时解算，定姿时维持自然重力并继续回稳。
+
+[从接触事件排关键姿势](#curve) · [跨比例迁移动作](#reach) · [全开动骨核对主动作](#play) · [验证交付动作的时间与落点](#playback)
 
 <a id="curve"></a>
 
@@ -12,13 +16,13 @@
 
 **工序**　`animate`　**阶段**　`P13` `P12`
 
-**做法**　先标接触、压低、离地和落稳时刻，再排重心与手脚目标。在支撑段固定接触锚点，转向和反转处查看曲线切线。用 motion_curves.py 评估中间值，面部动作另排开口与闭眼重叠区。
+**做法**　分别标左右脚接触窗、重心转移和制动时刻。支撑时固定接触区，腾空时释放。挥手用前臂转动带掌面，腕部换向，拇指对掌和各指张合分开排。保留可编辑主控曲线。
 
-**复查**　逐帧检查方向反转、足底滑移、手部穿插和表情突跳。区分有意停顿与切线造成的停滞，保留原始时间轴。
+**复查**　原速看片，检查脚底、重心、肩肘腕、指根到指尖和收手的先后。用实际受权指骨相对掌骨或前一节的转动排除被动跟转。
 
 **失败处理**　只改发生错误的相邻关键帧和切线。重心错误回到关键姿势，不能用附加抖动掩盖。
 
-**本地配套**　[verification.md](verification.md) · [motion_curves.py](../scripts/motion_curves.py)
+**本地配套**　[verification.md](verification.md) · [motion_curves.py](../scripts/motion_curves.py) · [motion_windows.py](../scripts/motion_windows.py)
 
 **研究对照**　[P05-K-GEN-01](../../daps/references/library/02-头脸与身体/P05-手足、鞋履与接触.md#p05-k-gen-01) · [P12-K-GEN-01](../../daps/references/library/05-绑定与运动/P12-形态键与变形修正.md#p12-k-gen-01) · [P13-K-GEN-01](../../daps/references/library/05-绑定与运动/P13-二级运动与动作验收.md#p13-k-gen-01) · [P13-T-01](../../daps/references/library/05-绑定与运动/P13-二级运动与动作验收.md#p13-t-01)
 
@@ -30,27 +34,27 @@
 
 **做法**　先对齐源与目标的单位、朝向和参考姿态。分开转移骨旋转、根位移与手脚目标。以肩或髋为局部原点按有效链长换算，再用地面或道具锚点约束接触段。
 
-**复查**　逐帧比较支撑脚世界位移、手与把手距离、关节可达和极向翻转，检查不同鞋跟下的落点。
+**复查**　支撑窗内固定落脚处，检查不同鞋跟下的离地高度。末端距离与肘膝弯曲投影分开量，另查手掌朝向和握持点。
 
 **失败处理**　够不到时先调整根轨迹、肩胯姿势或接触时间，不能无记录地拉长骨骼。方向错回查参考轴。
 
-**本地配套**　[verification.md](verification.md) · [motion_curves.py](../scripts/motion_curves.py)
+**本地配套**　[verification.md](verification.md) · [motion_curves.py](../scripts/motion_curves.py) · [motion_windows.py](../scripts/motion_windows.py)
 
 **研究对照**　[P05-K-PRO-01](../../daps/references/library/02-头脸与身体/P05-手足、鞋履与接触.md#p05-k-pro-01) · [P11-K-PRO-01](../../daps/references/library/05-绑定与运动/P11-骨架、蒙皮与控制器.md#p11-k-pro-01) · [P13-K-GEN-01](../../daps/references/library/05-绑定与运动/P13-二级运动与动作验收.md#p13-k-gen-01) · [P11-T-01](../../daps/references/library/05-绑定与运动/P11-骨架、蒙皮与控制器.md#p11-t-01)
 
 <a id="play"></a>
 
-## 先复播主动作再拆附件
+## 全开动骨核对主动作
 
 **工序**　`motion-check`　**阶段**　`P05` `P11` `P12` `P13`
 
-**做法**　禁用次级跟随，独立重开动作副本。按同一秒数比较首尾、支撑段、转向、关键姿势与插值中点。跟踪脚、手、眼、嘴和根部，不只比较已有关键帧。
+**做法**　重开独立副本，确认全部原始动骨均在解算。按相同时间对照控制器、变形骨与各链输出，跟踪脚、手、眼、嘴和根部，检查支撑、转向和插值中点。
 
-**复查**　检查鞋底漂移、关节折角、曲线超调、表情组合和循环接点。逐层恢复跟随后再找第一帧分歧。
+**复查**　每次着地重新取锚点，分开看水平漂移、陷入和悬空。按腕指相对转角与姿势查手势。动骨全开，区分移动收势和约定回零。
 
-**失败处理**　全关仍错查曲线或绑定。仅叠加出错时保留已通过的主动作并交具体附件和帧区间。
+**失败处理**　从控制曲线、绑定输出和动态响应中找出最先偏离的一项，记录部件和帧段。无法确认原配置完整运行时报告阻塞，不重配。
 
-**本地配套**　[verification.md](verification.md) · [motion_check.py](../scripts/motion_check.py)
+**本地配套**　[verification.md](verification.md) · [motion_check.py](../scripts/motion_check.py) · [motion_windows.py](../scripts/motion_windows.py)
 
 **研究对照**　[P05-K-GEN-01](../../daps/references/library/02-头脸与身体/P05-手足、鞋履与接触.md#p05-k-gen-01) · [P11-K-GEN-01](../../daps/references/library/05-绑定与运动/P11-骨架、蒙皮与控制器.md#p11-k-gen-01) · [P12-K-GEN-01](../../daps/references/library/05-绑定与运动/P12-形态键与变形修正.md#p12-k-gen-01) · [P13-K-GEN-01](../../daps/references/library/05-绑定与运动/P13-二级运动与动作验收.md#p13-k-gen-01) · [P13-T-01](../../daps/references/library/05-绑定与运动/P13-二级运动与动作验收.md#p13-t-01)
 

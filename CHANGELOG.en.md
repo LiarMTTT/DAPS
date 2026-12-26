@@ -2,6 +2,23 @@
 
 [简体中文](CHANGELOG.md) · **English**
 
+## DAPS v1.1.0
+
+**Character Controls joins DAPS. Five existing Skills gain new review tools.** Compared with v1.0.2, the package grows from 14 to 15 Skills, 50 to 53 tasks and 82 to 85 practical methods.
+
+| Skill | Version | What changed |
+| --- | --- | --- |
+| [Character Controls](skills/daps-character-controls/SKILL.en.md) | New in DAPS at 0.2.0 | Choose controls for acting, games or streaming. Build limb, face and prop controls on a copy. Check for jumps during IK/FK switches and handoffs, then verify the reset. |
+| [Retopology](skills/daps-topology-optimization/references/rebuild.en.md) | 0.2.0 → 0.4.0 | Choose a full rebuild or a local repair. For a full rebuild, lay the cage over the high-resolution surface. Review welds, loop flow, subdivision and trial bends before restoring shape keys and drivers. |
+| [Mesh Assessment](skills/daps-mesh-assessment/references/review.en.md) | 0.1.1 → 0.2.0 | Compare matched regions. Track original defects, neighboring strips, interfaces and joint creases separately. Check annotations for missed defects and false positives. |
+| [Rigging & Skinning](skills/daps-rigging/references/rebind.en.md) | 0.2.0 → 0.3.0 | Separate reference study and independent rebinding. Compare displacements and weight contours at matched poses, then review each joint visually. Displacement differences measure similarity. |
+| [3D Animation](skills/daps-animation/references/verification.md#travel) | 0.2.0 → 0.3.0 | Check support intervals, sliding and clearance per foot. Inspect relative wrist and finger rotations and the direction of elbow and knee bends. Distinguish travelling endings from loop resets. |
+| [Physics Tuning](skills/daps-physics-tuning/references/verification.md#runtime) | 0.2.0 → 0.3.0 | Use the [natural gravity reference](skills/daps-physics-tuning/references/natural-gravity.json). Check solver participation, writeback and duplicate drivers per bone. Watch how motion settles after turns and stops. |
+
+Open the [Character Controls guide](skills/daps-character-controls/references/routes.html) offline after extracting the archive. Use `plan controls-route` to compare approaches, `plan controls` to plan the build and `plan controls-check` to inspect an existing rig. The guide covers 12 use cases, 14 control types and 15 tools and interfaces. Verify external applications, devices and exports in their target environments.
+
+**Upgrading**　Keep all dynamic bones active throughout animation and physics work. Preserve the complete original setup. Report missing runtime requirements and retain the source. Vertex animation requires explicit authorization for the current task. Follow the [installation guide](README.en.md#installation) to refresh all Skills and client rules. Blender Mesh Highlight remains at 0.1.0 and needs no reinstall.
+
 ## DAPS v1.0.2
 
 - Fit either head or body. Inspect only until a target is chosen. Protect the opposite part and neck. Keep assembly and welding separate.

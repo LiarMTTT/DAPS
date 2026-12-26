@@ -2,9 +2,9 @@
 
 **简体中文** · [English](techniques.en.md)
 
-只比较同版、同对象的编辑前后状态。控制网以四边面为主，非引擎用途非必要不留三角面。已有资产以保护形态、点序和有效成果优先。
+角色重拓扑从[在高模表面重铺全身底模](rebuild.md)开始。保留源件、形态与功能。新底模按解剖和动作重新组织点序，局部编辑才按原选区及锁点限制操作。控制网以四边面为主，非引擎用途非必要不留三角面。
 
-[判断新三角和缺陷从哪一步出现](#edit) · [绕活动边界规划局部边流](#flow) · [分开处理过密控制笼与输出预算](#density) · [一次只换一处连接](#patch) · [按位移场复查形态键迁移](#keys) · [同骨同姿比较折角和截面](#pose)
+[在高模表面减面重建并保留细节](#density) · [沿轮廓和动作规划主环与转线](#flow) · [判断新三角和缺陷从哪一步出现](#edit) · [局部试片一次只换一处连接](#patch) · [按位移场复查形态键迁移](#keys) · [同骨同姿比较折角和截面](#pose)
 
 <a id="edit"></a>
 
@@ -18,45 +18,45 @@
 
 **失败处理**　没有稳定映射时只报告两版现状。重面、内面转网格纠错，布线变差另建试片。
 
-**本地配套**　[edit-check.md](edit-check.md) · [edit_check.py](../scripts/edit_check.py)
+**本地配套**　[edit-check.md](edit-check.md) · [edit_check.py](../scripts/edit_check.py) · [flow-check.md](flow-check.md) · [joint-check.md](joint-check.md) · [flow_check.py](../scripts/flow_check.py) · [joint_check.py](../scripts/joint_check.py)
 
 **研究对照**　[P08-K-GEN-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-k-gen-01) · [P08-K-PRO-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-k-pro-01) · [P04-K-GEN-01](../../daps/references/library/02-头脸与身体/P04-身体与关节.md#p04-k-gen-01) · [P12-K-GEN-01](../../daps/references/library/05-绑定与运动/P12-形态键与变形修正.md#p12-k-gen-01) · [P08-T-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-t-01)
 
 <a id="flow"></a>
 
-## 绕活动边界规划局部边流
+## 沿轮廓和动作规划主环与转线
 
 **工序**　`topology-plan`　**阶段**　`P03` `P04` `P07`
 
-**做法**　眼口沿开合方向围环，肩肘膝沿伸展侧保弧长，压缩侧逐步减带。衣层只在贴合段比对下层变形方向。把极点和转线移出主折线、眼角和剪影峰。
+**做法**　在高模表面标出轮廓、折线和接触边界，贴面铺四边面带。眼口沿开合围环，肩胸接腋背，骨盆接腿根，肘膝留出外伸内折的空间，腕踝接到手足与指趾。平缓长段逐步收线。衣层只在贴合段比对下层变形。
 
-**复查**　沿边界走一圈，查边数、朝向、锚点、接缝与形态键影响区。列出每条新增环要改善的动作。
+**复查**　全身沿主环穿过每个留片接口，核实连续皮面焊接共边、布线方向和间距统一。按批注逐区查面形、疏密、周边回归、细分高光及试弯中段与极值。全身底模确认后再还原形态键。局部返修保护原有键、锚点和边界。
 
-**失败处理**　没有清楚的形变收益就先保留原网。活动区必须改点序时先约定迁移与回零对照。
+**失败处理**　跨层贴错先隔离目标再投射。折痕或剪影峰出现夹点时移动极点和转线。局部试片只证明该处效果。
 
-**本地配套**　[operations.md](operations.md)
+**本地配套**　[rebuild.md](rebuild.md) · [body-flow.md](body-flow.md) · [flow-check.md](flow-check.md) · [joint-check.md](joint-check.md) · [flow_check.py](../scripts/flow_check.py) · [joint_check.py](../scripts/joint_check.py)
 
 **研究对照**　[P03-K-GEN-01](../../daps/references/library/02-头脸与身体/P03-头脸与表情预演.md#p03-k-gen-01) · [P04-K-GEN-01](../../daps/references/library/02-头脸与身体/P04-身体与关节.md#p04-k-gen-01) · [P07-K-PRO-01](../../daps/references/library/03-头发与衣装/P07-服装、附件与换装.md#p07-k-pro-01) · [P08-K-GEN-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-k-gen-01)
 
 <a id="density"></a>
 
-## 分开处理过密控制笼与输出预算
+## 在高模表面减面重建并保留细节
 
 **工序**　`topology-plan`　**阶段**　`P08` `P14`
 
-**做法**　找回应用细分之前的可编辑笼，按部位画出剪影、关节、键、UV 边界和可减密区。先在平缓低变形区试一条环带。输出端有三角要求时保留独立副本及对角线。
+**做法**　保留原高模，在高模表面贴面重铺低面数底模。角色默认覆盖全身，明确局部时只在指定边界内施工。按主环和动作分配密度。用几何保留轮廓、接触和活动折线，按目标把微细起伏回投或烘焙。单独的导出预算在输出副本处理。
 
-**复查**　同镜头看剪影、高光和远近变化，重算实际导出面量、材质和变形。比较原件与输出件的骨、键和法线。
+**复查**　原问题区、邻接带和原本均匀区分开追踪。查密圈过渡、尖扇、极点集中及关节单边折角。必要时给关节加线，逐区复验后算整件与外形层预算。固定机位切换高模、未细分底模和细分预览，查截面、细节、接缝和试弯。全身底模确认后再还原形态键，复核变形和实际输出。
 
-**失败处理**　若轮廓漂移或关键键失效，恢复该区域。优先减少不可见重复层或另设输出分支。
+**失败处理**　减面目标未达、仅改局部或丢失细节时，回到高模重排密度与细节承载方式。保护功能内层和接口，单列未迁移的依赖。
 
-**本地配套**　[operations.md](operations.md)
+**本地配套**　[rebuild.md](rebuild.md) · [rebuild-check.md](rebuild-check.md) · [rebuild_check.py](../scripts/rebuild_check.py) · [body-flow.md](body-flow.md) · [flow-check.md](flow-check.md) · [joint-check.md](joint-check.md) · [flow_check.py](../scripts/flow_check.py) · [joint_check.py](../scripts/joint_check.py)
 
 **研究对照**　[P00-K-PRO-01](../../daps/references/library/01-设计与造型/P00-立项与验收.md#p00-k-pro-01) · [P08-K-PRO-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-k-pro-01) · [P14-K-GEN-01](../../daps/references/library/06-输出与维护/P14-优化、导出与回读.md#p14-k-gen-01) · [P14-D-GEN-01](../../daps/references/library/06-输出与维护/P14-优化、导出与回读.md#p14-d-gen-01) · [P14-D-GEN-02](../../daps/references/library/06-输出与维护/P14-优化、导出与回读.md#p14-d-gen-02) · [P14-T-01](../../daps/references/library/06-输出与维护/P14-优化、导出与回读.md#p14-t-01)
 
 <a id="patch"></a>
 
-## 一次只换一处连接
+## 局部试片一次只换一处连接
 
 **工序**　`topology-trial`　**阶段**　`P08` `P04` `P07` `P14`
 
@@ -66,7 +66,7 @@
 
 **失败处理**　发现锁区移动、局部翻折、图案滑移或形态键丢失就退回原样。把几何和权重试验分两次做。
 
-**本地配套**　[patch.md](patch.md) · [optimize.py](../scripts/optimize.py)
+**本地配套**　[operations.md](operations.md) · [patch.md](patch.md) · [optimize.py](../scripts/optimize.py)
 
 **研究对照**　[P08-K-GEN-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-k-gen-01) · [P08-K-PRO-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-k-pro-01) · [P09-K-GEN-01](../../daps/references/library/04-拓扑与表面/P09-UV、纹理与烘焙.md#p09-k-gen-01) · [P15-K-PRO-01](../../daps/references/library/06-输出与维护/P15-交付、复开与回归.md#p15-k-pro-01) · [P08-T-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-t-01)
 

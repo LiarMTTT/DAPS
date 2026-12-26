@@ -1,0 +1,11 @@
+{
+  "schema": "daps.gravity.1",
+  "id": "natural",
+  "space": "world",
+  "unit": "m/s^2",
+  "magnitude": 9.81,
+  "direction": "negative_up",
+  "time_varying": false,
+  "reference_only": true,
+  "replace_existing": false
+}

@@ -1,4 +1,4 @@
 interface:
   display_name: "Retopology · 拓扑优化"
-  short_description: "重拓扑成干净的四边面 · Rebuild clean quad topology"
-  default_prompt: "用 $daps-topology-optimization 将目标区域重拓扑成干净的四边面，保留造型和绑定。 / Rebuild this area in quads and preserve the shape and rig."
+  short_description: "贴面重铺、留片焊接与动态布线复核 · Retopology and joint flow"
+  default_prompt: "用 $daps-topology-optimization 在高模上重铺全身底模，焊接留片、统一布线，修复疏密和关节折棱，保形减面。 / Rebuild on the high, integrate retained patches and verify flow and bending."

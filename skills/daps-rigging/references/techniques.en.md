@@ -2,6 +2,8 @@
 
 [简体中文](techniques.md) · **English** · [Back to the Skill](../SKILL.en.md)
 
+Use the [joint review table](joint-review.en.md) to record what to retain from each version. For independent work follow the [rebinding procedure](rebind.en.md).
+
 [Place pivots before transferring weights](#center) · [Separate pivot error, weight leaks and volume loss](#volume) · [Check weight transfer at contacts](#layer) · [Verify export hierarchy and influence limits](#export) · [Derive presets from one rig](#profile)
 
 <a id="center"></a>
@@ -10,13 +12,13 @@
 
 **Task** `rig` **Stage** `P11` `P12` `P05` `P04`
 
-**Procedure** Place deform joints at the actual shoulder, elbow, knee, knuckle and ankle pivots. Separate controls from export bones. Choose IK poles from the natural bend plane. Assign eyes, teeth and rigid heels explicit followers.
+**Procedure** Isolate the neutral mesh for independent work. Place pelvis, shoulder girdle, elbow, knee, knuckle and ankle pivots in two views. Separate controls and deform bones. Use the bend plane for poles. Partition chest, inner arm, armpit and finger surfaces before blending. Give eyes, teeth and rigid heels explicit followers.
 
-**Check** Rotate one bone from rest. Compare compression, extension and locked neighbors. Check teeth and eyeball anchors during expression changes and heels during toe rises.
+**Check** Follow the same points with arm down, shrug and overhead reach. Read 20%, 50% and 80% transitions on both sides of the elbow and knee. Test wrist and forearm inputs independently. Check opposite-side motion. Save the independent rig and test instructions before opening the reference.
 
 **If it fails** If a single rotation bends incorrectly, check local axes, parent and rest matrix. Regenerate only on a copy with source and old controls retained.
 
-**Local files** [verification.md](verification.md) · [bind_copy.py](../scripts/bind_copy.py)
+**Local files** [verification.md](verification.md) · [rebind.md](rebind.md) · [joint-review.md](joint-review.md) · [bind_copy.py](../scripts/bind_copy.py)
 
 **Research records** [P11-K-GEN-01](../../daps/references/library/05-绑定与运动/P11-骨架、蒙皮与控制器.md#p11-k-gen-01) · [P04-K-PRO-01](../../daps/references/library/02-头脸与身体/P04-身体与关节.md#p04-k-pro-01) · [P05-K-GEN-01](../../daps/references/library/02-头脸与身体/P05-手足、鞋履与接触.md#p05-k-gen-01) · [P11-D-GEN-01](../../daps/references/library/05-绑定与运动/P11-骨架、蒙皮与控制器.md#p11-d-gen-01) · [P11-T-01](../../daps/references/library/05-绑定与运动/P11-骨架、蒙皮与控制器.md#p11-t-01)
 
@@ -26,13 +28,13 @@
 
 **Task** `rig-check` **Stage** `P04` `P11`
 
-**Procedure** Freeze the bad pose with secondary motion off. On a test copy move only the local pivot. Restore it, then vary only neighboring influences. Test distributed twist or a partially following helper separately for concentrated twist or joint collapse.
+**Procedure** Keep all dynamic chains active and verify the intended control actually drives its bone. Match spatial input, point IDs and camera. Subtract each rest position and sample twist along the forearm. Isolate pivot, weights, internal segments, blending and driven keys one at a time. Restore and retest between changes.
 
-**Check** Compare contours and sections at rest, midpoint, extreme and reset. Look for distant influences, empty normalized groups, lock changes and duplicate driving.
+**Check** Compare original edges and silhouettes at rest, halfway, extreme, combined poses and reset. Record input, bone rotation and surface travel separately. Distinguish hip shape from the front and back of the knee. Check the elbow tip and crease at mid-flexion. Judge shoulder shape and girdle motion separately. Displacement differences measure reproduction only. Check tessellation, skeletal midline, contralateral response, locks and duplicate transforms.
 
-**If it fails** Revert each worse variable. If bone placement and weights are sound but a right angle remains, test local topology under the same action.
+**If it fails** Preserve approved regions. Retest nearby joints and combined poses after each change and revert regressions. If bone placement and weights are sound but a right angle remains, test local topology under the same action.
 
-**Local files** [verification.md](verification.md) · [rig_check.py](../scripts/rig_check.py)
+**Local files** [verification.md](verification.md) · [rebind.md](rebind.md) · [joint-review.md](joint-review.md) · [skin_compare.py](../scripts/skin_compare.py) · [skin_bands.py](../scripts/skin_bands.py) · [rig_check.py](../scripts/rig_check.py)
 
 **Research records** [P04-K-PRO-01](../../daps/references/library/02-头脸与身体/P04-身体与关节.md#p04-k-pro-01) · [P11-K-GEN-01](../../daps/references/library/05-绑定与运动/P11-骨架、蒙皮与控制器.md#p11-k-gen-01) · [P11-K-PRO-01](../../daps/references/library/05-绑定与运动/P11-骨架、蒙皮与控制器.md#p11-k-pro-01) · [P11-D-PRO-02](../../daps/references/library/05-绑定与运动/P11-骨架、蒙皮与控制器.md#p11-d-pro-02) · [P11-T-01](../../daps/references/library/05-绑定与运动/P11-骨架、蒙皮与控制器.md#p11-t-01)
 
@@ -42,13 +44,13 @@
 
 **Task** `rig-check` **Stage** `P05` `P07` `P12` `P13`
 
-**Procedure** Once the body passes, enable garments, hair, accessories and expressions individually. Limit donor faces to the same side, layer and region. Inspect nearest faces at armpits and touching legs. Check hardware, teeth and heels separately.
+**Procedure** Start with the saved outfit, masks, drivers and modifier order. Retain source face IDs. Inspect the body and each layer separately. Restrict transfer to the same side, layer and region. Check orientation at armpits and between legs. Inspect hardware, teeth and heels separately.
 
-**Check** Raise an arm, grip, rise on toes, turn and open the mouth. Compare corresponding inner and outer influence ratios, distant drag and rigid distortion.
+**Check** Raise an arm, grip, rise on toes, turn and open the mouth. Keep barycentric coordinates fixed. Compare layer weights and travel. Separate initial contacts, added pairs, pairs surviving both masks and visible defects. Count crossing points separately from polygon pairs.
 
-**If it fails** Restore old weights before narrowing and repeating a transfer. Rest clipping goes to pattern or shape review. Physics-only clipping goes to Physics Tuning.
+**If it fails** Confirm a visible issue before adding clearance. Revert a wrong-layer transfer and narrow the donor surface. Refer pattern issues and simulation behavior to the relevant specialists.
 
-**Local files** [verification.md](verification.md)
+**Local files** [verification.md](verification.md) · [rebind.md](rebind.md)
 
 **Research records** [P05-K-PRO-01](../../daps/references/library/02-头脸与身体/P05-手足、鞋履与接触.md#p05-k-pro-01) · [P07-K-PRO-01](../../daps/references/library/03-头发与衣装/P07-服装、附件与换装.md#p07-k-pro-01) · [P11-K-GEN-01](../../daps/references/library/05-绑定与运动/P11-骨架、蒙皮与控制器.md#p11-k-gen-01) · [P12-K-GEN-01](../../daps/references/library/05-绑定与运动/P12-形态键与变形修正.md#p12-k-gen-01) · [P13-K-GEN-01](../../daps/references/library/05-绑定与运动/P13-二级运动与动作验收.md#p13-k-gen-01) · [P11-T-01](../../daps/references/library/05-绑定与运动/P11-骨架、蒙皮与控制器.md#p11-t-01)
 

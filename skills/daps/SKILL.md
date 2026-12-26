@@ -1,8 +1,8 @@
 ---
 name: daps
-description: DAPS · 数字艺术生产管线。按中英文名称调用角色设定集、角色建模、通用建模、网格体评估、素体拟合、物理调试等专项。主力开发 3D，Live2D 是独立分支。负责知识检索、工程续接和交付复核。 Route requests by English or Chinese Skill name. Coordinate 3D production, an independent Live2D branch and local project reviews.
+description: DAPS · 数字艺术生产管线。按中英文名称调用角色设定集、角色建模、通用建模、网格体评估、素体拟合、角色控件、物理调试等专项。主力开发 3D，Live2D 是独立分支。负责知识检索、工程续接和交付复核。 Route requests by English or Chinese Skill name. Coordinate 3D production, character controls, an independent Live2D branch and local project reviews.
 metadata:
-  version: "1.0.2"
+  version: "1.1.0"
 ---
 
 # DAPS · 数字艺术生产管线
@@ -12,6 +12,8 @@ metadata:
 **美术资产制作规则**　禁止偷懒、跳过观察和复查或用脚本构造网格。只用 DAPS 和用户已安装、核实可靠的 Skill、插件、扩展。禁用临时 Python、控制台、MCP 代跑、分阶段生成器或几何基本体拼装脚本冒充建模。允许只读测量检查和 DAPS 对已有资产的指定操作。工具不可用时说明缺口并停在可回退版本。记录实际工具与版本、操作部位和同角度前后对照。单有计划、文件名、面数或退出码不能证明执行或美术达标。
 
 **拟合只选一个部位**　按明确要求进入 `plan base-fit --fit-target head` 或 `plan base-fit --fit-target body`。没有选择、要求一起做或范围冲突时，只登记测量，先问本轮选哪一个。保护另一侧，禁止同轮串联或自动切换。看见眼口错位、下颌断裂或锁区被改就废弃候选并回退。详见[拟合保护](../daps-base-mesh-fitting/SKILL.md#一次只拟合一个部位)。
+
+**动骨全开**　进入动画或物理项目时，必须动骨全开并全程保持。模型已有全套物理动骨时，禁止只用部分，禁止擅自修改、简化、替换或重建原配置。逐链核对原始清单和实际解算，排错、预览和导出也不得关层减骨。缺少配置、插件或运行环境时，保留原件并说明阻塞，不得自行降级。
 
 安装时由安装器写入[全局规则](scripts/art_rules.py)。手动安装请在安装步骤运行 `python -I -B scripts/art_rules.py install --client agy`，按客户端替换参数。日常查阅、加载 Skill 和计划不修改全局文件。
 
@@ -69,7 +71,7 @@ DAPS（Digital Art Production Pipelines）负责选择工序、调用专项和�
 | Live2D 分层、绑定、动作、导出、返修或复测 | 有 `daps-live2d` 时交给它。新制素材带上标准确认版本。已有工程从故障姿势直接接手。仅有静态参考时保留待制项。用 `plan live2d` 查看本地入口，无需 Blender |
 | 零基础、没有成熟资产、仅有想法或参考图 | `plan character-start` 交给[角色建模](../character-modeling/SKILL.md)，按现有资料选起点。无模型时先做基准和小样，能沿用的部件单独评估，避免要求用户找成品。 |
 | 角色返修、造型判断、想查有没有改到指定部件 | `plan character-review` 对照原反馈、同版目标和保护区。先看最容易暴露问题的角度，改后复核目标、邻层和整身。只有局部测量需求时直接调发束或形体检查。 |
-| 网格体评估 | `plan assess` 检查自建、生成或接手网格的结构、密度、面数、走线与变形，按用途给出处理建议。只评估时不改网。 |
+| 网格体评估 | `plan assess` 用[网格体评估](../daps-mesh-assessment/SKILL.md)检查自建、生成或接手网格的结构、密度、面数、走线与变形。仅评估时只读，到建议为止。 |
 | 已有标准头模，按角色设定调整脸型或比较复用成本 | `plan base-identity` 交给[角色脸型拟合](../daps-base-mesh-fitting/references/identity.md)。只用指定头身和确认过的设定，对照同机位原头、四法候选及去发后的表情。单一角色换体型只记一次身份。 |
 | 已定头型，用平足设定或泳装差分拟合身体 | `plan base-stature` 交给[多视图量体](../daps-base-mesh-fitting/references/stature.md)。固定头与原绑定，逐段校准体型。设定服装仅作参考，投影与读数取同一素体。 |
 | 素体拟合、登记与复查 | `plan base-register` 只读登记。[素体拟合](../daps-base-mesh-fitting/SKILL.md)先选头或身体，`plan base-check` 用原件与重开报告核对锁区。需要[接颈或焊接](../daps-base-mesh-fitting/references/socket.md)另开工序。造型与动作另审 |
@@ -77,17 +79,20 @@ DAPS（Digital Art Production Pipelines）负责选择工序、调用专项和�
 | 独立物件、场景与跨专项的建模兜底 | `plan mesh` 调通用建模，可独立完成整体造型，或和其他专项混用。[形体判断](../daps-general-modeling/references/form.md) · [轮廓复核](../daps-general-modeling/references/shape-review.md) |
 | 发型实作、拟合或返修 | `plan hair-model` 按[完整发型建模规范](../character-modeling/references/hair-modeling.md)从实尺配准、逐束造型到 UV 与随动。只用指定工具处理已验证的局部操作，禁止用生成脚本代替手工建模 |
 | 发型研习与走向诊断 | `plan hair-study` 只读研究[发底、发束和渲染层](../character-modeling/references/hair.md)。`plan hair-review` 独立[复查左右发束](../character-modeling/references/hair-review.md)，区分投影收窄、真实折角、截面扭转及漏修 |
-| 编辑过程中新增三角面、破面、翻折、断口或布线突变 | `plan topology-check` 先做[编辑前后拓扑检查](../daps-topology-optimization/references/edit-check.md)，坏面走 `mesh-check` 定位，获准后在副本用 `mesh-fix` 修复。走线或变形问题交 `topology-plan`。重开后回查同一区域。 |
-| 改善走线、过度细分、密集三角扇、形态键区重拓扑 | 有 `daps-topology-optimization` 时先规划明确选区，独立副本试做并复开。改前改后用显式锚点对照键与绑定。结构变动回 P08 重验 |
+| 编辑中新增三角面、破面、翻折、断口 | `plan topology-check` 只读[编辑前后拓扑检查](../daps-topology-optimization/references/edit-check.md)，坏面用 `mesh-check` 定位，获准后在副本用 `mesh-fix` 修复。 |
+| 保留片与重铺片脱节、线距突变、关节弯曲有棱角 | `plan topology-check` 按[分区与接口](../daps-topology-optimization/references/flow-check.md)用 [flow_check.py](../daps-topology-optimization/scripts/flow_check.py) 查静态连接。按[关节弯曲](../daps-topology-optimization/references/joint-check.md)用 [joint_check.py](../daps-topology-optimization/scripts/joint_check.py) 同姿复查棱角。只检查时不改网。 |
+| 角色重拓扑、从高模重建底模 | `plan topology-plan` 交给[拓扑优化](../daps-topology-optimization/SKILL.md)。默认[在高模表面重铺全身底模](../daps-topology-optimization/references/rebuild.md)。按[全身布线](../daps-topology-optimization/references/body-flow.md)先核对臀部、会阴、胸腋与周边。连续皮面上保留片与重铺片要焊接共点共边，顺接流向，渐变线距和密度。按变形需要给关节增线。分区查接口与动作，整身查轮廓、细节和预算。禁止只凭减面或折面总数验收。与[网格体评估](../daps-mesh-assessment/references/review.md)对照原问题与邻区。先看未细分底模、细分预览和关键试弯，确认底模后再还原形态键。 |
+| 明确指定部件改线、修三角扇或试一处连接 | 只动指定范围，锁定边界和邻层。贴面重铺后复核原接口、形态键与绑定。局部试片用 `plan topology-trial`。结构变动回 P08 重验。 |
 | 试绑后判断局部改线能否减轻折叠 | 对同骨架、同动作、只换四边面内对角线的两个试片，用 `plan pose-compare` 分配给 `daps-topology-optimization`。逐帧复核折角、伸缩、回零和邻面代价，另验穿插与导出 |
-| 角色骨架、关节轴、控制器、蒙皮、袖窿粘连或足底漂移 | 用 `plan rig` 或 `plan rig-check` 调度 `daps-rigging`。在独立副本绑定，保持点序和 UV。先单关节试动，再看组合姿势、衣物余量和干净导入。交回用 `handback 报告路径 --source 同版输入.blend --candidate 绑定副本.blend` |
+| 角色骨架、关节轴、蒙皮、袖窿粘连或足底漂移 | 用 `plan rig` 或 `plan rig-check` 调度[骨骼与蒙皮](../daps-rigging/SKILL.md)。在独立副本绑定，保持点序和 UV。先单关节试动，再看组合姿势、衣物余量和干净导入。[按关节评形变](../daps-rigging/references/joint-review.md)，腿根和膝盖分开判，肩部轮廓与肩带联动分开验。交回用 `handback 报告路径 --source 同版输入.blend --candidate 绑定副本.blend` |
+| 制作或整理角色控件，试动控制器，排查 IK/FK 切换跳变或肘膝极向翻转 | 用 `plan controls` 交给[角色控件](../daps-character-controls/SKILL.md)，在副本布置控制层。只查响应时用 `plan controls-check`，对照末端姿势、极向和回零，保留原绑定与动作 |
 | 动画、UE 或 VRC 预设，手脚目标和肘膝方向 | `plan rig-presets` 调度 `daps-rigging`。三份工作副本均带四条双关节 IK 和八个控件。从动画母版分别生成，保留控制层，按目标另验导出层级、参考姿势和实际使用效果 |
-| 关键姿势、衔接生硬、动作曲线、手脚接触与重定向 | `plan animate`、`plan retarget`、`plan motion-check` 调度 `daps-animation`。先看身体动作，再对照同键插值、足底、回零、迁移与导出 |
-| 动骨、布料、配饰与碰撞 | `plan physics` 和 `plan physics-check` 由[物理调试](../daps-physics-tuning/SKILL.md)处理，保持主动作独立，不写顶点动画。 |
+| 关键姿势、衔接生硬、动作曲线、手脚接触与重定向 | `plan animate`、`plan retarget`、`plan motion-check` 调度 `daps-animation`。按脚分段核对落点、腕指相对转角、肘膝弯向及指定收势。除非用户明确允许，严禁提出或制作顶点动画。 |
+| 动骨、布料、配饰与碰撞 | `plan physics` 和 `plan physics-check` 由[物理调试](../daps-physics-tuning/SKILL.md)处理。除非用户明确允许，严禁提出或制作顶点动画。只提供[自然重力参考](../daps-physics-tuning/references/natural-gravity.json)。核对每根动骨的实际解算与回写，在急停后定姿续算观察回稳，禁止用跟随或缓存代替。 |
 | 技术美术、试光、NPR 与 PBR、肤质或造型展示 | `plan ta` 调用[技术美术专项](../daps-technical-art/SKILL.md)，保留 TA01–04 四种用途。`plan ta-check` 核对对照条件和文件。静帧、动作和引擎分别验。 |
 | 动作中领边拉长、包边断色、导出后衣片消失 | `plan dynamic-uv` 调度 [动态材质检查](../daps-uv-texture/references/dynamic.md)，固定拓扑逐帧比较。`plan material-readback` 分开看重开文件和实际目标端，随同版贴图、截图与回放交回。权重返修交给绑定工序，换网后先重建对应关系 |
 | 角色建模、变形或交付 | `plan model` 直接制作头脸、身体、手足、头发、衣装和配饰，按部件与拟合、通用建模配合。在原姿态下复核整体与局部。 |
-| 补壁、开口、错层、重铺网格 | 有 `daps-general-modeling` 时按局部实作处理。以新的拓扑和映射重新进入 UV 工序 |
+| 局部补壁、开口、修错层 | 有 `daps-general-modeling` 时按局部实作处理。以新的拓扑和映射重新进入 UV 工序 |
 | 逐边点选、裙褶跨层、换角核对、人工改选或暂停接管 | 由总线 `plan pick` 进入[Blender 精确选区](references/selection.md)。同版工作副本上核对首层、方向、共边与保护面。先给候选，明确操作后只改选择。换版后重选 |
 | 精修、查坏面、标红错误点、穿插、反面、定位选取 | 读取[网格纠错与高亮子技能](../daps-mesh-repair/SKILL.md)。区分明确的拓扑问题和需要看图的候选。只诊断时交回定位工程，试修使用独立副本。改形后复查 UV |
 | UV、贴图、衣边色块、缺图 | 读取本次随附的 [UV 拆分与纹理补全子技能](../daps-uv-texture/SKILL.md)。可以直接从已有可用模型、现有 UV 或已画底图继续 |
@@ -97,9 +102,11 @@ DAPS（Digital Art Production Pipelines）负责选择工序、调用专项和�
 
 ## 接手新模型时
 
-先沿用已知用途和动作要求。普通新制、已明确的局部加工直接按需处理。只有需要判断现有模型是否值得继续投入时，才用 `plan assess` 比较保留、局部修补、改绑定、重铺、重建或暂停。仅密度高、三角多、花过大量 token，不能判断一个模型该不该放弃。若主体造型已无法复用，或整个资产都需重铺且重建明显更省时，直接说明止损建议和可回收资产。不要自动开始修复或重建。
+先沿用已知用途和动作要求。普通新制、已明确的局部加工直接按需处理。需要判断现有模型是否值得继续投入时，用 `plan assess` 比较保留、局部修补、改绑定、重铺、重建或暂停。仅密度高、三角多、花过大量 token，不能判断一个模型该不该放弃。若主体造型已无法复用，或整个资产都需重铺且重建明显更省时，直接说明止损建议和可回收资产。不要自动开始修复或重建。
 
-已确认优化目标后，`plan topology-plan` 分配选区计划，`plan topology-trial` 分配独立试样，`plan key-compare` 比对形态与权重。`plan pose-compare` 比较两份试绑副本的逐帧变形。改网与采用候选分开。用 `handback 报告路径 --source 原件.blend` 核对，形态与动作对照另传 `--candidate 候选.blend`。动作对照的 `--source` 指同轮试绑的对照版。只装了旧 Blender 套件时这些专项可能不在场，先看 `list`。解读时区分静态读数、局部样件、实际动作和目标端。
+全身重拓扑前后用 `plan assess --stage P08` 做两次只读网格体评估。先在原件上登记原问题、邻区、接口和保护项，重开候选后按同一对象范围、分区和姿态复测。用 [assess.py](../daps-mesh-assessment/scripts/assess.py) 分别记录两版，用 [review.py](../daps-mesh-assessment/scripts/review.py) 核对两份评估、静态分区和同姿态关节检查。逐处报告改善、退化与未测，另查动作、UV、形态键、权重和绑定。局部任务只复查授权区域与受影响邻层，保持边界锁定。缺失的证据不能记为通过。
+
+只查问题用 `plan topology-check`。重拓扑按已授权目标规划，整身可用 `plan topology-plan --topology-scope full-body`，明确局部用 `--topology-scope local`。局部试片只能验证该处。用 `plan key-compare` 比对形态与权重，`plan pose-compare` 限同点序、只换局部对角线的试绑对照。重建后另验映射和实际动作。改网与采用候选分开。形态与动作对照用 `handback 报告路径 --source 原件.blend --candidate 候选.blend` 核对。动作对照的 `--source` 指同轮试绑的对照版。只装了旧 Blender 套件时这些专项可能不在场，先看 `list`。
 
 ## 继续已有项目
 
@@ -118,3 +125,4 @@ DAPS（Digital Art Production Pipelines）负责选择工序、调用专项和�
 5. **交回驾驶员判断**　对照同机位前后、重开后的采样、失败位置和回退版本。将技术检查、看图结论、动作、目标端和创作者决定分别记录。用户对初版流程的认可只记在本项目，不向其他作品转移。
 
 [本地总线入口](scripts/bus.py)可建议制作深度、列出模块、生成有条件的工序表、复核交回记录，并按明确的项目操作更新本地记录。它不连接现场、不执行外部请求、不代表用户验收。运行包先用 Live2D 专项的 `check-live2d.mjs --model 模型.model3.json --report 运行核对.json` 生成报告，交回用 `handback 运行核对.json --source 模型.model3.json`，只重新核对当前模型引用，另验编辑器和播放画面。调用示例见[协作说明](references/blender.md)。涉及陪练时沿用已经开启的 Soul 约定，默认正常制作。
+| 按内容选择绑定、解算、选控或面捕方案 | 用 `plan controls-route` 只读查[控件路线规范](../daps-character-controls/references/routes.md)与[交互路线图](../daps-character-controls/references/routes.html)，按宿主和交付目标比较 |

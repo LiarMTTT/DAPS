@@ -44,10 +44,10 @@
 
 **Procedure** Distinguish the cage, evaluated surface and export triangles. Map active regions, boundaries and transferable anchors for each shape key. Compare the worst bend with a smooth control area.
 
-**Check** On a permitted sample include seams, deformation transfer, extremes and reset. Check whether the original cage and existing keys can survive.
+**Check** Use one sample for diagnosis and cost. For a whole-body rebuild compare matching source issues, neighbors and smooth controls. Check welds, flow through joins, abrupt merges and trial bends on both sides. Verify final weights and key mapping after cage approval. Replay onset, intermediate bends, extremes, combinations and reset on each side. Locate the first and worst creases.
 
 **If it fails** Stop once cost differences are clear. If mapping fails, exceeds scope or loses an essential expression, return to the editable source and propose keeping or replacing the part.
 
-**Local files** [geometry.md](geometry.md) · [assess.py](../scripts/assess.py)
+**Local files** [geometry.md](geometry.md) · [assess.py](../scripts/assess.py) · [review.md](review.md) · [review.py](../scripts/review.py)
 
 **Research records** [P08-K-GEN-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-k-gen-01) · [P08-K-PRO-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-k-pro-01) · [P08-T-01](../../daps/references/library/04-拓扑与表面/P08-拓扑与网格纠错.md#p08-t-01) · [P15-K-PRO-01](../../daps/references/library/06-输出与维护/P15-交付、复开与回归.md#p15-k-pro-01)

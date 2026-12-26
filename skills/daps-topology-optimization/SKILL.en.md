@@ -1,39 +1,53 @@
 ---
 name: daps-topology-optimization
-description: Rebuild clean quad topology. Check edge flow, shape keys and deformation before and after edits.
+description: Rebuild a cage directly on the high-poly surface. Use for whole-body retopology, scoped repairs, welding retained patches, irregular density, chest and pelvic flow, or faceting in moving joints. Check regional spacing and deformation while preserving detail.
 metadata:
-  version: "0.2.0"
+  version: "0.4.0"
   parent: daps
 ---
 
 # Retopology · 拓扑优化
 
-[简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
+[简体中文](SKILL.md) · **English**
 
-**Production boundary.** Do the art work. Review the source, reference and real deformation for each local retopology change. Use only documented DAPS checks and trials, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task. Do not use ad hoc scripts or wrapped calls for bulk vertex fitting or whole-mesh construction. Candidate actions and triangle counts do not replace same-view inspection, motion and protected-region checks.
+**Build the base mesh directly on the high-poly surface. Preserve form and detail.** Keep the original high as the live surface target and the reference for review. The new base can be a separate object. Constrain placement, extension, relaxation and reprojection to the intended surface. Character retopology covers the whole body by default. Honor the requested asset, part and protected regions.
 
-**For work outside a game engine, avoid triangles unless necessary.** Favor quads following the silhouette and deformation on the editable master. For necessary triangles, document the location, purpose, cost of a quad alternative and local validation. Identify existing triangles before merging. Avoid hiding problems in n-gons. For game delivery keep the master and inspect actual triangulation, tangents and motion on a separate export copy.
-
-[Identify a regression](references/techniques.en.md#edit) · [Plan edge flow](references/techniques.en.md#flow) · [Check key transfer](references/techniques.en.md#keys) · [Compare posed sections](references/techniques.en.md#pose)
-
-For trouble during editing, start with `plan topology-check` and the [before/after check](references/edit-check.md). Read the same part’s base mesh before and after extrusion, bridging, merging, splitting or dissolving. Count source, evaluated and exported faces separately. Check new defects and lost dependencies, then the original view, intended part and adjacent layers. Use `mesh-check` for damaged faces, `topology-plan` for flow or density and modeling for pure shape. Preserve evidence and return to the last usable copy if the edit crosses a boundary or breaks a dependency.
-
-Set a testable goal such as removing a pinch at the outer corner during a blink while preserving the open-eye contour and opposite weights. Identify the matching object, face IDs, selection boundary, protected areas, UVs, keys, weights, drivers and bakes. Pass the matching assessment with `--protect-brief` to planning and trials for future motion regions. Protect the whole selection. Preserve order and mapping for existing keys and verify at P12. Diagnosis ends with the plan. A plan grants no edit permission. See the [library guide](../daps/references/knowledge.en.md) or use `python -I -B -X utf8 scripts/bus.py kb --task topology-check --lang en` from DAPS.
-
-## Choose the smallest reversible test
-
-| Situation | Approach |
+| Request | Start here |
 | --- | --- |
-| Widespread disorder, uncertain use or expanding repair | Have [assessment](../daps-mesh-assessment/SKILL.en.md) compare repair, shape-preserving retopology and rebuilding. Defer downstream textures and binding. |
-| Degeneracy, holes, crossed layers or intersections | Confirm a defect with [mesh repair](../daps-mesh-repair/SKILL.en.md). Send missing walls, openings and manual reconstruction to [General Modeling](../daps-general-modeling/SKILL.en.md). |
-| Flat, unbound selection without protected attributes | Use [static candidates](references/operations.md). Compare diagonal flips, triangle merges and center removal. Review before a copy-only trial. |
-| Simple relative shape keys | For a complete four-triangle fan, [test a keyed patch](references/patch.md) to establish whether the center is redundant in every allowed shape. Return one object and leave the original scene intact. |
-| Curvature, essential folds, drivers, rig or protected data | Retain the high-resolution mesh and keys. Plan [manual retopology and retesting](references/patch.md#人工重铺与复测) on a separate low mesh. Transfer or rebuild each dependency. Preserve protected data even if it prevents script use. |
-| Two editable revisions | Use [key and rig comparison](references/keys.md) at corresponding functional positions. Verify mapping even if counts match. Flag missing evidence. |
-| Only internal quad diagonals changed after trial binding | Compare two keyless copies with identical rig and weights using [frame-by-frame poses](references/pose.md). Check folds, stretch, reset, neighboring areas, seams and crossings from the original camera. |
+| Character retopology, full-body rebuild or polygon reduction by retopology | `topology-plan` → [Rebuild on the high](references/rebuild.en.md). Plan the entire body, build in sections, join and review it as a whole. Local edits, added loops or automatic decimation alone are intermediate experiments. |
+| Specific part or local repair | Retopologize that part on its corresponding surface. Protect interfaces and adjacent layers. Use the patch checks below where applicable. Label the actual scope. |
+| Inspection, plan or retrospective only | See [Practical methods](references/techniques.en.md). Use `topology-check` to inspect edits and `topology-plan` to study flow and density. Return findings or a plan without changing geometry. |
 
-## Evaluate the result
+## Decide what must improve
 
-Replay the original failure. Match neutral, half, extremes, combinations and reset. Inspect silhouette, folds, pinches, occlusion, weights, textures, specular highlights and jitter. Measure time per frame, file size, editability and revision cost when relevant. Report triangle reduction, flow improvement and deformation separately. Approval needs more than quad counts or a completed script.
+Start with [Mesh Assessment](../daps-mesh-assessment/references/review.en.md) to locate source issues, adjacent strips, control regions and dependencies. Reuse the masks on the candidate and reconcile both assessments with flow and actual motion. Stop at diagnosis for an assessment-only request.
 
-Reopen the copy and check unaffected areas. Stop expanding if shape, keys, weights, seams or other dependencies regress. Diagnose against the original. Send structural changes back to P08 and repeat relevant UV, bake, material, rig, key, physics cache and export checks. Return the trial, revisions, images, gains, costs and gaps. The artist decides adoption.
+**Local repair** locks the exterior of the requested patch and its neighbors. Fit the existing boundary. **Whole-body work** starts with a common plan for edge flow and density. Reused patches remain in scope. Weld corresponding vertices and share edges on continuous skin. Rebuild neighboring strips on both sides until flow, spacing, curvature and movement agree across the join. Verify existing shared points before welding. Preserve intentional openings, distinct parts and independent layers.
+
+Map every annotation to a region, layer, view, source strip and failing pose. Record the defect, the structure to preserve, neighbors and a repeatable motion. Follow the [body routing guide](references/body-flow.en.md) for gluteal creases, dense perineal fans, radial chest loops, the sternum, armpits and joints. Survey the original for unexplained rings, uneven transitions and sharp slivers even without annotations.
+
+**Track each original defect and check for regressions.** Maintain even spacing within a comparable function and curvature band. Grade changes between bands. Add support at joints where bending needs it. [Check regional flow and joins](references/flow-check.en.md), then [replay joint motion](references/joint-check.en.md). Rework persistent defects, defects moved into neighboring areas, unwelded joins or new ridges during motion. Mark missing evidence unverified. Neither a smaller budget nor an all-quad cage can offset these problems.
+
+## Whole-body rebuild
+
+1. **Identify the high.** Match revision, pose, units and target surface. A finished source designated by the user can serve as the surface reference regardless of polygon count. Include the intended subdivision, multiresolution or displacement detail. Preserve the original cage, keys, weights, drivers, UVs, materials, openings and inner layers. Report missing detail. Smoothing the low cannot recover a missing high.
+2. **Plan lines on the form.** Mark silhouette changes, muscle flow, joint folds, interfaces and landmarks on the high. Study where reference loops originate, terminate and unfold during motion. Set cross-region loops and interface counts before laying quads on the surface. Save density for form and motion. Reduce it on long gentle spans. See [flow](references/techniques.en.md#flow) and [density](references/techniques.en.md#density).
+3. **Preserve detail as you build.** Keep silhouette, volume, openings, compression and moving creases in geometry. Transfer fine relief through multiresolution projection, displacement or normal baking as appropriate for delivery. Inspect the result in the final material and light. Check armpits, finger gaps, lips and layers for projection onto the wrong side.
+4. **Review the cage first.** Toggle the high, raw base and subdivision preview from matching cameras. Check front, side, back, sections and highlights. Trace whole-body loops, welded transitions and neighboring strips. Trial-skin critical bends with bones and inspect the silhouette before correctives. Verify net savings on the whole body and exterior separately. Account for functional layers and distinguish control faces, evaluated geometry and exported triangles. Deleting layers, hiding faces or combining triangles cannot establish reduction. While the cage awaits approval, address flow and form and mark shape key transfer as pending.
+5. **Transfer after cage approval.** Keep source vertex order intact. Once the new counts and connectivity are confirmed, map landmarks, same-layer surfaces and face corners. Check weights, seams and bakes, restore shape keys, correctives and drivers, then test each. Record trial bends and final motion separately. Recheck affected mappings after any connectivity change.
+
+Use the [rebuild comparison](references/rebuild-check.en.md) to measure face counts, triangle equivalents, layers and two-way surface deviations between the high and the delivered base. Inspect the largest deviations in the viewport. These numbers cannot establish full coverage, useful flow, retained detail or successful deformation. Report partial work as partial.
+
+## Edit checks and local trials
+
+- [Compare the same part before and after editing](references/edit-check.md) on the authored mesh. Check new defects and lost dependencies, then evaluated and exported geometry. Use `mesh-check` for degeneracy, holes or crossings. Route pure shape issues to modeling. If the goal is unclear or a repair keeps spreading, ask [assessment](../daps-mesh-assessment/SKILL.en.md) to compare repair, shape-preserving retopology and rebuilding.
+- Identify a testable local goal, selection, protected area and rollback point. Pass the matching assessment via `--protect-brief` to plans and trials for future motion regions. Use [static candidates](references/operations.md) only on flat, unbound selections without protected attributes. For a complete four-triangle fan with simple relative keys, [test the center](references/patch.md). Preserve dependencies and use manual surface retopology outside those conditions.
+- Verify correspondence even for edits preserving order. [Compare keys and rig](references/keys.md) at matching functional locations. Use [frame-by-frame poses](references/pose.md) only for keyless copies with identical skeleton and weights where only the internal quad diagonals changed. Across different topologies test actual mapped features and motions. Report evidence gaps.
+
+## Production and handback
+
+**Production boundary.** Use only documented DAPS checks and trials, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable. Do not use ad hoc scripts or wrapped calls for bulk vertex fitting or whole-mesh construction.
+
+**For work outside a game engine, avoid triangles unless necessary.** Favor quads on the editable master. Document necessary triangles, location, purpose, cost of a quad alternative and local verification. Identify existing triangles before merging. Avoid hiding problems in n-gons. Inspect actual triangulation, tangents and deformation on a separate engine export copy.
+
+Reopen the candidate. Replay the original failure and compare neutral, half, extremes, combinations and reset. Check silhouette, pinches, crossings, jitter and protected areas. Diagnose regressions against the last usable version. After structural changes revisit P08 and repeat affected UV, material, rig, P12 key, physics cache and export checks. Return revisions, editable base, detail transfer, matching views, budget changes and gaps. Report flow, form and motion separately. The artist decides adoption. See the [library guide](../daps/references/knowledge.en.md) for other stages.

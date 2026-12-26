@@ -4,7 +4,9 @@
 
 [Install](#installation) · [Blender tools](#blender-tools) · [Get started](#get-started) · [Workflows](#workflows) · [Choose a Skill](#choose-a-skill) · [Examples](#examples) · [Library](#library-and-project-board) · [Changelog](CHANGELOG.en.md)
 
-**Digital Art Production Pipelines** brings 14 Skills together to turn an illustration into character sheets, fit a base mesh or model from scratch, and finish the character in Blender.
+**Digital Art Production Pipelines** brings together 15 Skills to turn an illustration into character sheets, fit a base mesh or model from scratch, and finish the character in Blender.
+
+**[New in v1.1.0](CHANGELOG.en.md#daps-v110)**　Use [Character Controls](skills/daps-character-controls/SKILL.en.md) to choose a rigging approach, build controls or diagnose a jump during an IK/FK switch. For full-body retopology, review the cage and test joint bends before restoring shape keys. Refresh the art rules below when upgrading.
 
 **3D is the main focus of development. Live2D is a separate branch, and its results are currently below expectations.**
 
@@ -13,6 +15,8 @@
 ## Installation
 
 Installation adds a removable, plain-text [DAPS art rule](skills/daps/scripts/art_rules.py) to the selected client's user-level instructions. **Never skip reference comparisons or script mesh construction. Use only DAPS or reliable Skills, plugins and extensions already installed and verified for the user.** Read-only measurement scripts are allowed. Fit the head or body in a single pass, protect the other part and roll back failed candidates.
+
+Enable all existing dynamic bones on entry to any animation or physics project and keep them active throughout. Never use only a subset of a complete setup or change, simplify, replace or rebuild it without explicit user authorization. Check every original chain against the running solver, including during diagnostics, previews and export. If configuration, plugins or runtime are missing, preserve the source and report the blocker. Never silently downgrade.
 
 Use Python 3.11+ and the relevant client CLI. Clone the source or extract the [source ZIP](https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip) and enter the folder containing `scripts/` and `skills/`. On Windows, `py -3` can replace `python`.
 
@@ -30,7 +34,7 @@ cd DAPS
 | [Google Antigravity (AGY)](https://antigravity.google/docs/rules/) | `python -I -B scripts/install.py agy` | `~/.gemini/AGENTS.md` |
 | [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/context/agent-instructions/README.md) | `python -I -B scripts/install-dsh.py "<project root>"` | `~/.dsh/AGENTS.md` |
 
-DSH places all 14 Skills in the project's `.dsh/skills/` and stops on existing copies. Other clients use plugins. Start a new session to check the loaded version and rules. The installer manages one marked block, updates it in place and refuses damaged markers. A file check cannot establish whether a host loaded the rules or a model followed them.
+DSH places all Skills from the selected version in the project's `.dsh/skills/` and stops on existing copies. Other clients use plugins. Start a new session to check the loaded version and rules. The installer manages one marked block, updates it in place and refuses damaged markers. A file check cannot establish whether a host loaded the rules or a model followed them.
 
 **Existing plugin, manual installation or rules update.** Native marketplace buttons and file copies skip the DAPS installer. From this source revision run the following commands with `codex`, `claude`, `agy` or `dsh`. The rule manager also supports `gemini` for [Gemini CLI](https://geminicli.com/docs/reference/configuration/). These commands affect only the rules.
 
@@ -44,10 +48,10 @@ To remove the rule block, replace `install` with `remove`. Keep backups outside 
 <details>
 <summary>Manual installation · Release or source ZIP</summary>
 
-- [Published releases](https://github.com/LiarMTTT/DAPS/releases) list available versions and checksums. The Skill ZIP has the 14 folders at its root. Omit `skills/` in the rule commands when running from that directory. The separate Blender add-on contains no Skills.
+- [Published releases](https://github.com/LiarMTTT/DAPS/releases) list available versions and checksums. The Skill ZIP has the Skill folders at its root. Omit `skills/` in the rule commands when running from that directory. The separate Blender add-on contains no Skills.
 - [Rolling main source ZIP](https://github.com/LiarMTTT/DAPS/archive/refs/heads/main.zip): The folders are under `skills/` in the extracted repository. This download includes the new client integration files.
 
-Copy the 14 complete folders side by side into the client's Skills directory, not just their `SKILL.md` files. DSH uses `.dsh/skills/` for a project install. For a non-plugin AGY install, use `.agents/skills/` as documented in [Antigravity Skills](https://antigravity.google/docs/skills/). Use either a plugin or a manual install to avoid duplicates. Chinese `SKILL.md` and English `SKILL.en.md` share the same scripts.
+Copy all complete folders from the same version side by side into the client's Skills directory, not just their `SKILL.md` files. DSH uses `.dsh/skills/` for a project install. For a non-plugin AGY install, use `.agents/skills/` as documented in [Antigravity Skills](https://antigravity.google/docs/skills/). Use either a plugin or a manual install to avoid duplicates. Chinese `SKILL.md` and English `SKILL.en.md` share the same scripts.
 
 </details>
 
@@ -75,6 +79,7 @@ Describe what you want to make. Attach artwork if you have it, or work on a copy
 | Just an idea | I’ve never modeled before. Help me design a bust. Let’s settle the face and hair first. What references do we need? |
 | One front view | I want to make this character in 3D. Mark the proportions, eye line and hairline. Give me two options for the parts of the profile we can’t see. |
 | A rigged character | Match these new proportions. Keep the face, expressions and rig. Show me the front and side views before and after. |
+| Existing controls | My wrist jumps when I switch between IK and FK. Inspect the wrist and elbow poses without saving changes and find the cause. |
 
 Bring your own image tool for illustration and Blender for 3D work. You only need a browser to read the [offline library](#library-and-project-board). The example characters, base meshes and project files are separate from DAPS.
 
@@ -107,7 +112,7 @@ Call [DAPS · 数字艺术生产管线](skills/daps/SKILL.en.md) with either nam
 
 - **[Character Reference Sheets · 角色设定集](skills/character-reference/SKILL.en.md)** Generate [a full set of character sheets](skills/character-reference/references/techniques.en.md#register) from one illustration. If you have a complete set, organize it and use it directly.
 - **[Character Modeling · 角色建模](skills/character-modeling/SKILL.en.md)** Model a character by hand, including the face, body, hands, feet, [hair](skills/character-modeling/references/techniques.en.md#strand), clothing and accessories.
-- **[Mesh Assessment · 网格体评估](skills/daps-mesh-assessment/SKILL.en.md)** Assess mesh structure, polygon count, edge flow and [deformation](skills/daps-mesh-assessment/references/techniques.en.md#salvage). For an existing model, identify what can be reused.
+- **[Mesh Assessment · 网格体评估](skills/daps-mesh-assessment/SKILL.en.md)** Inspect structure, face counts, flow and [deformation](skills/daps-mesh-assessment/references/techniques.en.md#salvage) in read-only mode. [Compare matched regions](skills/daps-mesh-assessment/references/review.en.md) before and after retopology, including adjacent strips, interfaces and joints.
 - **[Base Mesh Fitting · 素体拟合](skills/daps-base-mesh-fitting/SKILL.en.md)** [Fit one part per pass](skills/daps-base-mesh-fitting/SKILL.en.md#fit-one-part-per-pass). Protect the other part and verify the neck and expressions. [Compare fits from the same starting head](skills/daps-base-mesh-fitting/references/techniques.en.md#face)
 - **[General Modeling · 通用建模](skills/daps-general-modeling/SKILL.en.md)** Model any object [by hand](skills/daps-general-modeling/references/techniques.en.md#block). Use it on its own, alongside other Skills or when no specialist covers the task.
 
@@ -115,16 +120,17 @@ Call [DAPS · 数字艺术生产管线](skills/daps/SKILL.en.md) with either nam
 
 [Mesh inspection](#inspecting-generated-models) · [Lighting tests](#technical-art)
 
-- **[Retopology · 拓扑优化](skills/daps-topology-optimization/SKILL.en.md)** Rebuild the mesh with [clean quad topology](skills/daps-topology-optimization/references/techniques.en.md#flow).
+- **[Retopology · 拓扑优化](skills/daps-topology-optimization/SKILL.en.md)** [Rebuild the full-body cage on the high-resolution surface](skills/daps-topology-optimization/references/rebuild.en.md) while reducing faces and preserving detail. Review [edge flow](skills/daps-topology-optimization/references/techniques.en.md#flow), subdivision and trial bends before restoring shape keys. Local repairs can be scoped separately.
 - **[Mesh Repair · 网格纠错](skills/daps-mesh-repair/SKILL.en.md)** Highlight bad faces, intersections and broken edges, then test a local repair on a copy. [Tell an opening from a hole](skills/daps-mesh-repair/references/techniques.en.md#scan)
 - **[UV & Textures · UV 与纹理](skills/daps-uv-texture/SKILL.en.md)** Unwrap meshes, paint missing texture regions and track moving seams. [Separate mesh stretch from texture drift](skills/daps-uv-texture/references/techniques.en.md#strain)
 - **[Technical Art · 技术美术](skills/daps-technical-art/SKILL.en.md)** Test lighting, bake materials and adjust the response of skin, eyes, hair, cloth and accessories. [Change one variable at a time](skills/daps-technical-art/references/techniques.en.md#same)
 
 #### Rigging, animation and physics
 
-- **[Rigging & Skinning · 骨骼与蒙皮](skills/daps-rigging/SKILL.en.md)** Set joints, axes, IK and weights. [Check weights across layers](skills/daps-rigging/references/techniques.en.md#layer)
-- **[3D Animation · 三维动作](skills/daps-animation/SKILL.en.md)** Create key poses, adjust timing and check hand and foot contacts after retargeting. [Adapt a wrist target to a new arm length](skills/daps-animation/references/techniques.en.md#reach)
-- **[Physics Tuning · 物理调试](skills/daps-physics-tuning/SKILL.en.md)** Tune [dynamic bones, cloth simulation and collisions](skills/daps-physics-tuning/references/techniques.en.md#solve) for hair, clothing and accessories.
+- **[Rigging & Skinning · 骨骼与蒙皮](skills/daps-rigging/SKILL.en.md)** Set joints, axes, IK and weights. [Review deformation by joint](skills/daps-rigging/references/joint-review.en.md) · [Check weights across layers](skills/daps-rigging/references/techniques.en.md#layer)
+- **[Character Controls · 角色控件](skills/daps-character-controls/SKILL.en.md)** Use the [interactive guide](skills/daps-character-controls/references/routes.html) to select controls by project, build handles and test limbs, props, faces, flexible chains and resets. [Test the controls](skills/daps-character-controls/references/techniques.en.md#response)
+- **[3D Animation · 三维动作](skills/daps-animation/SKILL.en.md)** Author steps, turns and gestures. Check [foot plants and relative finger rotations](skills/daps-animation/references/verification.md#travel-en). [Adapt a wrist target to a new arm length](skills/daps-animation/references/techniques.en.md#reach)
+- **[Physics Tuning · 物理调试](skills/daps-physics-tuning/SKILL.en.md)** Keep all dynamic bones active and verify [live feedback, contacts and settling](skills/daps-physics-tuning/references/verification.md#runtime-en). Use the [natural gravity reference](skills/daps-physics-tuning/references/natural-gravity.json) in the host’s axes and units. Preserve existing settings.
 
 ### Live2D
 
@@ -193,7 +199,7 @@ The prototype uses 55 parts and 16 parameters. We compared 101 mouth positions o
 
 ## Library and project board
 
-The [character library](skills/daps/references/library/README.md) covers 16 stages from the brief to delivery. Browse by [symptom](skills/daps/references/library/00-使用与检索/Q-按问题排查.md) or [follow one illustration through revisions](skills/daps/references/library/07-跨阶段专题/A5-单图示例与跨阶段返修.md). All 14 Skills and their 82 practical methods have English editions. The original research, some detailed references, the offline viewer and the project board are in Chinese. See the [English lookup guide](skills/daps/references/knowledge.en.md).
+The [character library](skills/daps/references/library/README.md) covers 16 stages from the brief to delivery. Browse by [symptom](skills/daps/references/library/00-使用与检索/Q-按问题排查.md) or [follow one illustration through revisions](skills/daps/references/library/07-跨阶段专题/A5-单图示例与跨阶段返修.md). All 15 Skills and their 85 practical methods have English editions. The original research, some detailed references, the offline viewer and the project board are in Chinese. See the [English lookup guide](skills/daps/references/knowledge.en.md).
 
 Open `skills/daps/references/library/打开知识库.html` in a browser to read the library offline.
 
@@ -215,7 +221,7 @@ The first finds the [UV stretch check](skills/daps-uv-texture/references/techniq
 | --- | --- |
 | I have one illustration and no model | [Match the camera and proportions](skills/character-modeling/references/techniques.en.md#camera) |
 | The wrong lock of hair behind the ear was edited | [Identify the lock that actually changed](skills/character-modeling/references/techniques.en.md#hair) |
-| Hair swings into the face after a sudden stop | [Test each physics layer separately](skills/daps-physics-tuning/references/techniques.en.md#isolate) |
+| Hair swings into the face after a sudden stop | [Compare chain trajectories with all dynamics active](skills/daps-physics-tuning/references/techniques.en.md#isolate) |
 
 The [project board](skills/daps/references/project.md#使用离线制作台) keeps work, technical checks and artist approval separate. After a weight edit at the left elbow, for example, it reminds you to replay the bend and inspect the cuff. This board comes from the [sample plan](skills/daps/assets/project-plan.example.json).
 
@@ -244,7 +250,7 @@ python -I -B -X utf8 tests/check_clients.py
 python -I -B -X utf8 scripts/release.py
 ~~~
 
-Version 1.0.2 should list 13 specialists and report `verified` for library integrity. The tests cover 14 Skills, 50 tasks, 82 methods and 162 task and stage combinations. The Skill archive and the Blender add-on both exclude showcase images and QR codes.
+The current source tree should list 14 specialists and report `verified` for library integrity. The tests cover 15 Skills, 53 tasks, 85 methods and 165 task and stage combinations. The Skill archive and the Blender add-on both exclude showcase images and QR codes.
 
 </details>
 

@@ -256,7 +256,7 @@ def focus(text):
     text = re.sub(r'(?:不做|别做|不用|不走|不要|不搞|不需要)(?:用)?(?:live2d|cubism|二维皮套)', '', text)
     parts = re.split(r'[，,。！？；;!?\n]|但(?:是)?|而是|(?=只修|只查|只改|只看|只想|只关心|只需要)', text)
     ignored = re.compile(r'^(?:不是|不要再|保护好|保留原来的|先别拆|别套用?)'
-                         r'|^(?:我|我们|请)?(?:这次|先)?(?:不要|不用|别|不许|不需要|不)(?:再|重新|重做)?(?:动(?!时|的时|也)|改|碰|修|绑定|套用|调整|重做)'
+                         r'|^(?:我|我们|请)?(?:这次|先)?(?:不要|不用|别|不许|不需要|不)(?:再|重新|重做)?(?:动(?!时|的时|也)|改|碰|修|绑定|绑骨|重绑|套用|调整|重做)'
                          r'|(?:没问题|没毛病|确认无误|已排除|已经确认|没有改错|不需要改|不用动|不许改|不要动|不改动|已锁定|不变|别动|不动它|已经锁住|先不碰|先不动|不要改|不用改|先不改)$')
     return '，'.join(p for p in parts if p and not ignored.search(p))
 
@@ -276,6 +276,48 @@ def fit_intent(text):
         return 'head' if head else 'body'
     if re.fullmatch(r'(?:请|帮我|想|需要|做|开始|进行)*(?:素体|底模|角色)?拟合(?:一下)?', value):
         return 'choose'
+    return None
+
+
+def topology_with_assessment(text):
+    """Require a rebuild request plus assessment. Keep negations before focus drops protected clauses."""
+    if not re.search(r'评估|assess|evaluat', text) or not re.search(
+            r'重拓扑|重新拓扑|全身拓扑|做拓扑|重铺全身|全身重铺|重铺底模|局部重铺|减面重建|retopo', text):
+        return False
+    if re.search(r'(?:只|仅)(?:做)?(?:网格体?)?评估|只读|只查|只看|只检查|是否|值不值得|要不要|能否|需不需要'
+                 r'|(?:不|不要|别|禁止)(?:动|改|修|重铺|重拓扑|做拓扑)|(?:重拓扑|重铺)(?:的)?结果'
+                 r'|onlyassess|assessmentonly|read-?only|noedits|whether|shouldi|shouldwe|donot|withoutediting'
+                 r'|^(?:请)?评估(?!.*再)|^(?:please)?(?:assess|evaluate)(?!.*thenretopo)', text):
+        return False
+    return bool(re.search(r'带入|带上|带进来|引入|纳入|接入|加上|加入|配合|结合|协同|联合|一并|并评估|并做|并用'
+                          r'|同时做|前后都|再(?:给[^,。]{1,10})?(?:重拓扑|做|重铺)|评估和拓扑优化'
+                          r'|(?:with|include|including|and)a?meshassessment|andassess|(?:and|then)retopologi[sz]', text))
+
+
+def topology_scope(query):
+    """Only specialize the supplied target when the request identifies a body or region."""
+    parts = re.split(r'[,。；;.!?！？\n]|\bbut\b|但是|而是', unicodedata.normalize('NFKC',query).casefold())
+    text = ','.join(p.strip() for p in parts if not re.search(
+        r'^(?:请)?(?:不要|不做|不用|别|不是|不动|不改|不需要|not\b|do not\b|don[’\x27]t\b|avoid\b)'
+        r'|(?:不用动|不用改|不改|别动|不动|不做|不变|保持原样)$', p.strip()))
+    region = (r'局部|选区|指定区域|手肘|肘部|膝盖|膝部|眼睑|眼口|口周|嘴角|头部|脸部|面部|肩部|肩膀|手部|手指|脚部|足部|腿部|小腿|大腿|前臂|上臂'
+              r'|臀部|臀下|会阴|腿根|髋部|胸腋|腋下|腋窝|胸部|[肩肘膝腕指髋踝]关节|屈膝|屈肘|膝肘|肘膝'
+              r'|\b(?:local|patch|selection|elbows?|knees?|eyelids?|mouth|head|face|shoulders?|arms?|hands?|fingers?|legs?|foot|feet'
+              r'|glutes?|gluteal|buttocks?|perineal|perineum|chest|armpits?|underarms?|hips?|wrists?|ankles?)\b')
+    if re.search(r'(?:只做|只改|只修|只重铺|仅做|仅改|限于|仅限|\bonly\b)[^,]{0,10}(?:'+region+r')', text):
+        return 'local'
+    if re.search(r'全身|整身|整个角色|整个人物|\b(?:whole|entire|full)[ -](?:body|character)\b', text):
+        return 'full-body'
+    # A preceding assessment can mention different regions from the authorized rebuild.
+    if topology_with_assessment(normalized(text)):
+        text = next((p for p in text.split(',') if re.search(r'拓扑|重铺|retopo',p)), text)
+    # A named part in the work request takes precedence over a generic character noun.
+    subject = re.split(r',|重点|优先|尤其|保留|保护|\b(?:preserv(?:e|ing)|keep(?:ing)?|focus(?:ing)?|prioriti[sz](?:e|ing)|especially)\b', text)[0]
+    if re.search(region, subject):
+        return 'local'
+    if re.search(r'(?:角色|人物|人体|素体)(?:做|的|全部)?(?:重?拓扑|减面)|(?:重?拓扑|减面)(?:这个|整个)?(?:角色|人物|人体|素体)'
+                 r'|\bretopo\w* (?:this |the |my |a )?(?:character|avatar|body)\b', subject):
+        return 'full-body'
     return None
 
 
@@ -329,7 +371,22 @@ def choice(task, stage, owners, trigger=()):
     return dict(task=task, skill=skill, display_name=aliases.LABELS[skill], installed=present, stage=stage, matched=list(trigger),
                 method=practice(skill,task,stage,brief=True) if present else None,
                 skill_path=('../'+skill+'/SKILL.md' if skill!='daps' else 'SKILL.md') if present else None,
-                plan='plan '+task+(' --stage '+stage if stage else ''), **aliases.fit_selection(task))
+                plan='plan '+task+(' --stage '+stage if stage else ''), **aliases.fit_selection(task),
+                **aliases.topology_selection(task))
+
+
+def topology_assessment(owners, scope):
+    """Read-only partner. A missing package or script must stay visible to the caller."""
+    partner = choice('assess', 'P08', owners)
+    paths = ['../'+partner['skill']+'/scripts/'+f for f in ('assess.py','review.py')]
+    if scope=='full-body':
+        partner['review_order'] = ['source_baseline', 'cage_and_trial_bends', 'cage_approval',
+                                   'shape_key_transfer', 'dependency_and_motion_recheck']
+    return dict(partner, access='read_only', targets=['source','candidate'],
+                review_scope='local' if scope=='local' else 'full',
+                checks=['original_issues','neighbors','interfaces','motion','protected_dependencies'],
+                files=[f for f in paths if (DAPS/f).is_file()],
+                missing_files=[f for f in paths if not (DAPS/f).is_file()])
 
 
 def recommend(owners, primary, alternatives, key=None):
@@ -411,7 +468,8 @@ def query(owners, query='', *, stage=None, skill=None, task=None, record_id=None
     if re.fullmatch(r'p\d{2}',text):
         need(not stage and text.upper() in STAGES, '未知或重复阶段')
         stage,text = text.upper(),''
-    if not (task or skill):
+    paired = not (task or skill) and topology_with_assessment(text)
+    if not (task or skill or paired):
         direct = text.removeprefix('$')
         if direct in owners:
             task, text = direct, ''
@@ -421,7 +479,7 @@ def query(owners, query='', *, stage=None, skill=None, task=None, record_id=None
             called, request = aliases.call(query)
             if called:
                 skill, text, query = called, normalized(request), request
-                if called in ('daps-physics-tuning', 'daps-rigging', 'daps-animation') and re.search(
+                if called in ('daps-physics-tuning', 'daps-rigging', 'daps-character-controls', 'daps-animation') and re.search(
                         r'live2d|cubism|二维皮套',focus(text)):
                     # A 2D target uses the Live2D parameter system, even after a named 3D operation.
                     called = skill = 'daps-live2d'
@@ -442,10 +500,18 @@ def query(owners, query='', *, stage=None, skill=None, task=None, record_id=None
         return result('outside_library',primary=None,knowledge=None,alternatives=[])
     has_question = bool(text)
     # Match English phrases before stripping spaces. Exact task IDs, filters and --find remain literal.
-    if has_question and re.search(r'[a-z]{3}', text) and not re.search(r'[\u3400-\u9fff]', text):
-        from daps_english import symptom
-        text = normalized(symptom(query))
+    if has_question and re.search(r'[a-z]{3}', text):
+        from daps_english import control_names, symptom
+        wording = control_names(query)
+        text = normalized(wording if re.search(r'[\u3400-\u9fff]', text) else symptom(wording))
     text = focus(text)
+    # A named invocation such as "Retopology: check only" has already lost its subject.
+    if text and called == 'daps-topology-optimization' and re.search(r'检查|体检|诊断|只查|只读|只看', text):
+        text = '拓扑' + text
+    if text and called == 'daps-character-controls':
+        text = '角色控件' + text
+    if text and called == 'daps-rigging' and re.search(r'分关节|检查|复查|复核|只看|只查|只读|查看', text):
+        text = '蒙皮' + text
     # An explicit filter narrows the question. It must never supply a match on its own.
     scope = {t:[s for s in stages if not stage or s==stage]
              for t,stages in cfg['tasks'].items()
@@ -460,6 +526,8 @@ def query(owners, query='', *, stage=None, skill=None, task=None, record_id=None
         if (t,st) not in ranked or ranked[(t,st)][0]<score:
             ranked[(t,st)]=(score,found)
     if text:
+        if paired:
+            offer('topology-plan', 'P08', 124, ('重拓扑','网格体评估'))
         for rule in cfg['rules']:
             got=matches(rule,text)
             if got:
@@ -500,6 +568,10 @@ def query(owners, query='', *, stage=None, skill=None, task=None, record_id=None
         out.append(choice(t,st,owners,terms))
         if len(out)==limit:
             break
+    if out[0]['task']=='topology-plan' and text:
+        target = topology_scope(query)
+        if target:
+            out[0].update(topology_scope=target, plan=out[0]['plan']+' --topology-scope '+target)
     if out[0]['task']=='character-start' and text:
         start = None
         if out[0]['stage']=='P00' and re.search(r'想法|文字|描述|点子|无图|没图|没有图|只有一句',text):
@@ -517,6 +589,24 @@ def query(owners, query='', *, stage=None, skill=None, task=None, record_id=None
         return result('project_status',primary=out[0],alternatives=[],knowledge=None,
                       suggestion='先读已有项目记录。查进度用 project status。明确要求导出制作台时可用 project board 另存快照。')
     reply = recommend(owners,out[0],out[1:],record_id)
+    if out[0]['task']=='rig-check':
+        out[0]['access'] = 'read_only'
+    if out[0]['task']=='controls-route':
+        out[0]['access'] = 'read_only'
+        reply['alternatives'] = []
+        reply['related_tasks'] = []
+    if out[0]['task']=='controls-check':
+        out[0]['access'] = 'read_only'
+        allowed = {'rig-check','motion-check','pose-compare'}
+        reply['alternatives'] = [item for item in reply['alternatives'] if item['task'] in allowed]
+        reply['related_tasks'] = [t for t in reply.get('related_tasks', ()) if t in allowed]
+    if out[0]['task']=='topology-plan' and out[0].get('topology_scope') in aliases.TOPOLOGY_SCOPES:
+        reply['assessment'] = topology_assessment(owners, out[0]['topology_scope'])
+    if out[0]['task'] in ('assess','topology-check'):
+        out[0]['access'] = 'read_only'
+        allowed = {'assess','topology-check','mesh-check','key-compare','pose-compare'}
+        reply['alternatives'] = [item for item in reply['alternatives'] if item['task'] in allowed]
+        reply['related_tasks'] = [t for t in reply.get('related_tasks', ()) if t in allowed]
     if out[0]['task'] == 'base-fit' and out[0]['installed']:
         reply.update(state='needs_fit_target', alternatives=[],
                      suggestion='本轮只选头部或身体。未选择时只登记和测量，不能写入。')
@@ -524,7 +614,7 @@ def query(owners, query='', *, stage=None, skill=None, task=None, record_id=None
         reply['alternatives'] = [item for item in reply['alternatives'] if item['task'] not in aliases.FIT_TASKS]
     if record_id:
         reply['methods']=related_methods(owners,key=record_id,limit=limit)
-    if not (record_id or stage or task) and (not skill or called):
+    if out[0]['task'] not in ('assess','controls-check','controls-route') and not (record_id or stage or task) and (not skill or called):
         mixed = collaborators(out[0],raw_query,owners)
         if mixed:
             reply['collaboration'] = mixed
@@ -555,6 +645,32 @@ def english_methods(answer):
     """Select English guidance for CLI display without changing routing or research evidence."""
     if not methods:
         return
+    if answer.get('child') == 'daps-character-controls' and answer.get('notes'):
+        notes = {
+            'controls-route': ('Read-only selection. Choose controls and tools by project, host and deliverable. '
+                               'List the operating steps, acceptance test and unverified interfaces. '
+                               'Open references/routes.html or run scripts/route.py --list --lang en in the Character Controls Skill.'),
+            'controls-check': ('For offline-only inspection, do not launch a host or check out a license. '
+                               'Read saved HumanIK links in Maya ASCII with scripts/inspect_maya_ascii.py in Character Controls. '
+                               'When motion tests are in scope, compare the end pose, elbow and knee directions and reset. '
+                               'Record faults and untested items. '
+                               'Do not key or save changes.'),
+            'controls': ('Inspect the existing control chains, constraints and drivers on a character copy. '
+                         'Arrange the controls for the operator, preserve deformation bones, weights and animation, '
+                         'then test the response and reset.')
+        }
+        answer['notes'][0] = notes.get(answer['task'], answer['notes'][0])
+    if ((answer.get('knowledge') or {}).get('stage') == 'P11' and 'action' in answer['knowledge']
+            and (answer.get('child') or (answer.get('primary') or {}).get('skill')) == 'daps-rigging'):
+        answer['knowledge'].update(
+            title='Skeleton, skinning and controls',
+            action='Replay the pose. Check pivots, local axes and rest transforms before weights and controls.',
+            check='Review each joint through mid-range, extreme and reset. Separate bone, topology and weight effects. Test target formats separately.')
+    if (answer.get('knowledge') or {}).get('stage') == 'P13' and 'action' in answer['knowledge']:
+        answer['knowledge'].update(
+            title='Secondary motion and action review',
+            action='Keep every dynamic bone active. Inspect controls, skin and solver feedback through plants, turns and gestures under natural gravity.',
+            check='Use the same contact intervals and stops to inspect soles, fingers, collisions and settling. Preserve the original setup.')
     if (answer.get('knowledge') or {}).get('evidence')=='method':
         answer['knowledge'].update(
             title='General Modeling', page='../daps-general-modeling/references/techniques.en.md',
@@ -562,7 +678,7 @@ def english_methods(answer):
             check='Check the profile, thickness, fit, clearances and range of travel.')
     if answer.get('library') and 'guide' in answer['library']:
         answer['library']['guide'] = 'references/knowledge.en.md'
-    for item in (answer, answer.get('primary'), *answer.get('alternatives', ()),
+    for item in (answer, answer.get('primary'), answer.get('assessment'), *answer.get('alternatives', ()),
                  *answer.get('collaboration', ()), *answer.get('inspect_separately', ()), *answer.get('methods', ())):
         if not item:
             continue
@@ -577,6 +693,11 @@ def english_methods(answer):
         translated = methods.lookup(DAPS.parent, original['skill'], item['task'], stage,
                                     brief='action' not in original, lang='en')
         if translated.get('id') == original['id']:
+            if translated.get('skill') in ('daps-topology-optimization','daps-mesh-assessment','daps-character-controls','daps-rigging') and 'files' in translated:
+                # Local file names in the two method cards are identical by design.
+                for i, source in enumerate(translated['files']):
+                    if source.endswith('.md') and (DAPS / (source[:-3]+'.en.md')).is_file():
+                        translated['files'][i] = source[:-3]+'.en.md'
             original.update(translated)
         else:
             original['translation_missing'] = True

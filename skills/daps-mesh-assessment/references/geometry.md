@@ -1,5 +1,9 @@
 # 几何只读采集合同
 
+计划区按所有正权重点保护，与拓扑专项一致。微小残留权重可扩大保护范围，须另看实际位移。六价起检查相对邻点的连接度突变，七价起单列高连接提示。当前求值表面全空、面积归零或非有限时写入警告，先排查遮罩、形态键和修改器。未启用键的独立采样仅供定位。
+
+扫描入口另记 `dependencies` 的层、组、变形骨与键驱动路径。传入 `--flow-spec` 后增加 `flow`，用世界坐标单列控制网与分层面数，详见[前后复测](review.md)。
+
 调用 `inspect_mesh(obj, regions=None)`。`obj` 必须是对象模式下的 Blender 网格对象；`regions` 是未来拟动作区域列表，单项为 `{name, vertices:[整数顶点号]}` 或 `{name, group:"顶点组名"}`。默认空列表。函数不切换模式、不设置形态键值、不应用修改器、不保存文件。异常输入抛出 `ValueError`。
 
 返回 JSON 可序列化对象，`schema=daps.assessment.geometry.1`。`object` 是对象名；`base` 与 `evaluated` 各有顶点、边、面、三角化后三角形和面积计数。`base.original_triangle_faces` 与 `base.original_triangle_face_fraction` 专指原始三角多边形，区别于三角化后的计数，另有对象空间包围盒；无法取得求值网格时 `evaluated=null` 并写入 `warnings`。`modifiers` 记录修改器类型，`protection` 提示形态键、动画、修改器、顶点组、UV、颜色属性等需保护的数据。

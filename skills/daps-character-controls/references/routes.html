@@ -1,0 +1,1788 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>DAPS · 角色控件路线图</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162f32;--low:#425e60;--soft:#607675;--line:#d3deda;--paper:#f5f7f4;--teal:#00695e;--mint:#d8eee6;--peach:#ffe8d4;--rust:#973e12;--navy:#0e3337;--sans:Inter,"Segoe UI","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,monospace}
+body{margin:0;color:var(--ink);font:15px/1.63 var(--sans);background:var(--paper);overflow-wrap:anywhere}
+h1,h2,h3,p,dl,dd,ol{margin:0}
+h1,h2,h3{line-height:1.32;text-wrap:balance}
+h1{font-size:clamp(25px,2.35vw,37px);font-weight:750;letter-spacing:-.03em}
+h2{font-size:18px}h3{font-size:15px}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}
+button,input,select{color:inherit;font:inherit;min-width:0}
+button,select{cursor:pointer}
+button{background:transparent;border:none;padding:0}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c06b2e;outline-offset:3px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:white;z-index:5;padding:8px}
+.frame{max-width:1480px;margin:auto;padding-inline:clamp(16px,4vw,70px)}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar,.brand,.actions,nav,.meta,.tagrow,.kicker,.sectionhd,.tabs,.chip,.row,.logo{display:flex;align-items:center}
+.bar,.sectionhd,.row{justify-content:space-between;gap:8px}
+.bar{height:72px}
+.logo{gap:9px;color:var(--ink);font:bold 22px/1 var(--sans);letter-spacing:-.04em}
+.logo:hover{text-decoration:none}
+.logo svg{width:30px;height:30px}.brand{gap:18px}.brand b{padding-left:18px;border-left:1px solid var(--line);font-size:17px;font-weight:630}
+.actions{gap:7px}.btn{padding:6px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-weight:600;background:white;white-space:nowrap}
+.btn:hover,.btn.active{border-color:var(--teal);color:var(--teal);background:#f2faf7}.btn.main{background:var(--teal);color:white;border-color:var(--teal)}
+.btn svg{vertical-align:-3px;width:16px;height:16px;margin-inline-end:5px}
+nav{gap:30px;padding-top:5px}
+nav a{position:relative;padding:5px 0 14px;color:var(--low);font-weight:600}
+nav a:hover{text-decoration:none;color:var(--teal)}
+nav a[aria-current]{color:var(--teal)}
+nav a[aria-current]:after{content:"";height:3px;position:absolute;inset:auto 0 0;background:var(--teal);border-radius:3px}
+nav small{font:12px var(--mono);padding-left:6px}
+.note{font-size:12px;color:var(--soft);margin-left:auto}
+main{display:grid;grid-template-columns:227px minmax(0,1fr);gap:clamp(24px,3vw,50px);padding-block:27px}
+aside{min-width:0}
+.find{border:1px solid #c8d7d3;background:white;border-radius:9px;display:flex;align-items:center;margin-bottom:19px;color:var(--low);padding:10px 12px;gap:8px}
+.find svg{height:17px;flex:0 0 17px}.find input{background:none;border:0;width:100%;font-size:14px}
+.find input:focus{outline:none}.find:focus-within{outline:2px solid var(--teal)}
+#menu{display:grid;gap:3px}
+#menu a{display:flex;align-items:center;gap:12px;border-radius:8px;padding:10px 10px 10px 12px;color:#304e50;font-size:14px;line-height:1.45}
+#menu a:hover{background:#e6eeea;text-decoration:none}
+#menu a[aria-current]{background:var(--mint);font-weight:670;color:#005f54}
+#menu .num{font:12px var(--mono);color:var(--soft);flex-shrink:0}
+#menu a[aria-current] .num{color:var(--teal)}
+.arr{margin-left:auto}
+#menu .category{font-size:12px;color:var(--soft);padding:15px 12px 4px;font-weight:620}
+#menu .category:first-child{padding-top:0}
+#quick{display:none;width:100%;font-size:15px;min-height:43px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:white}
+#content{min-width:0;outline:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(245px,1fr);border-radius:17px;background:var(--navy);color:#fff;overflow:hidden;position:relative}
+.herotxt{padding:clamp(20px,2.2vw,32px) 0 clamp(20px,2.2vw,32px) clamp(22px,2.6vw,38px);align-self:center;z-index:1}
+.hero .kicker{color:#9fe5cf;font-size:12px;gap:10px;font-weight:650;margin-bottom:10px;letter-spacing:.035em}
+.kicker i{background:#ffad6a;display:inline-block;width:7px;height:7px;border-radius:50%}
+.hero p{color:#deeeeb;max-width:33em;margin-top:12px;font-size:15px;line-height:1.75}
+.hero .alias{font:13px var(--mono);color:#9fe5cf;margin-top:6px}
+.diagram{display:flex;justify-content:center;align-items:center;background-image:radial-gradient(circle,#45747877 1px,transparent 1.2px);background-size:18px 18px;mask-image:linear-gradient(90deg,transparent,#000 19%);padding:10px 16px 10px 0}
+.diagram svg{width:100%;height:205px;max-width:400px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.gap{margin-top:18px}.split{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:16px;align-items:start}
+.stack{display:grid;gap:16px;min-width:0}
+.sectionhd{margin-bottom:13px}
+.sectionhd a{font-size:13px;font-weight:630}
+.small,small,.lead{font-size:13px;color:var(--low)}.lead{margin:0 0 14px}.small{line-height:1.7}
+.sectionhd .caption{color:var(--soft);font-size:12px}
+.tagrow{flex-wrap:wrap;gap:7px}
+.chip{cursor:pointer;font-size:13px;line-height:1.42;padding:6px 10px;gap:5px;background:#e8f4ef;border-radius:6px;color:#045c52;border:1px solid transparent}
+.chip:hover{text-decoration:none;border-color:var(--teal)}
+.chip.optional{background:white;border-color:var(--line);color:var(--low)}
+.chip.optional:hover{border-color:var(--teal)}
+.sub{display:block;font-size:12px;color:var(--soft);margin-bottom:7px}
+.sub:not(:first-of-type){margin-top:14px}
+.path{list-style:none;padding:0;counter-reset:stage}
+.path li{position:relative;padding:0 0 13px 38px;line-height:1.55;font-size:14px}
+.path li:before{counter-increment:stage;content:counter(stage);background:#e1f1ec;color:var(--teal);font:600 12px/24px var(--mono);width:24px;height:24px;text-align:center;border-radius:50%;position:absolute;left:0;top:0}
+.path li:not(:last-child):after{position:absolute;content:"";width:1px;left:12px;background:#bfdbd3;top:25px;bottom:1px}
+.path li:last-child{padding-bottom:0}
+.option{display:block;color:var(--ink);border-top:1px solid var(--line);padding:15px 0}
+.option:first-of-type{border:0;padding-top:0}.option:last-of-type{padding-bottom:0}
+.option:hover{text-decoration:none}.option:hover strong,.option:hover .arr{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.option .row{align-items:baseline}.option strong{font-size:15px;line-height:1.32}
+.option p{margin-top:6px;font-size:14px;color:var(--low);line-height:1.6}
+.badge,.proof{font-size:11.5px;padding:3px 7px;border-radius:5px;line-height:1.5;background:#eaf0f5;color:#345975;display:inline-block;font-weight:570}
+.small .badge{margin-right:5px}
+.proof{background:var(--mint);color:var(--teal)}
+.proof.docs,.proof.static,.badge.code,.badge.semantic,.badge.input{background:#f0eaf9;color:#664785}
+.proof.variant,.proof.mixed,.proof.lab,.badge.delivery{background:var(--peach);color:var(--rust)}
+dl{display:grid;gap:13px}dt{font-size:12px;color:var(--soft);letter-spacing:.02em}
+dd{margin-top:3px;font-size:14px}dl>div:not(:first-child){border-top:1px solid var(--line);padding-top:12px}
+.panel p{font-size:14px;line-height:1.75}.warn{background:#fff7ee;border-color:#efdbc6}.warn h2{color:var(--rust)}.obs{background:#edf7f3;border-color:#cddfd9}.obs h2{color:var(--teal)}
+.sources{display:flex;flex-wrap:wrap;gap:8px 20px}
+.sources a{font-size:13px;border-bottom:1px dotted #78a9a1}
+.foot{font-size:12px;color:var(--low);border-top:1px solid var(--line);padding-block:18px 36px;display:flex;justify-content:space-between;gap:20px}
+#toast{position:fixed;right:4%;bottom:5%;border-radius:8px;background:var(--ink);box-shadow:0 5px 20px #0002;color:white;padding:10px 20px;font-size:14px;z-index:10}
+#toast:empty{display:none}
+#searchlist{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#searchlist a:hover{text-decoration:none;border-color:var(--teal)}
+#searchlist h3{margin:6px 0}
+.compare,.overview{grid-column:1/-1}
+.compare h1,.overview h1{margin:0 0 9px}
+.compare .small,.overview .small{margin-bottom:16px}
+.matrix{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mxrow{display:grid;grid-template-columns:145px 1fr 1fr;border-top:1px solid var(--line);font-size:14px}
+.mxrow:first-of-type{border:0}
+.mxrow>div{padding:14px 18px}.mxrow>div:first-child{font-weight:640;color:var(--low);background:#edf2ef}.mxrow>div+div{border-left:1px solid var(--line)}
+.mxrow select{width:100%;font-weight:630;color:var(--teal);padding:8px;border:1px solid var(--line);border-radius:6px;background:white}
+.mxrow .tagrow{margin:0}
+.mxrow .badge{margin-bottom:4px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.overview table{border-collapse:collapse;width:100%;background:white;font-size:14px;table-layout:fixed}
+.overview td,.overview th{text-align:left;vertical-align:top;padding:12px 14px;border:1px solid var(--line)}
+.overview th{background:#e6efeb;color:var(--ink)}
+.overview td:first-child{font-weight:630}
+.overview td a{display:inline-block;margin-right:8px}
+.overview h2{margin:23px 0 11px}
+[hidden]{display:none!important}
+@media(max-width:1140px){.frame{padding-inline:24px}main{grid-template-columns:196px minmax(0,1fr);gap:22px}.panel{padding:17px}.note{display:none}.bar{height:66px}nav{gap:24px}}
+@media(max-width:945px){main{display:block;padding-top:16px}aside{display:flex;gap:12px;margin-bottom:14px}.find{margin:0;flex:1}#quick{display:block;flex:1}#menu{display:none}.hero .diagram svg{height:176px}#content{margin:0}.mxrow{grid-template-columns:108px 1fr 1fr}.mxrow>div{padding:12px}.brand{gap:11px}.brand b{padding-left:11px}}
+@media(max-width:670px){.frame{padding-inline:15px}.bar{height:61px}.brand b{font-size:14px;border:none;padding-left:0}.logo{font-size:18px;gap:5px}.logo svg{height:24px;width:24px}.actions{gap:5px}.btn{font-size:12px;padding:6px 8px}.actions .btn svg{margin:0}.actions .btn span{display:none}nav{gap:0;justify-content:space-between}nav a{font-size:13px;padding:6px 0 12px}nav small{display:none}.hero{grid-template-columns:1fr}.herotxt{padding:20px 20px 0}.hero p{margin-top:8px;font-size:14px}.diagram{mask-image:linear-gradient(180deg,transparent,#000 20%);padding:2px 0 4px}.hero .diagram svg{height:152px}.split,#searchlist{grid-template-columns:1fr;gap:12px}.stack{gap:12px}.gap{margin-top:12px}.sectionhd{margin-bottom:11px}.foot{display:block}.foot span{display:block;margin-bottom:7px}.find{padding:8px}.find input{font-size:14px}aside{gap:7px}#quick{padding:6px;font-size:14px}.mxrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);font-size:13px}.mxrow>div{padding:10px 9px}.mxrow>div:first-child{grid-column:span 2;padding:6px 10px}.mxrow>div:nth-child(2){border:0}.mxrow select{font-size:13px;padding:7px 1px}.overview table,.overview tbody,.overview tr,.overview td{display:block}.overview thead{display:none}.overview tr{padding:12px 14px;border:1px solid var(--line);margin-top:10px;border-radius:10px}.overview table{background:transparent}.overview td{background:white;border:0;padding:4px 0}.overview tr{background:white}.overview td:not(:first-child):before{content:attr(data-label);display:block;font-size:11px;color:var(--soft);margin-top:4px}.chip{font-size:13px}}
+@media(max-width:390px){.brand b{max-width:110px;line-height:1.2}.frame{padding-inline:11px}.brand{gap:8px}.logo{font-size:16px}.bar{height:62px}.actions .btn{padding:6px 7px}.panel{padding:15px}nav a{font-size:12px}}
+@media print{body{background:white;font-size:10pt}.frame{padding:0}header{border:none}.bar{height:34px}nav,aside,.actions,.skip,.presets,#toast,.foot,.arr{display:none!important}main{display:block;padding-top:8px}.hero{display:block;background:white;color:#182a30;border-bottom:1.5px solid #244}.hero .kicker,.hero p,.hero .alias{color:#135043}.herotxt{padding:6px}.diagram{display:none}.gap{margin-top:10px}.panel{padding:10px;break-inside:avoid}.stack{display:block}.stack>.panel+.panel{margin-top:8px}.split{gap:9px}.chip,.option,.option p,dd,.panel p,.path li,.small,.lead{font-size:9pt}.option{padding:8px 0}.overview table{font-size:8pt}.overview td,.overview th{padding:5px 7px}.overview tr,.mxrow{break-inside:avoid}.overview section+section{break-before:page}.mxrow{font-size:9pt}.mxrow>div{padding:7px}.proof,.badge{font-size:8pt}h1{font-size:19pt}h2{font-size:12pt}.sectionhd{margin-bottom:8px}.overview h2{margin-top:10px}.overview section{margin-top:0}.chip{padding:3px 6px}.sources a{font-size:8pt}@page{margin:12mm}}
+.mixer .chip{border:1px solid var(--line);background:#fff;color:var(--low)}
+.mixer .chip:hover{border-color:var(--teal)}
+.mixer .chip[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+.mixer .chip[disabled]{cursor:default}
+.mixpre,.mixsuggest{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:13px}
+.mixpre{margin-top:14px;color:var(--low)}
+.mixsuggest{background:var(--mint);padding:10px 13px;margin-bottom:14px;border-radius:9px;font-weight:600}
+.mixsuggest:hover{background:#c6e7d9}
+.rule{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.option .proof{margin-left:7px}
+@media(max-width:780px){nav{gap:0;justify-content:space-between}nav small{display:none}}
+@media(max-width:440px){nav a{font-size:12px}nav a span{display:none}}
+@media(max-width:355px){nav a{font-size:11px}}
+@media print{.mixer button[aria-pressed=false],.mixpre{display:none}.mixer button[aria-pressed=true]{color:var(--ink)!important}}
+.armlab h2{font-size:18px}
+.armwork{display:grid;grid-template-columns:minmax(240px,.93fr) minmax(270px,1.07fr);gap:22px;align-items:center;margin-bottom:12px}
+.armwork svg{width:100%;max-height:290px;display:block}
+.armwork label{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;margin-top:8px}
+.armwork input{display:block;width:100%;margin:7px 0 13px;accent-color:var(--teal)}
+.armwork output{font:13px var(--mono);color:var(--teal)}
+.armwork .small{font-size:13px}.armwork p{margin-top:9px}
+.armkey{text-align:center}.armkey b{color:var(--rust)}
+.armwork .btn{padding:5px 9px}
+#armread strong{color:var(--teal)}
+@media(max-width:670px){.armwork{grid-template-columns:minmax(0,1fr);gap:13px}.armwork svg{max-height:232px}.armwork .btn{font-size:12px}}
+@media print{.armwork button,.armwork input{display:none}.armwork svg{max-height:190px}}
+</style>
+</head>
+<body>
+<a href="#content" class="skip" id="skip">跳到正文</a>
+<header>
+<div class="frame">
+<div class="bar">
+<div class="brand"><a class="logo" href="#goal/acting" aria-label="DAPS"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M6 5h10c18 0 18 26 0 26H6V20l10-6" stroke="#00695e" stroke-width="5" stroke-linejoin="round"/><circle cx="17" cy="14" r="4.8" fill="#ec8344"/></svg>DAPS</a><b id="title">角色控件路线图</b></div>
+<div class="actions"><button type="button" class="btn" id="lang">EN</button><button type="button" class="btn" id="print"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 6V2h10v4M5 14H2V6h16v8h-3m-10-3h10v7H5z" stroke="currentColor" stroke-width="1.7"/></svg><span></span></button><button type="button" class="btn main" id="copy"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7 7h10v11H7zM4 13H2V2h10v2" stroke="currentColor" stroke-width="1.7"/></svg><span></span></button></div>
+</div>
+<nav id="nav"></nav></div>
+</header>
+<main class="frame">
+<aside id="sidebar"><label class="find"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8" cy="8" r="5.7"/><path d="M12 12l5.4 5.4"/></svg><input type="search" id="find" autocomplete="off" maxlength="80"></label><select id="quick"></select><div id="menu"></div></aside>
+<div id="content" tabindex="-1"></div>
+</main>
+<footer class="frame"><div class="foot"><span id="foot"></span><span>DAPS &nbsp;/&nbsp; Character Controls &nbsp; 0.2.0</span></div></footer>
+<div role="status" aria-live="polite" id="toast"></div>
+<noscript>此离线路线图需启用浏览器内的 JavaScript。也可以运行 python scripts/route.py --list。 / This offline guide needs JavaScript. The CLI also supports python scripts/route.py --list.</noscript>
+<script type="application/json" id="catalog">
+{
+  "version": "0.2.0",
+  "schema": "daps.control-routes/1",
+  "goals": {
+    "acting": {
+      "name": "剧情短片|Story animation",
+      "brief": "角色起身，扶住桌沿，再回头看向镜头。|A character stands up, grips a table and turns toward the camera.",
+      "start": "一套可摆姿的角色、一段分镜、接触帧与镜头方向。|A poseable rig, shot beats, contact frames and camera direction.",
+      "flow": "定重心与胸腰 → 手脚接触转 IK → 用 FK 做离开后的弧线 → 补眼神。|Block hips and torso → engage IK on contact → use FK for free arcs → refine gaze.",
+      "done": "可继续编辑的控制架、关键姿势和切换说明。|Editable controls, key poses and a switch guide.",
+      "check": "手掌别滑、肘部别翻。回头时核颈侧轮廓，前后各看一帧。|Check palm drift, elbow flips and neck contour one frame before and after each switch.",
+      "controls": [
+        "root",
+        "torso",
+        "limb",
+        "look"
+      ],
+      "extra": [
+        "space",
+        "face",
+        "finger",
+        "picker",
+        "twist"
+      ],
+      "choices": [
+        {
+          "system": "rigify",
+          "why": "从 Blender 起步，保留元骨架，快速试手脚和头颈。|For a Blender start, retain the metarig and block limbs and head."
+        },
+        {
+          "system": "blender",
+          "why": "已有可用绑定时，沿用原控制层，只补缺口。|For an existing rig, keep its controls and fill gaps."
+        },
+        {
+          "system": "advanced",
+          "why": "Maya 项目需要身体和脸部一起迭代时选。|For Maya when body and face evolve together."
+        },
+        {
+          "system": "mgear",
+          "why": "多角色共用一套手感与选控面板时选。|For shared controls and pickers across a cast."
+        }
+      ]
+    },
+    "game": {
+      "name": "游戏与过场|Game & cinematics",
+      "brief": "角色跑上台阶，抓住门把手并开门。|Run up stairs, grab a handle and open the door.",
+      "start": "确认交付给引擎的是烘焙片段、可实时修正的控制图，还是两者。|Decide whether the target needs baked clips, a runtime rig, or both.",
+      "flow": "核根、比例与全部动态链 → 按约定烘焙骨与曲线 → 按需在引擎补接触 → 回放实机关卡。|Check root, scale and all dynamic chains → bake agreed bones and curves → solve contacts as needed → replay a level.",
+      "done": "变形骨与动作、根运动约定、接触点和运行时补偿说明。|Deformation skeleton, clips, root-motion contract, contacts and runtime adjustments.",
+      "check": "重导入查帧率、根轨迹、脚滑、握点、扭转与非均匀缩放。|Reimport and inspect timing, root path, feet, grip, twist and nonuniform scale.",
+      "controls": [
+        "root",
+        "limb",
+        "twist",
+        "space"
+      ],
+      "extra": [
+        "full",
+        "prop",
+        "look",
+        "finger"
+      ],
+      "choices": [
+        {
+          "system": "arp",
+          "why": "Blender 制作，主要交付可导入的游戏动作。|For Blender-authored clips delivered to a game pipeline."
+        },
+        {
+          "system": "ue",
+          "why": "目标在 Unreal，需要门把手、坡地或过场动态调整。|For Unreal handles, slopes and shot-level adjustments."
+        },
+        {
+          "system": "advanced",
+          "why": "Maya 制作角色时，先核导出与目标骨表。|For Maya character builds, agree on an export skeleton first."
+        }
+      ]
+    },
+    "mocap": {
+      "name": "身体动捕|Body mocap",
+      "brief": "把同一段走路和拿物动作交给不同身高的角色。|Transfer walking and prop motion across different body heights.",
+      "start": "源与目标骨表、参考姿、帧率、朝向、手脚接触时间。|Source and target skeletons, stances, timing, heading and contact intervals.",
+      "flow": "先对参考姿与骨长 → 迁移动作 → 约束支撑脚和抓取手 → 烘焙再看。|Align stances and proportions → retarget → pin contacts → review the bake.",
+      "done": "源到目标映射、可编辑修正层、烘焙动作和例外帧。|Joint map, editable correction layer, baked clip and exceptions.",
+      "check": "用相同地面、相同道具对比两种身高，量步长、滑移、触达和髋高。|Compare stride, drift, reach and hip height using the same ground and prop at both scales.",
+      "controls": [
+        "root",
+        "torso",
+        "limb",
+        "full"
+      ],
+      "extra": [
+        "space",
+        "prop",
+        "finger"
+      ],
+      "choices": [
+        {
+          "system": "hik",
+          "why": "人形跨比例重定向和接触修正优先看。|For transferring humanoid motion and correcting contacts."
+        },
+        {
+          "system": "biped",
+          "why": "已有 BIP 动作库时保留原管线并分层清理。|Keep an existing BIP library and clean up in layers."
+        },
+        {
+          "system": "ue",
+          "why": "在 Unreal 端继续修脚底和握点。重定向环节单独配置。|Refine feet and grips in Unreal after configuring retargeting separately."
+        }
+      ]
+    },
+    "avatar": {
+      "name": "虚拟形象与直播|Live avatars",
+      "brief": "一边说话眨眼，一边用手势切换表情。|Talk and blink while triggering expressions with gestures.",
+      "start": "先确定 VRM 播放器或 VRChat 客户端，再列追踪设备和表情来源。|Choose the VRM player or VRChat client. List devices and expression sources.",
+      "flow": "核人形与视点 → 绑定口型和双眼 → 定手势、自动眨眼与面捕谁优先 → 实机复核。|Check humanoid and view point → map mouth and gaze → set gesture, blink and capture priority → test live.",
+      "done": "目标平台映射、参数归属、冲突表和恢复动作。|Destination mapping, parameter ownership, conflicts and recovery behavior.",
+      "check": "持续说话同时转头和眨眼，掉线后恢复中性。另测辅件物理。|Speak while turning and blinking. Check neutral recovery after tracking loss. Test secondary physics separately.",
+      "controls": [
+        "root",
+        "face",
+        "look",
+        "finger"
+      ],
+      "extra": [
+        "limb",
+        "extra",
+        "picker"
+      ],
+      "choices": [
+        {
+          "system": "vrm",
+          "why": "交付可移植模型时按 VRM 表情覆盖规则验证。|For portable avatars, verify VRM expression overrides."
+        },
+        {
+          "system": "vrchat",
+          "why": "交付社交平台形象时按客户端的追踪和头像要求验证。|Use VRChat tracking and avatar rules for that client."
+        },
+        {
+          "system": "arkit",
+          "why": "有兼容采集端时提供输入，目标端仍需映射。|An optional capture source with a compatible device. Map it at the receiver."
+        }
+      ]
+    },
+    "portrait": {
+      "name": "表演与对白|Acting & dialogue",
+      "brief": "特写里做出单侧挑眉、微笑和一段清晰对白。|Perform a raised brow, a smile and a line in close-up.",
+      "start": "中性脸、表情表、眼口参考、音素与可用的骨或形态键。|Neutral face, expression sheet, eye and lip references, phonemes and available targets.",
+      "flow": "按动作区拆分 → 测中性与单侧 → 组合下颌、嘴角和视线 → 核镜头。|Separate regions → test neutral and unilateral action → combine jaw, corners and gaze → review the shot.",
+      "done": "动作描述到角色通道的表、组合限制和镜头验收帧。|Action-to-channel map, combination limits and review frames.",
+      "check": "逐个核闭眼、闭唇、下颌与牙齿。查单动与叠加时的穿插变化。|Check lid seal, lip seal, jaw and teeth. Compare intersections for solo and combined inputs.",
+      "controls": [
+        "face",
+        "look",
+        "torso"
+      ],
+      "extra": [
+        "picker"
+      ],
+      "choices": [
+        {
+          "system": "facs",
+          "why": "先让导演和动画师对动作含义达成一致。|Define the visible action with the director and animator."
+        },
+        {
+          "system": "advanced",
+          "why": "Maya 中要建面板、骨骼与表情目标联动时选。|Build a face rig connecting controls, bones and shapes in Maya."
+        },
+        {
+          "system": "metahuman",
+          "why": "项目接受 MetaHuman 通道时用作目标字典。|Use as the target vocabulary for a MetaHuman project."
+        },
+        {
+          "system": "blender",
+          "why": "接手现成骨与形态键时，逐个查驱动与极限。|Audit existing bone and shape drivers in Blender.",
+          "proof": "asset"
+        }
+      ]
+    },
+    "capture": {
+      "name": "实时面捕|Facial capture",
+      "brief": "把真人的单眼眨眼、张口和微笑转到虚拟角色。|Transfer a wink, open jaw and smile to an avatar.",
+      "start": "一段有中性、单侧和说话的采样，设备时间戳与角色目标清单。|A clip with neutral, one-sided and speech samples, timestamps and a character target list.",
+      "flow": "采集系数 → 中性校准 → 语义与左右映射 → 组合限幅 → 目标回放。|Capture coefficients → calibrate neutral → map action and side → limit combinations → replay on target.",
+      "done": "输入到输出的映射表、曲线、未映射项和失跟策略。|Input-to-output table, curves, unmapped channels and tracking-loss policy.",
+      "check": "例：eyeBlinkLeft 先核主体左眼，再试映射到 eyeBlinkL。测对侧串动、掉帧和延迟。|Example: verify subject-left for eyeBlinkLeft before mapping to eyeBlinkL. Measure cross-talk, drops and lag.",
+      "controls": [
+        "face",
+        "look"
+      ],
+      "extra": [
+        "torso",
+        "picker"
+      ],
+      "choices": [
+        {
+          "system": "arkit",
+          "why": "设备可输出这些系数时，用它做采集入口。|Choose this input if the device provides these coefficients."
+        },
+        {
+          "system": "metahuman",
+          "why": "目标为 MetaHuman 时，对照动作描述和目标曲线。|For MetaHuman, map against its descriptions and target curves."
+        },
+        {
+          "system": "facs",
+          "why": "复核动作语义时使用，保留强度和时间差异。|Audit semantics while retaining intensity and timing differences."
+        },
+        {
+          "system": "advanced",
+          "why": "目标是一套 Maya 绑定时，用其面部流程接通目标。|Use its face workflow for a Maya target."
+        }
+      ]
+    },
+    "prop": {
+      "name": "双手持物与交接|Props & handover",
+      "brief": "双手持一件道具，换到另一只手，最后放回桌面。|Hold a prop with both hands, transfer ownership and set it down.",
+      "start": "道具枢轴、主副握点、掌面偏置与交接时刻。|Prop pivot, grip sockets, palm offsets and handover beats.",
+      "flow": "定主导者 → 建握点 → 匹配副手 → 缓存世界姿态换手 → 释放后动旧手。|Choose owner → place sockets → match support hand → switch in world pose → move the released hand.",
+      "done": "主从关系图、握点偏移、交接帧和超程让步规则。|Ownership diagram, socket offsets, switch frames and priority under overreach.",
+      "check": "看主手、道具、副手是否成环。测换手跳差、两掌距离和真实指尖穿插。|Check for cycles, handover jumps, both palm distances and fingertip intersections on the real prop.",
+      "controls": [
+        "prop",
+        "space",
+        "limb",
+        "finger"
+      ],
+      "extra": [
+        "root",
+        "full",
+        "twist"
+      ],
+      "choices": [
+        {
+          "system": "blender",
+          "why": "已有 IK 手时，先用临时握点验证单向依赖。|Use temporary sockets to test one-way dependencies on existing IK hands.",
+          "proof": "mixed"
+        },
+        {
+          "system": "ue",
+          "why": "需要运行时交互或过场换空间时用。|Use for runtime interactions or cinematic space changes."
+        },
+        {
+          "system": "mgear",
+          "why": "团队需要复用武器组件、握姿和选控布局时考虑。|Consider for shared weapon modules, grips and picker layouts."
+        }
+      ]
+    },
+    "contact": {
+      "name": "攀爬与接触|Climbing & contacts",
+      "brief": "双脚踩稳台阶，双手去够高处的扶手。|Keep both feet on steps and reach for an overhead rail.",
+      "start": "四个世界目标、能移动的身体关节、支撑优先级与是否允许拉伸。|Four world targets, available body joints, support priority and stretch policy.",
+      "flow": "单链测可达范围 → 允许髋胸协同 → 调效应器权重 → 用超程目标试冲突。|Measure limb reach → allow body participation → tune effector weights → provoke conflict with overreach.",
+      "done": "接触优先表、每个目标的残差和不可达姿势的替代摆法。|Contact priorities, error per target and alternate poses for infeasible goals.",
+      "check": "贴地和抓握分别量位置、角度与持续滑移。若超程，改支点、道具或动作。|Measure contact positions, angles and drift over time. Change supports, prop or pose when out of reach.",
+      "controls": [
+        "full",
+        "root",
+        "torso",
+        "limb"
+      ],
+      "extra": [
+        "space",
+        "prop",
+        "finger"
+      ],
+      "choices": [
+        {
+          "system": "ue",
+          "why": "Unreal 项目用 Control Rig 的 FBIK 节点协调多目标。|Coordinate effectors through an FBIK node in Control Rig."
+        },
+        {
+          "system": "hik",
+          "why": "在 Maya 或 MotionBuilder 的人形动作上测试固定与触达。|Test pins and reach for humanoid motion in Maya or MotionBuilder."
+        }
+      ]
+    },
+    "creature": {
+      "name": "长尾与多足角色|Tails & creatures",
+      "brief": "多足角色转身时稳定落脚，让尾巴沿路径绕开障碍。|Keep a creature planted while its tail sweeps around an obstacle.",
+      "start": "肢体拓扑、每条链的根与末端、轮流支撑顺序和尾巴轮廓。|Limb topology, chain roots and tips, support order and tail silhouette.",
+      "flow": "先跑一条腿与一条尾链 → 核长度与扭转 → 分组复制 → 加辅助细调。|Prototype one leg and tail → check length and twist → expand groups → add tweaks.",
+      "done": "各组选择路径、链长与扭转策略、步态和长链参考姿势。|Selection paths, length and twist rules, gait and long-chain poses.",
+      "check": "观察抬脚换支撑与尾巴短弯。测内段翻转、穿插及回零。|Inspect support changes and tight bends. Check frame flips, clipping and reset.",
+      "controls": [
+        "root",
+        "limb",
+        "spline",
+        "extra"
+      ],
+      "extra": [
+        "flex",
+        "twist",
+        "picker"
+      ],
+      "choices": [
+        {
+          "system": "cat",
+          "why": "3ds Max 里优先试多足骨架与步态层。|For multi-legged rigs and gait layers in 3ds Max."
+        },
+        {
+          "system": "maya",
+          "why": "Maya 里用样条 IK 管长链方向与扭转。|Use Maya spline IK for a long chain and twist."
+        },
+        {
+          "system": "blender",
+          "why": "Blender 原生曲线与链控可做独立样例。|Prototype curves and chain controls directly in Blender.",
+          "proof": "lab"
+        },
+        {
+          "system": "advanced",
+          "why": "已有合适的动物模板时先试比例与关节落点。|Test proportions and landmarks if a fitting creature template exists."
+        }
+      ]
+    },
+    "stylized": {
+      "name": "卡通变形与附属|Stylized deformation",
+      "brief": "角色翻掌、压弯手臂，发辫与衣摆做夸张弧线。|Turn the wrist, bend an arm graphically and shape hair or cloth arcs.",
+      "start": "需要保留的轮廓、分段骨、修正形状与最终使用环境。|Target silhouettes, segmented bones, correctives and final host.",
+      "flow": "选中心弧或带面 → 分配扭转 → 局部塑形 → 分离手调和动态。|Choose a center curve or strip → distribute twist → refine locally → separate dynamics.",
+      "done": "细调层、极限姿势、体积与扭转对照、导出降级规则。|Tweak layer, extremes, volume and twist comparisons and export fallback.",
+      "check": "保持两端不动，量中段和实际表面。导出不支持时改用分段骨或经确认的烘焙结果。|Hold endpoints and inspect the middle and surface. Test segmented bones or baking if export lacks support.",
+      "controls": [
+        "flex",
+        "twist",
+        "extra"
+      ],
+      "extra": [
+        "spline",
+        "torso",
+        "limb"
+      ],
+      "choices": [
+        {
+          "system": "blender",
+          "why": "需要 B-Bone 弧度、曲线或双轨控制时先试原生组件。|Prototype B-Bones, curves or paired rails with native tools.",
+          "proof": "lab"
+        },
+        {
+          "system": "maya",
+          "why": "需要有参数的带状曲面与附着方向时先看曲面路线。|For parameterized surfaces and attachment frames."
+        },
+        {
+          "system": "rigify",
+          "why": "已有生成架先查 Tweak、分段骨和自定义控制。|On generated rigs, inspect existing tweaks, segments and custom controls."
+        }
+      ]
+    },
+    "team": {
+      "name": "系列角色与团队|Team & series",
+      "brief": "同场多角色共享操作习惯，单独换装或升级绑定。|Give an ensemble shared controls while allowing per-character rebuilds.",
+      "start": "角色差异表、命名约定、功能开关、面板分组和旧动作样本。|Character variations, naming, switches, picker groups and old clips.",
+      "flow": "先定最小控件集 → 建一套 → 在第二名角色重建 → 回归旧动作与面板。|Define the minimum controls → build once → rebuild on another actor → regress old clips and picker.",
+      "done": "组件模板、选择器映射、重建保留表、版本与兼容性记录。|Components, picker maps, preservation checklist and compatibility record.",
+      "check": "同时载入两个角色，查左右、命名空间、禁选、面板缺键及新增控件的中性值。|Load two rigs together. Test sides, namespaces, locked or missing groups and defaults of new controls.",
+      "controls": [
+        "picker",
+        "root",
+        "limb"
+      ],
+      "extra": [
+        "face",
+        "finger",
+        "space",
+        "torso"
+      ],
+      "choices": [
+        {
+          "system": "mgear",
+          "why": "团队需要模块化构建和图形选择器时优先看。|For modular builds and graphical selection across a team."
+        },
+        {
+          "system": "advanced",
+          "why": "以模板和身体、面部重建为主时选。|For template-based body and face rebuilds."
+        },
+        {
+          "system": "rigify",
+          "why": "Blender 项目保留元骨架和重生成约定。|For Blender, preserve metarigs and regeneration rules."
+        },
+        {
+          "system": "blender",
+          "why": "只缺选控层时，先用现有集合或独立 Picker。|If only selection is missing, use existing sets or a standalone picker.",
+          "proof": "tool"
+        }
+      ]
+    },
+    "repair": {
+      "name": "接手已有绑定|Inherited rigs",
+      "brief": "控件难选、拖不动，或切 IK/FK 时手突然跳开。|Diagnose hidden handles, dead inputs or a wrist pop on an IK/FK switch.",
+      "start": "工作副本、问题帧、希望固定的点和原动作。不需要先重建绑定。|A copy, failing frame, intended anchors and original action. Start with the existing rig.",
+      "flow": "只读盘点 → 查可选性和锁 → 单输入试动 → 追到输出与网格 → 恢复原帧。|Inventory → inspect visibility and locks → isolate one input → trace output and mesh → restore the frame.",
+      "done": "首个失效环节、可复现操作、最小修复建议与未测依赖。|First failed link, reproducer, smallest repair and untested dependencies.",
+      "check": "能选、能动、能保姿、能复位分别记录。只检查时不插帧、不保存。|Record selection, response, matching and recovery separately. Keep inspection free of keys and saves.",
+      "controls": [
+        "picker",
+        "limb",
+        "space"
+      ],
+      "extra": [
+        "face",
+        "look",
+        "twist",
+        "root",
+        "torso",
+        "finger",
+        "extra"
+      ],
+      "choices": [
+        {
+          "system": "blender",
+          "why": "在独立进程识别输入、驱动和输出。|Trace inputs, drivers and outputs in a disposable process.",
+          "proof": "asset"
+        },
+        {
+          "system": "rigify",
+          "why": "确认是生成架后，检查集合、开关和原生匹配。|After confirming a generated rig, check collections, switches and matching."
+        },
+        {
+          "system": "arp",
+          "why": "确认生成器后，对照属性范围、扭转与导出层。|After confirming provenance, compare ranges, twist and export layers."
+        }
+      ]
+    }
+  },
+  "controls": {
+    "root": {
+      "name": "全局、根与重心|Global, root & body mass",
+      "alias": "Global / Root / COG",
+      "area": "body",
+      "use": "让整个人挪位、交付根运动，或只移动髋部调整重心。|Reposition a character, author root motion or shift hips over the support foot.",
+      "action": "区分场景摆放、导出根和身体主控。依次平移，记录手脚归属。|Separate scene placement, export root and body master. Translate each and record which targets follow.",
+      "test": "根走一步、髋下蹲。核根轨迹、双脚、武器和相机空间。|Take a root step and lower the hips. Check trajectory, both feet, props and camera space.",
+      "danger": "COG 是操作枢轴。稳定站姿还要看支撑区和重心投影。|A COG handle is a pivot. Inspect support and projected balance separately.",
+      "example": "同架换躯干父空间后，根移 20 mm 可只带四肢目标，胸和头仍停在原处。|After a torso parent change, a 20 mm root offset moved limb targets while chest and head stayed put.",
+      "proof": "asset",
+      "sources": [
+        "rigify",
+        "arp"
+      ]
+    },
+    "torso": {
+      "name": "躯干与头颈|Spine & torso",
+      "alias": "Spine / Torso",
+      "area": "body",
+      "use": "做呼吸、扭腰、转身回望，控制骨盆、胸口和头颈各跟多少。|Shape breathing, counter-rotation and glances with independent pelvis, chest and neck follow.",
+      "action": "先固定支撑，再分测胸、颈和头，最后叠加跟随并做切换补偿。|Anchor support, test chest, neck and head independently, then combine and compensate switches.",
+      "test": "对照头部、整段颈骨、修正形态键和颈侧轮廓。|Compare head, neck segments, corrective shapes and neck silhouette.",
+      "danger": "只锁头部世界姿势可能留下颈部反扭或修正键差异。|A steady head can hide neck counter-twist or changed correctives.",
+      "example": "一次切换中，变形骨最大角差约 0.0025°，同一批颈部顶点仍相差 3.71 mm。|In one switch, a 0.0025° peak bone mismatch coexisted with a 3.71 mm neck surface discrepancy.",
+      "proof": "asset",
+      "sources": [
+        "rigify",
+        "hik"
+      ]
+    },
+    "limb": {
+      "name": "四肢、极向与足滚|Limb IK/FK, poles & roll",
+      "alias": "IK / FK · Pole · Foot Roll",
+      "area": "body",
+      "use": "手贴桌、脚踩地时锁末端。挥手、踢腿时用逐节旋转塑造弧线。|Anchor a hand or foot with IK. Articulate a wave or kick with FK.",
+      "action": "先辨开关方向。FK 从近到远匹配，IK 对齐末端与弯曲平面，再切换。|Identify switch direction. Match FK from the base or fit IK endpoint and bend plane, then switch.",
+      "test": "查肘膝、手脚朝向、近直姿极向、脚跟和前掌落点。|Check elbow, knee, endpoint orientation, pole near extension, heel and ball contacts.",
+      "danger": "目标能拖动只说明输入改变。过伸、自动肩、逆足和脚底偏置都会影响输出。|A moving handle proves input only. Stretch, automatic shoulders, reverse feet and sole offsets alter the result.",
+      "example": "关拉伸后脚目标向外 30 mm，踝位置几乎不变，脚部低点却移动 24.27 mm。|Without stretch, a 30 mm outward target shift barely moved the ankle but displaced a low foot point 24.27 mm.",
+      "proof": "asset",
+      "sources": [
+        "rigify",
+        "arp",
+        "mgeararm"
+      ]
+    },
+    "space": {
+      "name": "空间切换|Space switching",
+      "alias": "World / Body / Prop",
+      "area": "contact",
+      "use": "让手从跟随身体切到扶墙、抓车门或跟随道具。|Move a hand from the body to a wall, moving door or prop.",
+      "action": "缓存手与握点世界矩阵 → 改父空间并求值 → 反算局部偏置。|Cache hand and grip in world space → switch and evaluate → solve the local offset.",
+      "test": "切换前、当帧和后一帧测位置与角差。再动旧父、新父确认归属。|Measure position and angle before, on and after the switch. Move old and new parents separately.",
+      "danger": "枚举值和局部坐标不通用。多父权重混合可能产生双重跟随。|Enum values and local axes vary. Blended parents can double-transform a control.",
+      "example": "两套手架试换手，直接解绑跳约 27–37 mm，补偿后同帧道具跳差小于 0.0002 mm。|Two rigs showed 27–37 mm jumps on release. Compensation reduced the same-frame prop gap below 0.0002 mm.",
+      "proof": "mixed",
+      "sources": [
+        "space",
+        "rigify"
+      ]
+    },
+    "finger": {
+      "name": "手指与掌型|Fingers & palm",
+      "alias": "Finger Rig",
+      "area": "contact",
+      "use": "握拳、张指、捏取，或让手指逐节贴合把手。|Make a fist, spread fingers, pinch or conform phalanges to a grip.",
+      "action": "先摆掌与拇指对掌，分测总握、单指弯曲、张开和逐节细调。|Set palm and thumb opposition. Test global curl, individual curl, spread and segment tweaks.",
+      "test": "同时量指尖、每节的有符号转角、指背和掌面碰撞。|Measure tips and signed segment rotations. Inspect knuckles, palm and contact surfaces.",
+      "danger": "多路弯曲可能叠加。极向与指尖对齐仍可能留下反向预弯。|Curl sources can stack. Matching tip and pole may leave a reversed bend branch.",
+      "example": "20 组有 8 组扭翻。利用原架开放的第二指节预弯修正，基础与斜向共 40 组通过。|Eight of 20 poses flipped. A signed middle-joint bend on this rig allowed all 40 basic and oblique matches.",
+      "proof": "asset",
+      "sources": [
+        "rigify",
+        "arp"
+      ]
+    },
+    "face": {
+      "name": "面部与口型|Face & visemes",
+      "alias": "Facial Rig",
+      "area": "face",
+      "use": "眉眼表演、对白口型、表情联动和面捕重映射。|Author brows, lips, dialogue poses and capture mappings.",
+      "action": "标中性、左右和极值。分开试下颌骨、唇键与口型，最后两两组合。|Calibrate neutral, sides and extremes. Isolate jaw, lip shapes and visemes, then test pairs.",
+      "test": "看眼睑、牙齿、唇缝和最终网格。记录组合是相加、相乘、覆盖还是截断。|Inspect lids, teeth, lip seam and evaluated mesh. Identify sums, products, overrides and clamps.",
+      "danger": "同名键可能走不同驱动。滑杆到了最大值也可能没有独立的输出。|Similar labels can use different paths. A slider at maximum may lack an independent target.",
+      "example": "一套面板左闭眼会带右眼，反向则独立。下颌与 A 各半程就把一个目标推到满值。|One panel linked left blink to both lids but kept right independent. Half jaw plus half A saturated one target.",
+      "proof": "asset",
+      "sources": [
+        "asface",
+        "facs",
+        "arkit",
+        "mh"
+      ]
+    },
+    "full": {
+      "name": "全身多点接触|Full-body contacts",
+      "alias": "Full Body IK",
+      "area": "contact",
+      "use": "攀爬、撑墙、弯身取物。多个接触点一起影响躯干。|Coordinate hands, feet and torso for climbing, wall support or reaching.",
+      "action": "先定支撑与可动根，设效应器、弯曲偏好、关节限制和优先级。|Define supports and movable root, then effectors, preferred bends, joint limits and priorities.",
+      "test": "同时报告每个触点误差、髋移、足滑、肢长和冲突时让步的一侧。|Report each contact, hip travel, sole drift, bone length and which contact yields in conflict.",
+      "danger": "四条独立 IK 不会自动协商躯干。超程时要区分挪身体、允许拉伸和改变目标。|Independent IK chains lack shared body decisions. For overreach choose body motion, stretch or a new target.",
+      "example": "原架外加躯干平移试验中，前伸腕差从 52.88 降至 0.044 mm。该实验没有运行 UE 或 HumanIK。|A shared translation on one existing rig reduced forward wrist error from 52.88 to 0.044 mm. UE and HumanIK were outside this test.",
+      "proof": "mixed",
+      "sources": [
+        "fbik",
+        "hik",
+        "hikopts"
+      ]
+    },
+    "spline": {
+      "name": "长链曲线|Curve-driven chains",
+      "alias": "Spline IK",
+      "area": "flex",
+      "use": "让尾巴、辫子、触手或长脊柱沿少数引导点弯曲。|Bend tails, braids, tentacles or spines from a few guide points.",
+      "action": "确认末骨、链长、目标曲线和 Hook。分开试曲线中点、末端、扭转和长度模式。|Identify terminal bone, chain length, curve and hooks. Test the middle, endpoint, twist and length mode separately.",
+      "test": "采样整条链，量根、末端、分段长度和法线突变。|Sample the whole chain, measuring root, tip, segment lengths and frame flips.",
+      "danger": "约束有效标记不能替代目标检查。长度拟合会改变链长。|Check the actual target even when marked valid. Curve fitting may change length.",
+      "example": "63 份工程共见 29 条，1 条静音、1 条无目标。另建十节链，移动中点时两端不动而内部移约 127 mm。|Across 63 files, 29 constraints included one muted and one targetless. A separate ten-link rig moved 127 mm inside with fixed ends.",
+      "proof": "lab",
+      "sources": [
+        "blspline",
+        "spline"
+      ]
+    },
+    "flex": {
+      "name": "柔性弯曲与带面|Bendy bones & ribbons",
+      "alias": "Bendy / Ribbon Rig",
+      "area": "flex",
+      "use": "手臂弧线、柔软躯干、裙边塑形和卡通弯折。|Shape arm arcs, flexible torsos, fabric hems and graphic bends.",
+      "action": "单段内部弧度选 B-Bone。需要宽度与法向时，分开控制中心线、横向和附着框架。|Use B-Bones for a curved segment. For a ribbon, separate center path, width and attachment frame.",
+      "test": "固定两端拉中间，再做扭转、窄化与交叉。检查内段、宽度、朝向和表面。|Fix both ends, bend the center, then twist, narrow and cross. Inspect segments, width, orientation and surface.",
+      "danger": "双轨演示与 Maya 曲面附着机制不同。轨道交叉、宽度趋零或法线反转都要停查。|Two rails differ from Maya surface pins. Stop at crossings, near-zero width or flipped normals.",
+      "example": "双轨实验中，等比例采样的中点漂 10.11 mm。加独立中心线后同样输入转约 24.4°，中心漂移为 0。|A two-rail midpoint drifted 10.11 mm. A dedicated center path kept it fixed through a 24.4° orientation change.",
+      "proof": "lab",
+      "sources": [
+        "bbone",
+        "segment",
+        "ribbon"
+      ]
+    },
+    "twist": {
+      "name": "扭转分配与微调|Twist & local tweaks",
+      "alias": "Twist / Tweak",
+      "area": "flex",
+      "use": "翻掌、拧臂、压肘，修正腕肘之间的轮廓。|Turn a palm, twist an arm or refine the contour between elbow and wrist.",
+      "action": "分别量腕部转动、扭转骨的分配和局部细调。沿骨轴观察符号。|Test wrist roll, distribution through twist bones and local tweaks separately. Verify the signed bone axis.",
+      "test": "输入正负 15°、45°和可用极限。查中间段与袖口，并确认另一侧不动。|Try ±15°, ±45° and usable limits. Check intermediate segments, cuff and opposite side.",
+      "danger": "Tweak 可能直接承担变形。检查旋转限制、权重和现有分配再动。|A tweak can be a deform bone. Inspect limits, weights and existing distribution first.",
+      "example": "同样腕控局部 Y 加 45°，两套架的前臂输出分别约 22.49°、44.70°，第三套指定前臂输出未动。|A 45° local Y wrist input produced about 22.49°, 44.70° and no response on the selected forearm outputs of three rigs.",
+      "proof": "asset",
+      "sources": [
+        "rigify",
+        "arp"
+      ]
+    },
+    "look": {
+      "name": "双眼与头部注视|Gaze & head follow",
+      "alias": "Look At",
+      "area": "face",
+      "use": "角色看镜头、扫视、看手中物体，眼先动再带头。|Aim at a camera or prop and coordinate eye and head turns.",
+      "action": "先定视线坐标，区分总目标、单眼偏移、眼睑跟随与头颈权重。|Establish coordinates. Separate shared target, eye offsets, lid follow and head weights.",
+      "test": "移向近、远、左右和极限，转头保持世界注视，再合眼。|Move near, far and sideways. Reach limits, turn the head under a world gaze target, then blink.",
+      "danger": "目标点、追踪骨、最终眼骨与瞳孔画面可能不同。检查会聚与眼睑穿插。|The target, tracking bone, final eye and image can diverge. Inspect convergence and eyelid intersections.",
+      "example": "一例左右追踪骨转约 46° 与 45°，最终眼骨受限为 40° 与 30°。|One tracking pair rotated about 46° and 45°. The final eyes were limited to 40° and 30°.",
+      "proof": "asset",
+      "sources": [
+        "track",
+        "vrm"
+      ]
+    },
+    "extra": {
+      "name": "附属部件|Secondary controls",
+      "alias": "Secondary Controls",
+      "area": "flex",
+      "use": "手摆发束、衣摆、胸部软组织、耳朵和饰品，或给动态结果补姿。|Pose hair, hems, soft tissue, ears and accessories, or correct simulated motion.",
+      "action": "先分清随动父级、手调偏移与模拟层。逐节试根、中、梢，轮流关掉冲突来源。|Separate parent motion, manual offsets and simulation. Test root, middle and tip with competing sources isolated.",
+      "test": "查看实际穿戴变体、约束顺序、网格响应和切回动态后的残留。|Check the active outfit, constraint order, surface response and any residue after returning to dynamics.",
+      "danger": "骨响应不足以证明当前网格受它驱动。手调和模拟避免同时写同一通道。|A moving bone may have no current mesh. Avoid simultaneous manual and simulated writes.",
+      "example": "一组辫根转 6°，梢端移动 20.89 mm。另一条隐藏链末端移动 24.14 mm，抽样可见网格未动。|A 6° braid-root turn moved the tip 20.89 mm. A hidden chain moved 24.14 mm without a sampled visible mesh response.",
+      "proof": "asset",
+      "sources": [
+        "rigtypes",
+        "rigify"
+      ]
+    },
+    "prop": {
+      "name": "持物与交接|Props & handover",
+      "alias": "Prop Rig",
+      "area": "contact",
+      "use": "拿杯子、双手持长柄道具、从一只手换到另一只。|Hold a cup, use a two-handed tool or transfer it between hands.",
+      "action": "定唯一主导者。主手带道具，道具握点带副手。换手先保世界姿态再倒换关系。|Pick one owner. Drive prop from lead hand and support hand from a grip socket. Preserve world pose before handover.",
+      "test": "动旧手、再动新手，核道具、两握点和掌面。超程时明确哪只手可放开。|Move old and new hands separately. Check prop, sockets and palms. Specify the yielding hand for overreach.",
+      "danger": "切断相互依赖。空对象证明变换关系，实际指尖和碰撞依赖实体道具。|Break circular dependencies. Empty sockets test transforms. Fingertips and collisions require real geometry.",
+      "example": "两架用临时握点完成 58 步。约 141% 超程时，一架拉伸，另一架保臂长但掌点偏 214.82 mm。|Two rigs completed 58 steps with test sockets. At about 141% reach, one stretched and the other missed by 214.82 mm.",
+      "proof": "mixed",
+      "sources": [
+        "space",
+        "rigify"
+      ]
+    },
+    "picker": {
+      "name": "图形选控与复位|Picker & recovery",
+      "alias": "Picker",
+      "area": "workflow",
+      "use": "降低选错骨、频繁换组和多角色串选的成本。|Reduce missed clicks, group switching and cross-character selections.",
+      "action": "分身体、手、脸与附件。记录分组、当前帧和初始变换。镜像前检查成对关系。|Group body, hands, face and extras. Record the frame and starting transforms. Check mirror pairs.",
+      "test": "批选、加选、镜像选区和原帧恢复。再试隐藏项、缺骨、锁定与同名角色。|Test select, extend, mirror and same-frame restore. Include hidden or missing bones, locks and name collisions.",
+      "danger": "镜像选区只换选中对象。恢复局部变换不自动复原属性、约束或动画。|Mirroring selects the other side. Local transform recovery leaves properties, constraints and animation alone.",
+      "example": "自带 Blender 面板在 7 套架上通过后台选控与复位试验。面板手感和第三方 Picker 仍需单验。|The included Blender panel passed headless selection and recovery on seven rigs. Interaction feel and vendor pickers need separate review.",
+      "proof": "tool",
+      "sources": [
+        "picker",
+        "pose"
+      ]
+    }
+  },
+  "systems": {
+    "rigify": {
+      "name": "Rigify",
+      "kind": "rig",
+      "host": "Blender",
+      "use": "个人短片、教学与需要反复调整比例的人形角色。|Solo shorts, teaching and humanoids with changing proportions.",
+      "start": "可保存的元骨架、角色比例、关节弯曲方向。|A retained metarig, proportions and bend planes.",
+      "steps": "对齐元骨架 → 生成控制架 → 分组显示手脚 IK、FK 和细调。|Fit metarig → generate rig → expose IK, FK and tweaks by group.",
+      "test": "先匹配再切换。核对腕肘、脚跟、颈部和分段骨，重生成后复查自定义项。|Match before switching. Inspect wrist, elbow, heel, neck and segments. Recheck customizations after regeneration.",
+      "limit": "生成架、元骨架和导出骨各管一层。改生成结果前确认如何保留。|Separate metarig, generated rig and export skeleton. Plan how edits survive regeneration.",
+      "proof": "native",
+      "controls": [
+        "root",
+        "torso",
+        "limb",
+        "space",
+        "finger",
+        "flex",
+        "twist",
+        "look",
+        "extra"
+      ],
+      "sources": [
+        "rigify",
+        "rigtypes"
+      ]
+    },
+    "arp": {
+      "name": "Auto-Rig Pro",
+      "kind": "rig",
+      "host": "Blender",
+      "use": "将制作架上的动画交给游戏团队，或接手已有 ARP 风格资产。|Move authoring animation to a game pipeline or inherit an ARP-style rig.",
+      "start": "源架、目标引擎的骨表、比例、根运动约定。|Source rig, target skeleton, scale and root-motion contract.",
+      "steps": "确认 IK 开关与掌指属性 → 隔离扭转和拉伸 → 为目标骨架烘焙。|Identify IK and finger channels → isolate twist and stretch → bake to the target skeleton.",
+      "test": "目标端重导入。核帧率、根轨迹、手指、扭转骨和脚底滑移。|Reimport in the target. Check frame rate, root path, fingers, twist bones and sole drift.",
+      "limit": "c_ 前缀只作线索。先核生成器、版本、导出预设及目标端支持的比例动画。|A c_ prefix is a clue. Verify generator, version, export preset and support for scale animation.",
+      "proof": "variant",
+      "controls": [
+        "root",
+        "torso",
+        "limb",
+        "space",
+        "finger",
+        "twist",
+        "look",
+        "prop"
+      ],
+      "sources": [
+        "arp",
+        "export"
+      ]
+    },
+    "mgear": {
+      "name": "mGear Shifter + Anim Picker",
+      "kind": "rig",
+      "host": "Maya",
+      "use": "系列角色、多人分工、共享控制命名与选择面板。|Character series, team builds and shared naming and pickers.",
+      "start": "Guide、组件配置、角色命名空间与一份代表姿势。|Guides, components, rig namespaces and a reference pose.",
+      "steps": "组合 Shifter 组件 → 构建控制层 → 绑定选择器并测试重建。|Assemble Shifter components → build controls → connect the picker and test rebuilding.",
+      "test": "同场放两名角色。选左手只命中当前角色，重建后旧动画和按钮仍有目标。|Load two characters. Select only the intended left hand and repeat after a rebuild with old animation.",
+      "limit": "选控面板不能替代解算。接手布局先审自定义命令和脚本。|A picker selects controls. Audit custom commands and scripts separately before reuse.",
+      "proof": "docs",
+      "controls": [
+        "root",
+        "torso",
+        "limb",
+        "space",
+        "finger",
+        "twist",
+        "prop",
+        "picker"
+      ],
+      "sources": [
+        "mgear",
+        "picker",
+        "mgeararm"
+      ]
+    },
+    "ue": {
+      "name": "Unreal Engine Control Rig",
+      "kind": "engine",
+      "host": "Unreal Engine",
+      "use": "游戏中临场修正、过场动画、角色贴地和交互抓取。|Runtime correction, cinematics, foot placement and interactive grabs.",
+      "start": "骨架、控制层级、初始变换、世界接触目标与执行顺序。|Skeleton, control hierarchy, initial transforms, contacts and execution order.",
+      "steps": "正解从控件驱动骨架。需要回烘时建反解。多点约束再接 FBIK 节点。|Drive bones with Forwards Solve. Build Backwards Solve for baking to controls. Add FBIK for contacts.",
+      "test": "在 Sequencer 和实际目标环境各回放。测空间切换邻帧、根补偿和接触滑差。|Replay in Sequencer and the target environment. Check neighboring space keys, root compensation and drift.",
+      "limit": "Control Rig 是框架，FBIK 是可选解算器。动画曲线回烘需单测反向路径。|Control Rig is the framework. FBIK is an optional solver. Test the reverse path separately.",
+      "proof": "docs",
+      "controls": [
+        "root",
+        "torso",
+        "limb",
+        "space",
+        "full",
+        "look",
+        "prop",
+        "extra"
+      ],
+      "sources": [
+        "ue",
+        "fbik",
+        "space"
+      ]
+    },
+    "advanced": {
+      "name": "AdvancedSkeleton",
+      "kind": "rig",
+      "host": "Maya",
+      "use": "同一角色需要身体、复杂面部和多轮比例调整。|Body and detailed face builds with repeated proportion changes.",
+      "start": "匹配体型的 FitSkeleton、面部定位标志和中性模型。|A fitting template, face landmarks and neutral model.",
+      "steps": "先试身体模板 → 构建身体 → 根据资产选面部方案 → 在副本试重建。|Fit the body template → build body → choose face method → rehearse a rebuild on a copy.",
+      "test": "抽测弯肘、闭眼、张口和口角。重建前后核权重、额外约束和自定义项。|Test elbows, blinks, jaw and corners. Compare skin, extra constraints and custom edits across rebuilds.",
+      "limit": "身体模板通过不能证明脸部适配。现有通道、拟合与重建保留项要单独确认。|Check facial fit, existing channels and preservation options separately from the body template.",
+      "proof": "docs",
+      "controls": [
+        "root",
+        "torso",
+        "limb",
+        "finger",
+        "face",
+        "look",
+        "picker"
+      ],
+      "sources": [
+        "as",
+        "build",
+        "asface",
+        "asarkit"
+      ]
+    },
+    "hik": {
+      "name": "Autodesk HumanIK",
+      "kind": "solve",
+      "host": "Maya · MotionBuilder",
+      "use": "跨身高人形角色动捕迁移、全身接触修正与局部补帧。|Humanoid mocap transfer, body contacts and local touch-ups across proportions.",
+      "start": "源和目标角色定义、参考姿势、根朝向与时间基准。|Source and target definitions, reference poses, root direction and timing.",
+      "steps": "映射人体关节 → 选择动作源 → 调整触达与固定 → 必要时烘焙到控制架。|Map character slots → choose source → tune reach and pins → bake to controls as needed.",
+      "test": "用不同腿长复走一步、抓同一把手。量脚滑、手距、髋高和根路径。|Repeat a step and a handle grab on different leg lengths. Check feet, wrist gap, hips and root path.",
+      "limit": "先解决关节映射和源姿误差。面部、非人长链和道具约束另设控制层。|Resolve skeleton and stance mismatches first. Give faces, extra chains and props their own controls.",
+      "proof": "static",
+      "asciiSamples": [
+        {"label":"机器人示例|Robot example","files":1,"controlSets":1,"ik":26,"fk":55,"joints":55,"channels":495},
+        {"label":"人形 RP 系列|RP humanoids","files":4,"controlSets":1,"ik":28,"fk":62,"joints":62,"channels":558},
+        {"label":"MotionMaker 双足与犬|MotionMaker biped and canine","files":2,"controlSets":0,"ik":0,"fk":0,"joints":0,"channels":0},
+        {"label":"MotionMaker 马|MotionMaker equine","files":1,"controlSets":1,"ik":0,"fk":0,"joints":0,"channels":0}
+      ],
+      "controls": [
+        "root",
+        "torso",
+        "limb",
+        "full",
+        "prop"
+      ],
+      "sources": [
+        "hik",
+        "hikopts"
+      ]
+    },
+    "cat": {
+      "name": "3ds Max CAT",
+      "kind": "rig",
+      "host": "3ds Max",
+      "use": "多足、异形比例、循环步态与分层动作调整。|Multi-legged bodies, unusual proportions, walk cycles and layered motion.",
+      "start": "目标拓扑、肢体数量、步幅和路径。|Target topology, limb count, stride and path.",
+      "steps": "搭建 CATRig → 验各肢体 FK / IK → 试 CATMotion 步态与层叠加。|Assemble a CATRig → inspect limb IK/FK → test CATMotion and layers.",
+      "test": "改变路径和步幅。逐脚核接地、骨盆摆动与烘焙后的额外骨。|Change the path and stride. Check each contact, pelvis movement and baked extra bones.",
+      "limit": "先确认项目使用 CAT。既有 Biped 动画须另做转换验证。|Confirm CAT ownership. Existing Biped clips require a separate conversion test.",
+      "proof": "docs",
+      "controls": [
+        "root",
+        "torso",
+        "limb",
+        "extra"
+      ],
+      "sources": [
+        "cat",
+        "max"
+      ]
+    },
+    "biped": {
+      "name": "3ds Max Biped",
+      "kind": "rig",
+      "host": "3ds Max",
+      "use": "已有 Biped / BIP 库的人形角色、脚步动作和动捕修层。|Existing Biped or BIP libraries, human footsteps and mocap layers.",
+      "start": "原 Biped、Figure 体型、动作片段和接地节奏。|Original Biped, Figure proportions, motion clips and contact timing.",
+      "steps": "先核 Figure → 选择脚步或自由关键帧方式 → 用图层修姿。|Verify Figure mode setup → pick footsteps or freeform → refine with layers.",
+      "test": "保留原动作，对比脚步、手部固定、重心轨迹和合层结果。|Keep the source clip and compare footfalls, hand pins, center of mass and merged layers.",
+      "limit": "与 CAT 分属独立系统。先核旧动作库的依赖再决定是否迁移。|CAT and Biped are independent. Verify legacy clip dependencies before migration.",
+      "proof": "docs",
+      "controls": [
+        "root",
+        "torso",
+        "limb"
+      ],
+      "sources": [
+        "biped",
+        "layers",
+        "max"
+      ]
+    },
+    "facs": {
+      "name": "FACS",
+      "kind": "code",
+      "host": "动作编码|Action coding",
+      "use": "导演、动画师和面部绑定师约定可观察的局部动作。|Shared language for directors, animators and facial riggers.",
+      "start": "中性参照、可观察动作、侧别、强度和时间段。|Neutral reference, visible change, side, intensity and time span.",
+      "steps": "从动作外观拆分 AU → 选角色能实现的目标 → 对照组合表演。|Describe action units → choose available character targets → compare combined performance.",
+      "test": "以眨眼为例，核双侧闭合与重开。把左右不对称留在审核表。|For a blink, inspect closure and reopening on each side. Record asymmetry explicitly.",
+      "limit": "AU 描述可观察动作，不能直接当作情绪标签、控制骨名称或连续驱动值。|Action units describe appearance. Emotion labels, channel names and continuous values need their own mapping.",
+      "proof": "docs",
+      "controls": [
+        "face",
+        "look"
+      ],
+      "sources": [
+        "facs",
+        "mhblink"
+      ]
+    },
+    "arkit": {
+      "name": "ARKit BlendShapes",
+      "kind": "input",
+      "host": "Apple · ARFaceAnchor",
+      "use": "设备面捕输入、实时驱动和采集回放。|Device capture, live tracking and playback.",
+      "start": "受支持设备的系数流、时间戳、中性表情与角色通道表。|Coefficient stream, timestamps, neutral capture and character channels.",
+      "steps": "采中性和单侧极值 → 校左右、偏置、增益 → 分配到形态键或骨。|Record neutral and one-sided extremes → calibrate side, bias and gain → map to shapes or bones.",
+      "test": "单眨眼、张口微笑、失跟重获。看延迟、噪声、越界和复位。|Test unilateral blinks, smile with jaw, loss and reacquisition. Inspect lag, jitter, clipping and recovery.",
+      "limit": "系数是输入。角色没有目标形状时先补目标。设备、镜像预览和角色左右分别核对。|Coefficients need authored targets. Check device side, mirrored preview and character side independently.",
+      "proof": "docs",
+      "controls": [
+        "face",
+        "look"
+      ],
+      "sources": [
+        "arkit",
+        "blink"
+      ]
+    },
+    "metahuman": {
+      "name": "MetaHuman Facial Description Standard",
+      "kind": "semantic",
+      "host": "Epic · MetaHuman",
+      "use": "约定高精度面部通道语义，交接表演数据或对齐目标角色。|Define detailed facial channels for performance interchange and target mapping.",
+      "start": "目标版本的通道名、动作描述、角色可用曲线。|Versioned channel descriptions and available character curves.",
+      "steps": "按动作外观配对 → 区分左右与组合条件 → 生成目标曲线映射。|Match visible actions → split sides and combinations → prepare a target curve map.",
+      "test": "核 eyeBlinkL 与 jawOpen。逐项查最终眼睑、下颌、牙齿和唇缝，留空缺口。|Test eyeBlinkL and jawOpen. Inspect lids, jaw, teeth and lip seam. Leave missing targets explicit.",
+      "limit": "描述标准本身不会采集、生成绑定或保证源与目标一一对应。|A channel standard supplies semantics. Capture, rig construction and source mapping are separate steps.",
+      "proof": "docs",
+      "controls": [
+        "face",
+        "look"
+      ],
+      "sources": [
+        "mh",
+        "mhblink",
+        "mhjaw"
+      ]
+    },
+    "blender": {
+      "name": "Blender",
+      "kind": "native",
+      "host": "Blender",
+      "use": "保留已有架、独立修一处控件、试柔性链或制作选控面板。|Reuse a rig, repair one control, prototype flexible chains or make a picker.",
+      "start": "可打开的工作副本、当前姿势、骨集合和可编辑通道。|Working copy, current pose, bone collections and editable channels.",
+      "steps": "先查原控制链 → 只补缺的手柄或约束 → 对照原姿与新输入。|Trace existing controls → add only missing handles or constraints → compare old and new poses.",
+      "test": "重开测试自定义外形、隐藏组、锁、驱动、内部骨段和变形。|Reopen and verify shapes, visibility, locks, drivers, segments and deformation.",
+      "limit": "脚本依赖缺失时记录未测项。复杂全身接触另选解算器，导出前另验烘焙。|Report missing dependencies. Select a solver for complex contacts and test baking before delivery.",
+      "proof": "native",
+      "controls": [
+        "root",
+        "torso",
+        "limb",
+        "space",
+        "finger",
+        "face",
+        "spline",
+        "flex",
+        "twist",
+        "look",
+        "extra",
+        "prop",
+        "picker"
+      ],
+      "sources": [
+        "pose",
+        "blspline",
+        "bbone",
+        "segment",
+        "track"
+      ]
+    },
+    "maya": {
+      "name": "Maya",
+      "kind": "native",
+      "host": "Autodesk Maya",
+      "use": "样条扭转、表面附着和定制的非标准角色。|Spline twist, surface attachments and custom creature rigs.",
+      "start": "关节链和引导曲线，或有稳定参数的带状曲面。|Joint chain and guide curve or a stable parameterized strip.",
+      "steps": "选择样条 IK 或表面附着 → 分开位置、切线和法线 → 接变形关节。|Choose spline IK or surface attachment → separate position, tangent and normal → drive joints.",
+      "test": "拉伸、弯折、扭转，查端点、法线翻向、接缝和双重变换。|Stretch, bend and twist. Inspect endpoints, normal flips, seams and double transforms.",
+      "limit": "样条、表面和扭转辅助是不同机制。双轨示例仅验证方向与采样。|Spline, attachment and twist are distinct. The two-rail example covers orientation and sampling only.",
+      "proof": "docs",
+      "controls": [
+        "spline",
+        "flex",
+        "twist",
+        "extra"
+      ],
+      "sources": [
+        "spline",
+        "ribbon"
+      ]
+    },
+    "vrm": {
+      "name": "VRM 1.0",
+      "kind": "delivery",
+      "host": "VRM",
+      "use": "可移植虚拟形象的表情、眨眼、注视和口型交付。|Portable avatar expressions, blinks, gaze and mouth shapes.",
+      "start": "人形映射、表情定义、LookAt 设置和目标播放器。|Humanoid mapping, expression definitions, LookAt settings and target player.",
+      "steps": "建立输出映射 → 明确眨眼、口型与注视覆盖关系 → 目标端回放。|Build output mappings → define blink, mouth and gaze overrides → replay in a viewer.",
+      "test": "叠加喜悦、闭眼与元音，检查优先级、左右和中性恢复。|Combine joy, blinks and vowels. Check override order, side and neutral recovery.",
+      "limit": "制作面板留在源工程。运行时的骨和表情行为需在实际播放器复核。|Keep the authoring panel in the source file. Verify runtime bones and expressions in the actual viewer.",
+      "proof": "docs",
+      "controls": [
+        "face",
+        "look",
+        "extra"
+      ],
+      "sources": [
+        "vrm"
+      ]
+    },
+    "vrchat": {
+      "name": "VRChat Avatars",
+      "kind": "delivery",
+      "host": "Unity · VRChat",
+      "use": "社交虚拟形象、游戏内口型、眼神和追踪适配。|Social avatars, live lip sync, gaze and tracking compatibility.",
+      "start": "目标平台、Avatar Descriptor、人形轴向、追踪与口型方案。|Target platform, Avatar Descriptor, humanoid axes, tracking and lip-sync plan.",
+      "steps": "核骨架与视点 → 选择表情输入 → 设定追踪、动画和参数的写入权。|Inspect skeleton and view point → choose expression source → define tracking and animation ownership.",
+      "test": "在客户端复核转头、说话、手势表情叠加与停止追踪后的恢复。|Test turns, speech, gesture expressions and tracking recovery in the client.",
+      "limit": "不要把 Blender 可选控件计入客户端能力。运行时约束与物理另验。|Separate Blender handles from client behavior. Confirm constraints and physics at runtime.",
+      "proof": "docs",
+      "controls": [
+        "root",
+        "limb",
+        "finger",
+        "face",
+        "look",
+        "extra"
+      ],
+      "sources": [
+        "vrc",
+        "vrcface"
+      ]
+    }
+  },
+  "sources": {
+    "rigify": [
+      "Rigify · Generated Rig Features",
+      "https://docs.blender.org/manual/en/4.5/addons/rigging/rigify/rig_features.html"
+    ],
+    "rigtypes": [
+      "Rigify · Limbs",
+      "https://docs.blender.org/manual/en/4.5/addons/rigging/rigify/rig_types/limbs.html"
+    ],
+    "arp": [
+      "Auto-Rig Pro · Rig properties",
+      "https://www.lucky3d.fr/auto-rig-pro/doc/rig_behaviour_doc.html"
+    ],
+    "export": [
+      "Auto-Rig Pro · Game Engine Export",
+      "https://www.lucky3d.fr/auto-rig-pro/doc/ge_export_doc.html"
+    ],
+    "mgear": [
+      "mGear · Shifter Quick Start",
+      "https://mgear4.readthedocs.io/en/master/quickStart.html"
+    ],
+    "mgeararm": [
+      "mGear · Shifter arm component",
+      "https://github.com/mgear-dev/mgear/blob/master/release/scripts/mgear/shifter_classic_components/arm_2jnt_01/__init__.py"
+    ],
+    "picker": [
+      "mGear · Anim Picker",
+      "https://mgear4.readthedocs.io/en/master/animPickerUserDocumentation.html"
+    ],
+    "pose": [
+      "Blender · Pose selection",
+      "https://docs.blender.org/manual/en/4.5/animation/armatures/posing/selecting.html"
+    ],
+    "ue": [
+      "Unreal · Solve directions",
+      "https://dev.epicgames.com/documentation/unreal-engine/control-rig-forwards-solve-and-backwards-solve-in-unreal-engine"
+    ],
+    "fbik": [
+      "Unreal · Full-Body IK",
+      "https://dev.epicgames.com/documentation/unreal-engine/control-rig-full-body-ik-in-unreal-engine"
+    ],
+    "space": [
+      "Unreal · Space switching",
+      "https://dev.epicgames.com/documentation/en-us/unreal-engine/re-parent-control-rig-controls-in-real-time-in-unreal-engine"
+    ],
+    "as": [
+      "AdvancedSkeleton · Fit Skeletons",
+      "https://www.animationstudios.com.au/help/asFitSkeletons.html"
+    ],
+    "build": [
+      "AdvancedSkeleton · Build & rebuild",
+      "https://animationstudios.com.au/help/asBuildRig.html"
+    ],
+    "asface": [
+      "AdvancedSkeleton · Face rig type",
+      "https://animationstudios.com.au/help/facePreRigType.html"
+    ],
+    "asarkit": [
+      "AdvancedSkeleton · ARKit",
+      "https://www.animationstudios.com.au/help/facePreARKit.html"
+    ],
+    "hik": [
+      "Autodesk · HumanIK",
+      "https://help.autodesk.com/cloudhelp/2025/ENU/Maya-CharacterAnimation/files/GUID-EDBDA3DB-4715-40EF-9ADF-412F78BFF98E.htm"
+    ],
+    "hikopts": [
+      "HumanIK · Retarget Specific",
+      "https://help.autodesk.com/view/MAYAUL/2026/ENU/?guid=GUID-EB2A8BB0-801E-4251-8C4C-09986049CCBB"
+    ],
+    "cat": [
+      "Autodesk · CAT",
+      "https://help.autodesk.com/view/3DSMAX/2026/ENU/?guid=GUID-EA1D6D09-A2CD-4204-8093-A7AE5EC5E333"
+    ],
+    "max": [
+      "3ds Max · Character Animation",
+      "https://help.autodesk.com/view/3DSMAX/2025/ENU/?guid=GUID-8F154028-2349-47BB-934F-C51D038CAF48"
+    ],
+    "biped": [
+      "Autodesk · Understanding Biped",
+      "https://help.autodesk.com/cloudhelp/2026/ENU/3DSMax-Character-Animation/files/GUID-C828940D-A40E-4A4C-96C5-D936DC3951E1.htm"
+    ],
+    "layers": [
+      "Biped · Using Layers",
+      "https://help.autodesk.com/cloudhelp/2023/ENU/3DSMax-Character-Animation/files/GUID-D51E697D-E12C-4E37-9E24-2CF82314351A.htm"
+    ],
+    "spline": [
+      "Maya · Spline IK solver",
+      "https://help.autodesk.com/cloudhelp/2025/ENU/Maya-CharacterAnimation/files/GUID-B4EF8784-92D1-4D83-9CA5-A692D06607B8.htm"
+    ],
+    "blspline": [
+      "Blender · Spline IK",
+      "https://docs.blender.org/manual/en/4.3/animation/constraints/tracking/spline_ik.html"
+    ],
+    "bbone": [
+      "Blender · Bendy Bones",
+      "https://docs.blender.org/manual/en/4.5/animation/armatures/bones/properties/bendy_bones.html"
+    ],
+    "segment": [
+      "Blender · PoseBone",
+      "https://docs.blender.org/api/4.5/bpy.types.PoseBone.html"
+    ],
+    "ribbon": [
+      "Maya · UV Pin",
+      "https://help.autodesk.com/view/MAYAUL/2026/ENU/?guid=GUID-AADA4417-39D1-4EE0-84DB-2DCEE2F72B1F"
+    ],
+    "track": [
+      "Blender · Damped Track",
+      "https://docs.blender.org/manual/en/latest/animation/constraints/tracking/damped_track.html"
+    ],
+    "mh": [
+      "MetaHuman · Facial Description Standard",
+      "https://dev.epicgames.com/documentation/metahuman/mh-standards-docs"
+    ],
+    "mhblink": [
+      "MetaHuman · eyeBlinkL",
+      "https://dev.epicgames.com/documentation/en-us/metahuman/mh-standards-docs/eyeBlinkL"
+    ],
+    "mhjaw": [
+      "MetaHuman · jawOpen",
+      "https://dev.epicgames.com/documentation/metahuman/mh-standards-docs/jawOpen"
+    ],
+    "facs": [
+      "Paul Ekman Group · FACS",
+      "https://www.paulekman.com/facial-action-coding-system/"
+    ],
+    "arkit": [
+      "Apple · ARFaceAnchor.blendShapes",
+      "https://developer.apple.com/documentation/arkit/arfaceanchor/blendshapes"
+    ],
+    "blink": [
+      "Apple · eyeBlinkLeft",
+      "https://developer.apple.com/documentation/arkit/arfaceanchor/blendshapelocation/eyeblinkleft"
+    ],
+    "vrm": [
+      "VRM 1.0 · Expressions",
+      "https://github.com/vrm-c/vrm-specification/blob/master/specification/VRMC_vrm-1.0/expressions.md"
+    ],
+    "vrc": [
+      "VRChat · Rig requirements",
+      "https://creators.vrchat.com/avatars/rig-requirements/"
+    ],
+    "vrcface": [
+      "VRChat · Face tracking",
+      "https://creators.vrchat.com/avatars/face-tracking/"
+    ]
+  },
+  "terms": {
+    "goals": {
+      "acting": "剧情|短片|演出|短剧|分镜|剧情表演|short film|short-film|cinematic shot|acting|story animation|双人|两人|two actors|two characters|角色演出",
+      "game": "游戏|引擎|过场|根运动|game|engine|cutscene|cinematics|runtime|unreal|unity",
+      "mocap": "动捕|动作捕捉|重定向|动作迁移|跨体型|body mocap|motion capture|retarget|bip库",
+      "avatar": "直播|虚拟形象|皮套|社交形象|数字人|avatar|vtuber|live stream|streaming|vrchat|vrm|虚拟主播|虚拟偶像|live avatar|live streaming",
+      "portrait": "对白|台词|说话|近景|特写|口型|口形|面部表演|眨眼|dialogue|viseme|blink|lip sync|close-up|lip-sync|嘴型|嘴形|对口型|dialog|expression closeup",
+      "capture": "面捕|面部捕捉|表情捕捉|面部追踪|面部跟踪|facial capture|face tracking|facial mocap|face capture|arkit|实时捕捉|表情映射|面部映射|面捕输入",
+      "prop": "持物|换手|交接|道具|握点|双手|传递|拿杯|长柄|抓握|武器|handover|hand-off|hand off|prop|two-hand|two hand|grip|weapon|双手交接|双手持物|接力|handoff|two handed|two-handed",
+      "contact": "攀爬|爬墙|撑墙|多点|多接触|全身ik|全身 ik|触达|full-body ik|full body ik|fbik|climb|contacts|手脚固定|脚底接触|多点约束|contact solve",
+      "creature": "异形|多足|四足|尾巴|长尾|长链|触手|怪物|尾链|creature|tentacle|tail|quadruped|多足步态",
+      "stylized": "柔性|卡通|衣摆|袖口|形变|发辫|发束|辫子|扭转|软组织|stylized|ribbon|bendy|twist|braid|flexible",
+      "team": "系列|团队复用|多人分工|多角色|共用控件|批量|重建绑定|多名角色|ensemble|multi-character|cast|picker",
+      "repair": "已有模型|接手|旧架|现有模型|已有绑定|已绑定|现成绑定|绑定好的|能直接用|原模型|跳变|拖不动|选不到|复位|只读|existing rig|existing model|existing character|inherited|diagnose|cannot select|pops|reset|原架|原绑定|现有绑定|旧模型|怎么选中"
+    },
+    "controls": {
+      "root": "全局|重心|根运动|global|root motion|cog|root|根节点",
+      "torso": "胸部|腰部|躯干|头颈|脊柱|胸腰|torso|spine|neck",
+      "limb": "ik/fk|fk/ik|ikfk|极向|肘膝|足滚|手脚|四肢|limb|pole|foot roll|ik|fk|逆向运动学|正向运动学|反向运动学|正运动学|逆运动学|反解|正解|脚滚|肘部|膝盖|footroll|forward kinematics|inverse kinematics",
+      "space": "空间切换|换空间|跟随空间|切换空间|space switch|parent switch|手部空间|父空间|空间跟随|跟随切换|hand space|space switching",
+      "finger": "握拳|捏取|手指|握持|指节|finger|curl|knuckle|指控|指弯曲|fingers|grasp",
+      "face": "表情|面部|眨眼|口型|口形|嘴型|嘴形|面捕|眼睑|下颌|viseme|face control|facial|blink|jaw",
+      "full": "多点接触|全身ik|全身 ik|full body ik|full-body ik|fbik",
+      "spline": "样条|尾链|spline",
+      "flex": "带状|柔性|bendy|b-bone|ribbon",
+      "twist": "扭转|细调|微调|twist|tweak|拧麻花|翻腕",
+      "look": "眼神|注视|视线|look at|look-at|gaze|眼球|眼睛|瞳孔|眼控|眼动|eyeball",
+      "extra": "附属|发束|衣摆|饰品|辫子|secondary|accessory|braid|头发|裙摆|衣物|动态骨|动骨",
+      "prop": "持物|道具|交接|换手|握点|prop|handover",
+      "picker": "选控|选择器|批选|镜像|picker|选择面板|选取|隐藏控件|选中|select controls"
+    },
+    "systems": {
+      "rigify": "rigify|rigify骨架",
+      "arp": "arp|auto rig pro|auto-rig pro|autorigpro|auto rig-pro|auto-rig-pro|autorig pro",
+      "mgear": "mgear|shifter|anim picker",
+      "ue": "control rig|ue control rig|unreal engine control rig|ue5|ue|ue4|unreal|虚幻引擎|虚幻|ue controlrig",
+      "advanced": "advancedskeleton|advanced skeleton|as rig",
+      "hik": "humanik|human ik|hik",
+      "cat": "cat|catmotion|catrig|3ds max cat",
+      "biped": "biped|bip",
+      "facs": "facs|动作单元",
+      "arkit": "arkit|arfaceanchor|ar kit",
+      "metahuman": "metahuman|mhfds",
+      "blender": "blender",
+      "maya": "maya",
+      "vrm": "vrm|vrm1.0",
+      "vrchat": "vrchat|vrc"
+    }
+  },
+  "bundle": {
+    "name": "双人短片、游戏和直播|A short, game and live avatar",
+    "prompt": "双人角色短片，双手交接道具，复用到游戏与直播面捕。|Two actors in a short film hand off a prop. Reuse it in a game and for a live avatar with face capture.",
+    "ids": [
+      "acting",
+      "prop",
+      "game",
+      "avatar",
+      "capture"
+    ],
+    "steps": [
+      [
+        "先试现有架|Check the existing rig",
+        "核对宿主版本和依赖，分开两架命名空间。分别试腕、握指、双眼和下颌。再同时操作，查串选、控制权与回零。|Check host versions and dependencies. Separate namespaces. Test wrist, grip, eyelids and jaw per rig, then together. Check ownership, cross-selection and reset."
+      ],
+      [
+        "可编辑母版|Editable master",
+        "保留原架和动作。标 A 持有、共同接触、B 持有、释放四个时刻。A 主手带道具，其他手跟握点。交接前先让 B 主手保姿脱离道具，再断旧驱动，保持道具世界姿势交给 B。复查前后帧和长柄末端。|Keep rigs and clips. Mark A holding, shared contact, B holding and release. A drives the prop. Other hands follow sockets. Match and detach B’s lead hand first, release the old driver, then attach to B in place. Check adjacent frames and the far tip."
+      ],
+      [
+        "游戏交付|Game handoff",
+        "离线交付就烘焙约定骨、根轨迹和道具，重导核交接帧。实时互动物体变化时另交握点与控制权事件，在目标引擎补偿，防止重复跟随。|For clips, bake agreed bones, root and prop, then reimport. For runtime interaction, deliver sockets and ownership events. Solve in the target engine and guard against double transforms."
+      ],
+      [
+        "直播交付|Live avatar",
+        "另交面捕映射表和参数优先级。单侧眨眼确认左右，再试张口叠微笑、手势与失跟复位。用目标客户端判断输入和设备兼容。|Deliver a separate capture map and parameter priorities. Verify blink sides, jaw plus smile, gestures and tracking recovery in the target client."
+      ],
+      [
+        "经验边界|Limits of the example",
+        "两套绑定分别做过单角色双手与临时道具试验。双人同场、实体碰撞、连续换手、游戏回读和直播仍属于项目验收。|Two rigs were tested separately with two hands and temporary props. Two actors together, solid contact, switching over time, game reimport and live use still require project tests."
+      ]
+    ]
+  },
+  "policy": "DAPS 动画与物理交接前，保留并开启原有全部动骨，逐链核对。缺插件或无法求值时保留原件，标记受阻的链与原因。|For DAPS animation or physics handoff, keep all original dynamics enabled and check each chain. Preserve the source and mark blocked chains if dependencies or evaluation are missing.",
+  "limit": "标签说明当前证据来源。目标设备、导出和完整镜头各自验收。|Badges describe the available evidence. Verify the target, export and full shot separately."
+}
+</script>
+<script>
+'use strict';
+
+const $=s=>document.getElementById(s), D=JSON.parse($('catalog').textContent);
+const books={goal:D.goals,control:D.controls,system:D.systems}, entries=Object.entries, keys=Object.keys;
+let en=false, current='goal', item='acting', pair=['rigify','arp'], timer, last={goal:'acting',control:'root',system:'rigify'};
+const tx=s=>{const [a,b]=String(s).split('|');return (en?b:'')||a};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const t=x=>esc(tx(x));
+const names={goal:'内容方向|Projects',control:'控件索引|Controls',system:'方案分工|Systems',compare:'并排对比|Compare',mix:'组合|Mix',all:'总览|Overview'};
+const kinds={rig:'绑定工具|Rig builder',engine:'引擎控制|Engine rig',solve:'解算与重定向|Solve & retarget',native:'原生工具|Native toolkit',semantic:'通道标准|Channel standard',code:'动作编码|Action coding',input:'采集输入|Capture',delivery:'交付目标|Destination'};
+const proofs={static:'只读工程结构|Saved scene',native:'原生示教|Native demo',variant:'同类架试动|Related rig',asset:'已有绑定实测|Existing rig',lab:'独立示教|Isolated demo',mixed:'原架加实验输入|Rig + experiment',docs:'原厂资料|Documentation',tool:'自带工具实测|Tool test'};
+const areas={body:'身体与四肢|Body & limbs',contact:'接触与持物|Contacts',face:'表情与视线|Expression & gaze',flex:'变形与附属|Deformation',workflow:'操作界面|Interface'};
+const diagMap={acting:'acting',game:'limb',mocap:'root',avatar:'look',portrait:'face',capture:'face',prop:'prop',contact:'full',creature:'spline',stylized:'flex',team:'picker',repair:'twist',rigify:'limb',arp:'twist',mgear:'picker',ue:'space',advanced:'acting',hik:'full',cat:'spline',biped:'root',facs:'face',arkit:'face',metahuman:'face',vrm:'look',vrchat:'look',blender:'flex',maya:'spline'};
+function diagram(kind){
+ const aqua='#92ead0',brass='#ffb269',line='#d6efef',ghost='#6b9b9e';
+ const path=(d,c=line,w=2,fill='none',attr='')=>'<path d="'+d+'" fill="'+fill+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round" '+attr+'/>';
+ const dash=(d,c=ghost)=>path(d,c,1.5,'none','stroke-dasharray="4 6"');
+ const circle=(x,y,r=4,c=aqua,f='#0e3337')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="'+c+'" stroke-width="2" fill="'+f+'"/>';
+ const pad=(x,y,w=25,h=20,c=brass,angle=0)=>'<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx="4" stroke="'+c+'" fill="'+c+'" fill-opacity=".1" stroke-width="2.3" transform="rotate('+angle+' '+x+' '+y+')"/>';
+ const txt=(x,y,label,c=line,align='middle')=>'<text x="'+x+'" y="'+y+'" font-size="11.5" font-weight="600" font-family="Consolas,monospace" letter-spacing=".4" text-anchor="'+align+'" fill="'+c+'">'+esc(label)+'</text>';
+ const el=(x,y,a,b,c=aqua)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" fill="none" stroke="'+c+'" stroke-width="2"/>';
+ const seg=(a,b,w=5,c=line)=>{let [x,y]=a,[u,v]=b,l=Math.hypot(u-x,v-y)||1,s=(v-y)*w/l,h=(u-x)*w/l,i=x*.72+u*.28,j=y*.72+v*.28;return path('M'+x+' '+y+'L'+(i-s)+' '+(j+h)+'L'+u+' '+v+'L'+(i+s)+' '+(j-h)+'Z',c,1.4,'#245259')};
+ const chain=(points,c=line,w=4)=>points.slice(1).map((p,i)=>seg(points[i],p,w,c)).join('')+points.map(p=>circle(...p,3,c)).join('');
+ const hand=(x,y,a=0)=>'<g transform="translate('+x+' '+y+') rotate('+a+')">'+path('M-17 4l-4-21q1-6 6-2l2 10-1-18q1-5 6-1l2 18 1-22q3-4 6 1v20l3-17q3-4 6 1L9-4l8-8q5-3 6 3L10 11l-3 8h-19z',aqua,2,'#224a4f')+'</g>';
+ const arrow=(d,c=brass)=>path(d,c,1.8,'none','marker-end="url(#head)"');
+ const pose=(x=168,leans=0,grip=false)=>{
+ const pelvis=[x,108],stern=[x+leans,60],head=[x+leans+3,32];
+ const a=[x+leans-31,60],b=[x+leans+31,60],r=grip?[x-70,19]:[x-52,117],l=grip?[x+75,19]:[x+65,112];
+ return chain([[x-39,175],[x-21,143],pelvis,[x+19,145],[x+39,175]])+chain([pelvis,[x+leans*.45,84],stern,head])+chain([r,[x-54,grip?50:85],a,stern,b,[x+54+leans,grip?49:89],l])+el(...head,16,19,line)+el(...pelvis,30,8,brass)+pad(x-39,175,36,12)+pad(x+39,175,36,12)+pad(...r,21,16)+pad(...l,21,16)};
+ let s='';
+ switch(kind){
+ case 'acting':
+ s=dash('M35 179H323')+path('M241 107h71v6h-71zM251 114v64M303 114v64',ghost,2)+chain([[111,173],[136,142],[152,104],[189,136],[205,173]])+chain([[152,104],[161,82],[180,58],[203,32]])+el(203,32,16,19,line)+chain([[124,117],[125,80],[158,55],[202,64],[231,84],[260,105]])+el(152,104,29,7,brass)+el(180,58,37,10)+pad(111,173,35,12)+pad(205,173,35,12)+pad(260,104,32,15)+circle(124,117,11)+dash('M197 29L82 29',aqua)+circle(75,29,7,aqua)+txt(75,17,'LOOK',aqua)+txt(274,90,'IK',brass)+txt(100,139,'FK',aqua)+txt(94,103,'COG',brass);
+ break;
+ case 'root':case 'full':case 'torso':
+ s=dash('M42 182H311')+(kind==='full'?path('M75 13H273',ghost,3):'')+pose(172,kind==='torso'?19:0,kind==='full')+el(172,181,75,10,kind==='root'?brass:ghost);
+ if(kind==='root')s+=dash('M171 107L171 181')+txt(65,101,'COG',brass)+path('M83 99L143 108',ghost,1)+txt(279,177,'ROOT',brass)+arrow('M218 125H270');
+ else if(kind==='torso')s+=el(191,60,45,10)+arrow('M239 72Q279 60 237 48')+txt(285,62,'CHEST',brass)+txt(100,117,'HIPS',aqua)+arrow('M140 94Q109 101 139 114');
+ else s+=txt(171,19,'PIN',brass)+arrow('M230 109L230 80')+txt(268,94,'SOLVE',brass)+txt(81,160,'PIN',brass);
+ break;
+ case 'limb':case 'finger':
+ if(kind==='limb')s=dash('M63 99L290 99M153 79L153 21')+chain([[60,97],[153,47],[272,98]])+chain([[60,97],[164,104],[248,146]],ghost)+pad(272,98,44,30)+pad(153,24,15,15,brass,45)+el(60,97,17,17)+el(153,47,13,13)+arrow('M249 143Q281 137 278 118')+txt(117,26,'POLE',brass)+txt(296,76,'IK',brass)+txt(215,161,'FK',aqua)+txt(68,135,'PIVOT',aqua);
+ else s=hand(71,119,-14)+chain([[101,88],[178,57],[236,78],[265,123]])+dash('M101 88L178 57L237 33L285 18')+el(178,57,12,12)+el(236,78,11,11)+pad(265,123)+arrow('M285 29Q320 89 284 120')+txt(195,136,'CURL',brass)+txt(173,160,'1   /   2   /   3',aqua);
+ break;
+ case 'space':case 'prop':
+ s=hand(87,132,-20)+hand(264,132,20)+path('M65 80h229v15H65z',line,2,'#2c575b')+pad(94,88,34,34)+pad(255,88,34,34,aqua)+circle(174,88,8)+dash('M94 70 Q174 18 255 70')+arrow('M111 61Q176 9 240 59')+txt(174,24,kind==='prop'?'HANDOVER':'SWITCH',brass)+txt(81,174,kind==='prop'?'LEAD':'WORLD',brass)+txt(269,174,kind==='prop'?'FOLLOW':'LOCAL',aqua)+txt(173,112,'PROP',line);
+ break;
+ case 'face':case 'look':
+ s=path('M133 29Q98 60 123 124Q135 154 172 174Q209 154 221 124Q246 60 211 29Q171 6 133 29Z',ghost,2)+dash('M172 13V179')+path('M126 70Q145 57 160 68M184 68Q202 57 218 70',aqua,2.5)+path('M125 85Q143 72 160 86Q141 98 125 85ZM184 86Q201 72 219 85Q201 98 184 86Z')+circle(146,85,5,brass)+circle(206,85,5,brass)+path('M171 95l-7 15 10 3M147 129Q172 135 197 129Q172 154 147 129Z',line,2);
+ if(kind==='look')s+=dash('M146 85L285 43M206 85L285 43',brass)+pad(285,43,28,25)+circle(285,43)+txt(285,21,'TARGET',brass)+el(172,168,43,9)+txt(81,152,'HEAD',aqua);
+ else s+=pad(201,68,39,17)+path('M219 69H258V48',brass,1)+txt(257,38,'BROW.L',brass)+circle(147,129,4)+circle(197,129,4)+path('M142 129H71V115',aqua,1)+txt(71,106,'LIP.R',aqua)+txt(258,151,'JAW',brass)+arrow('M221 123l10 31');
+ break;
+ case 'spline':case 'flex':case 'extra':
+ if(kind==='spline')s=path('M47 154C88 9 136 37 174 98S273 178 302 39',aqua,2)+chain([[47,154],[65,102],[89,66],[118,56],[149,70],[174,98],[203,132],[236,144],[265,127],[285,95],[302,39]])+dash('M47 154L88 20L136 37M210 165L273 178L302 39')+pad(88,21)+pad(273,177)+circle(47,154,9,brass)+circle(302,39,9,brass)+txt(161,30,'SPLINE',aqua);
+ else if(kind==='flex')s=path('M58 148C120 -6 187 185 300 25L308 66C220 218 127 49 63 174Z',aqua,2,'#24575a')+path('M60 161C129 14 200 203 304 46',brass,2.4)+[0,1,2,3,4,5].map((j)=>{const x=99+j*32;return path('M'+x+' '+[99,87,93,105,111,97][j]+'l7 31',line,1.4)}).join('')+pad(60,161)+pad(304,46)+txt(144,47,'BEND',brass)+txt(234,169,'RIBBON',aqua);
+ else s=el(117,57,32,40,line)+path('M84 53C68 107 118 133 159 104Q203 82 238 140T310 168',ghost,9)+chain([[140,38],[167,50],[187,87],[230,106],[268,151],[300,153]])+circle(140,38,12,brass)+circle(230,106,11,brass)+circle(300,153,10,brass)+txt(185,22,'ROOT',brass)+txt(302,130,'TIP',aqua);
+ break;
+ case 'twist':
+ s=chain([[58,110],[168,100],[287,90]])+dash('M59 110L288 90')+[0,1,2,3,4].map(i=>'<g transform="rotate('+(-4-i*9)+' '+(76+i*49)+' '+(108-i*4)+')">'+el(76+i*49,108-i*4,10,34,i==4?brass:aqua)+'</g>').join('')+arrow('M237 45Q282 29 307 78')+txt(287,29,'ROLL',brass)+txt(134,164,'TWIST  /  TWEAK',aqua);
+ break;
+ default:
+ s=pose(135)+pad(263,92,76,135,ghost)+[0,1,2,3].map((y)=>pad(263,49+y*28,49,17,y===1?brass:ghost)).join('')+dash('M200 117L237 76',brass)+txt(263,180,'PICKER',aqua);
+ }
+ return '<div class="diagram" aria-hidden="true"><svg viewBox="0 0 350 200" fill="none"><defs><marker id="head" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="'+brass+'"/></marker></defs>'+s+'</svg></div>';
+}
+
+function link(kind,id,text,cl=''){
+ return '<a href="#'+kind+'/'+id+'" class="'+cl+'">'+text+'</a>';
+}
+const chips=(kind,ids,extra=false)=>'<div class="tagrow">'+ids.map(id=>link(kind,id,t(books[kind][id].name),'chip'+(extra?' optional':''))).join('')+'</div>';
+const badge=kind=>'<span class="badge '+kind+'">'+t(kinds[kind])+'</span>';
+const proof=key=>'<span class="proof '+key+'">'+t(proofs[key])+'</span>';
+const num=(mode,key)=>String(keys(books[mode]).indexOf(key)+1).padStart(2,'0');
+function panel(title,body,tag='',cl=''){
+ return '<section class="panel '+cl+'"><div class="sectionhd"><h2>'+t(title)+'</h2>'+tag+'</div>'+body+'</section>';
+}
+const details=rows=>'<dl>'+rows.map(([label,body])=>'<div><dt>'+t(label)+'</dt><dd>'+body+'</dd></div>').join('')+'</dl>';
+const sources=list=>'<div class="sources">'+list.map(id=>'<a href="'+esc(D.sources[id][1])+'" rel="noopener noreferrer" target="_blank">'+esc(D.sources[id][0])+' ↗</a>').join('')+'</div>';
+function hero(title,lead,sub,art,alias=''){
+ return '<section class="hero"><div class="herotxt"><div class="kicker"><i></i>'+sub+'</div><h1>'+t(title)+'</h1>'+(alias?'<div class="alias">'+t(alias)+'</div>':'')+'<p>'+t(lead)+'</p></div>'+diagram(art)+'</section>';
+}
+function grid(a,b){return '<div class="split gap"><div class="stack">'+a+'</div><div class="stack">'+b+'</div></div>'}
+function list(ids){return '<div>'+ids.map(({system,why,proof:tested})=>{
+ let s=D.systems[system];
+ return link('system',system,'<div class="row"><strong>'+t(s.name)+'</strong><span class="arr">↗</span></div><div class="small">'+badge(s.kind)+t(s.host)+proof(tested||s.proof)+'</div><p>'+t(why||s.use)+'</p>','option')
+}).join('')+'</div>'}
+const compareLink=(a,b)=>link('compare',a+'/'+b,t('并排看 ↗|Compare ↗'));
+const goalsFor=(type,id)=>keys(D.goals).filter(g=>type==='system'?D.goals[g].choices.some(c=>c.system===id):[...D.goals[g].controls,...D.goals[g].extra].includes(id));
+function showGoal(id){
+ let g=D.goals[id], candidates=g.choices;
+ return hero(g.name,g.brief,t('内容方向|Project')+' &nbsp; '+num('goal',id)+' / 12',diagMap[id])+
+ grid(panel('先选控件|Control set','<span class="sub">'+t('核心 · 点开查看输入与验收|Core · open to inspect inputs and tests')+'</span>'+chips('control',g.controls)+'<span class="sub">'+t('按镜头或目标端选配|Add when needed')+'</span>'+chips('control',g.extra,true),link('mix',id,t('组合路线 ↗|Combine ↗')))+
+ panel('操作顺序|Workflow','<p class="lead">'+t(g.start)+'</p><ol class="path">'+tx(g.flow).split(' → ').map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><p class="small rule">'+t(D.policy)+'</p>',g.controls.includes('limb')?link('control','limb',t('试 IK/FK ↗|Try IK/FK ↗')):''),
+ panel('怎么选方案|Choose a route','<div class="lead">'+t('按需要选用。|Choose as needed. ')+t(D.limit)+'</div>'+list(candidates),compareLink(candidates[0].system,candidates[1].system))+
+ panel('交付与验收|Deliver & verify',details([['交给下一环|Handoff',t(g.done)],['重复这一遍|Repeat this test',t(g.check)]]),'','obs'));
+}
+// Two rigid links in one plane. Units are millimetres, angles are in degrees.
+const mm=x=>Math.abs(x)<.005?'0':x.toFixed(2);
+const rad=Math.PI/180, unit=a=>[Math.cos(rad*a),Math.sin(rad*a)];
+const aLen=260,bLen=220;
+function forward(shoulder,bend){
+ const base=unit(shoulder),tip=unit(shoulder+bend);
+ const elbow=base.map(x=>aLen*x);
+ return {elbow,wrist:elbow.map((x,i)=>x+bLen*tip[i])}
+}
+function inverse(x,y,side,last){
+ const d=Math.hypot(x,y),r=Math.min(aLen+bLen,Math.max(aLen-bLen,d));
+ const aim=d>1e-7?Math.atan2(y,x):last*rad;
+ const z=(r*r-aLen*aLen-bLen*bLen)/(2*aLen*bLen);
+ const flex=side*Math.acos(Math.min(1,Math.max(-1,z)));
+ const first=aim-Math.atan2(bLen*Math.sin(flex),aLen+bLen*Math.cos(flex));
+ return {shoulder:Math.atan2(Math.sin(first),Math.cos(first))/rad,bend:flex/rad}
+}
+function armStart(){return {mode:'fk',shoulder:-44,bend:92,side:1,x:0,y:0}}
+let arm=armStart();
+function resolveArm(a){
+ if(a.mode==='ik')Object.assign(a,inverse(a.x,a.y,a.side,a.shoulder));
+ else{
+  if(Math.abs(Math.sin(a.bend*rad))>1e-6)a.side=a.bend>0?1:-1;
+  [a.x,a.y]=forward(a.shoulder,a.bend).wrist
+ }
+ const pose=forward(a.shoulder,a.bend);
+ const alt=inverse(a.x,a.y,-a.side,a.shoulder);
+ const other=forward(alt.shoulder,alt.bend).elbow;
+ const gap=Math.hypot(a.x-pose.wrist[0],a.y-pose.wrist[1]);
+ const spread=Math.hypot(other[0]-pose.elbow[0],other[1]-pose.elbow[1]);
+ return {...pose,other,gap,spread}
+}
+function armPanel(){
+ const fk=arm.mode==='fk';
+ const labels=fk?['肩角|Shoulder','肘部相对角|Relative elbow']:['目标 X|Target X','目标 Y|Target Y'];
+ const fields=fk?['shoulder','bend']:['x','y'];
+ const sliders=fields.map((k,i)=>'<label for="arm-'+k+'"><span>'+t(labels[i])+'</span><output id="read-'+k+'"></output></label><input type="range" id="arm-'+k+'" data-field="'+k+'" min="'+(fk?-180:-550)+'" max="'+(fk?180:550)+'" step="any" value="'+arm[k]+'">').join('');
+ const mode=(id,label)=>'<button type="button" class="btn'+(id===arm.mode?' main':'')+'" data-mode="'+id+'" aria-pressed="'+(id===arm.mode)+'">'+t(label)+'</button>';
+ return panel('试一试 · 同一个手腕，两种肘位|Try it · one wrist, two elbows',
+ '<div class="armwork"><div id="armdraw"></div><div><div class="tagrow">'+mode('fk','FK 逐节转|FK · Rotate')+mode('ik','IK 定目标|IK · Target')+'<button class="btn" id="armreset">'+t('复位|Reset')+'</button></div>'+
+ '<p class="small">'+t('先转肩和肘，再切 IK。切换自动匹配当前输出，虚线显示另一侧肘位。|Rotate the arm, then switch to IK. The switch matches the solved pose. Dashes show the other elbow.')+'</p>'+
+ sliders+'<div class="tagrow"><button type="button" class="btn" id="fliparm">'+t('换弯曲方向|Flip bend')+'</button><button type="button" class="btn" id="fararm">'+t('试超程|Try beyond reach')+'</button></div><div id="armread" aria-live="polite"></div></div></div>'+
+ '<p class="small">'+t('二维定长示意，肩固定，两段为 260 和 220 mm。仅示范位置与弯曲方向，实际绑定还需核腕部朝向、关节限位、扭转与父空间。|Planar model with a fixed shoulder and 260 / 220 mm links. Check wrist rotation, limits, twist and parent space on the actual rig.')+'</p>','','gap armlab')
+}
+function drawArm(){
+ const {elbow,wrist,other,gap,spread}=resolveArm(arm),x=arm.x,y=arm.y;
+ const p=([a,b])=>(180+a*.266).toFixed(3)+','+(160-b*.266).toFixed(3);
+ const mark=(xy,r,color)=>'<g transform="translate('+p(xy)+')"><circle r="'+r+'" stroke="'+color+'" fill="white" stroke-width="3"/></g>';
+ const tip=[x,y], hint=gap>.01?'目标超出可达区域。切回 FK 会保留实际腕位。|Outside reach. Returning to FK keeps the solved wrist.':spread<5?'肘位接近共线，先保留稳定的弯曲方向。|Nearly collinear. Preserve the last stable bend.':'换弯曲方向后再看手腕和肘部。|Flip the bend and compare the wrist and elbow.';
+ const legend=t('肩　　肘　　腕　　目标|Shoulder  ·  Elbow  ·  Wrist  ·  Target');
+ $('armdraw').innerHTML='<svg viewBox="0 0 360 322" role="img" aria-label="'+legend+'"><circle cx="180" cy="160" r="127.68" fill="#e3f3ec" stroke="#92baaf" stroke-dasharray="4 4"/><circle cx="180" cy="160" r="10.64" fill="#fff" stroke="#92baaf"/><path d="M13 160H347M180 8V312" stroke="#b6d4cc" stroke-width=".8"/>'+
+ '<polyline points="180,160 '+p(other)+' '+p(wrist)+'" stroke="#739a90" stroke-dasharray="5 5" stroke-width="2.5" fill="none"/>'+
+ '<polyline points="180,160 '+p(elbow)+' '+p(wrist)+'" stroke="#104d4c" stroke-width="7" stroke-linejoin="round" fill="none"/>'+
+ '<polyline points="'+p(wrist)+' '+p(tip)+'" stroke="#b95421" stroke-width="2.5" stroke-dasharray="4 3" fill="none"/>'+
+ mark([0,0],6,'#133738')+mark(elbow,7,'#008575')+mark(wrist,6,'#00695e')+
+ '<g transform="translate('+p(tip)+')"><rect x="-10" y="-10" width="20" height="20" rx="2" fill="none" stroke="#b44810" stroke-width="2.6"/></g></svg>'+
+ '<div class="small armkey">'+t('● 肩　◉ 肘　○ 腕　|● Shoulder　◉ Elbow　○ Wrist　')+'<b>'+t('□ 目标|□ Target')+'</b></div>';
+ for(const slider of document.querySelectorAll('[data-field]')){
+  const k=slider.dataset.field;
+  $('read-'+k).textContent=mm(arm[k])+(arm.mode==='fk'?'°':' mm')
+ }
+ $('armread').innerHTML='<p><strong>'+t('腕到目标|Wrist gap')+' '+mm(gap)+' mm</strong>　'+t('两肘位相距|Elbow separation')+' '+mm(spread)+' mm</p><p class="small">'+t(hint)+'</p>';
+}
+function wireArm(){
+ const update=id=>{render();if(id)$(id).focus({preventScroll:true})};
+ for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{arm.mode=b.dataset.mode;update(arm.mode==='fk'?'arm-shoulder':'arm-x')};
+ for(const slider of document.querySelectorAll('[data-field]'))slider.oninput=()=>{arm[slider.dataset.field]=+slider.value;drawArm()};
+ $('armreset').onclick=()=>{arm=armStart();update('armreset')};
+ $('fliparm').onclick=()=>{arm.side*=-1;arm.mode='ik';update('fliparm')};
+ $('fararm').onclick=()=>{arm.mode='ik';arm.x=532;arm.y=0;update('fararm')};
+ drawArm();
+}
+function showControl(id){
+ let c=D.controls[id], syss=keys(D.systems).filter(k=>D.systems[k].controls.includes(id)), g=goalsFor('control',id);
+ return hero(c.name,c.use,t(areas[c.area])+' &nbsp; '+num('control',id)+' / 14',id,c.alias)+(id==='limb'?armPanel():'')+grid(
+ panel('怎么用|How to operate',details([['试动顺序|Inputs',t(c.action)],['核对输出|Verify',t(c.test)]]))+
+ panel('容易误判|Watch for','<p>'+t(c.danger)+'</p>','','warn'),
+ panel('实测观察|Observed result','<p>'+t(c.example)+'</p>',proof(c.proof),'obs')+
+ panel('适用方向|Used in',chips('goal',g))+
+ panel('相关方案|Related systems',chips('system',syss,true),syss.length>1?compareLink(syss[0],syss[1]):''))+
+ panel('原厂资料|Primary references',sources(c.sources),'','gap');
+}
+const cautions={
+ static:'离线核对 Maya 2027 随附的 8 份工程。5 份能从 IK 和 FK 输入追到关节输出。另 3 份有求解器，未见同类手柄声明。未启动 Maya 或测实际响应。|Eight Maya 2027 sample files inspected offline. Five link IK and FK inputs to joint outputs. Three contain a solver without those handle declarations. No host session or response test.',
+ docs:'按原厂资料整理。目标软件、设备或客户端仍需在项目里验证。|Based on primary documentation. Validate the target host, device or client on the project.',
+ variant:'已试动相近的现有 Blender 绑定，生成器来源与插件按钮、导出兼容性需另验。|A related Blender rig was exercised. Verify provenance, vendor UI and export independently.',
+ native:'已在本机 Blender 做局部原生示教。实际角色、完整制作流程和外部交付需另验。|A local Blender example covers selected operations. Verify the actual character and downstream pipeline separately.'
+};
+function savedScenes(s){
+ if(!s.asciiSamples)return '';
+ return '<div class="overview">'+table('逐份比对保存的连线|Compare saved connections',
+ ['样例与份数|Files','每份控制集|Control sets per file','IK / FK 输入|IK / FK inputs','回写关节 / 分轴通道|Joints / channels'],
+ s.asciiSamples.map(r=>[t(r.label)+' × '+r.files,r.controlSets,r.ik+' / '+r.fk,r.joints+' / '+r.channels]))+
+ '<p class="small">'+t('按每份工程计数。看最后一行，马的资源声明了控制集，但没有找到同类手柄输入。0 表示未匹配到这条直接连线。能否拖动、固定或重定向仍需分别验证。|Counts are per file. The equine resource declares a control set without matching handle inputs. Zero means this path was absent from the inspected text. Manipulation, pin behavior and retargeting need separate tests.')+'</p></div>';
+}
+function showSystem(id){
+ let s=D.systems[id], routes=goalsFor('system',id);
+ let alt={cat:'biped',biped:'cat',arkit:'metahuman',facs:'arkit',metahuman:'facs',ue:'hik',hik:'ue',mgear:'advanced',advanced:'mgear',arp:'rigify',rigify:'arp',maya:'blender',blender:'maya',vrm:'vrchat',vrchat:'vrm'}[id];
+ return hero(s.name,s.use,t(kinds[s.kind])+' &nbsp; / &nbsp; '+t(s.host),diagMap[id])+
+ grid(panel('从哪里开始|Getting started',details([['准备|Inputs',t(s.start)],['操作|Method',t(s.steps)],['验收|Verify',t(s.test)]]))+
+ panel('使用边界|Limits','<p>'+t(s.limit)+'</p>','','warn'),
+ panel('适用方向|Projects',chips('goal',routes),compareLink(id,alt))+
+ panel('相关控件|Related controls',chips('control',s.controls,true))+
+ panel('验证范围|Evidence scope','<p>'+t(cautions[s.proof])+'</p>',proof(s.proof),'obs'))+
+ savedScenes(s)+
+ panel('原厂资料|Primary references',sources(s.sources),'','gap');
+}
+function selectChoices(selected,exclude){
+ return entries(D.systems).map(([k,s])=>'<option value="'+k+'"'+(k===selected?' selected':'')+(k===exclude?' disabled':'')+'>'+t(s.name)+'</option>').join('');
+}
+function compare(a,b){
+ const arr=[a,b], ss=arr.map(x=>D.systems[x]);
+ const row=(name,fn)=>'<div class="mxrow"><div>'+t(name)+'</div>'+ss.map((s,i)=>'<div>'+fn(s,arr[i],i)+'</div>').join('')+'</div>';
+ const presets=[['rigify','arp'],['mgear','advanced'],['hik','ue'],['cat','biped'],['arkit','metahuman'],['facs','arkit'],['vrm','vrchat']];
+ let msg=ss[0].kind===ss[1].kind?'同一类职责，先按宿主、现有资产和交付目标选择。|Similar role. Compare hosts, existing assets and delivery needs.':'承担不同职责。先看各自接收什么、交回什么，再决定能否串联。|Different roles. Compare inputs and outputs before combining them.';
+ return '<h1>'+t('方案怎么选|Compare two systems')+'</h1><div class="presets">'+presets.map(([u,v])=>link('compare',u+'/'+v,esc(({mgear:'mGear / AS',hik:'HumanIK / UE',rigify:'Rigify / ARP',cat:'CAT / Biped',arkit:'ARKit / MetaHuman',facs:'FACS / ARKit',vrm:'VRM / VRChat'})[u]),'btn'+(arr.includes(u)&&arr.includes(v)?' active':''))).join('')+'</div><p class="small">'+t(msg)+'</p><div class="matrix">'+row('选择两项|Choose two',(s,id,i)=>'<select aria-label="'+t(i?'方案 B|System B':'方案 A|System A')+'" id="pick'+i+'">'+selectChoices(id,arr[1-i])+'</select>')+
+ row('分工|Role',s=>'<strong>'+t(s.name)+'</strong><br>'+badge(s.kind)+'<br>'+t(s.host))+row('适合做什么|Use',s=>t(s.use))+row('需要什么|Inputs',s=>t(s.start))+
+ row('怎么接|Method',s=>t(s.steps))+row('怎么验|Verify',s=>t(s.test))+row('注意|Limits',s=>t(s.limit))+
+ row('对应路线|Projects',(s,id)=>chips('goal',goalsFor('system',id)))+row('相关控件|Controls',s=>chips('control',s.controls,true))+
+ row('验证范围|Evidence',s=>proof(s.proof)+'<br>'+t(cautions[s.proof]))+row('查原文|Sources',s=>sources(s.sources))+
+ row('继续看|Explore',(s,id)=>link('system',id,t(s.name)+' ↗'))+'</div>';
+}
+function table(name,labels,rows){
+ return '<section><h2>'+t(name)+'</h2><table><thead><tr>'+labels.map(l=>'<th>'+t(l)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((r,i)=>'<td data-label="'+t(labels[i])+'">'+r+'</td>').join('')+'</tr>').join('')+'</tbody></table></section>';
+}
+function overview(){
+ const refs=(kind,ids)=>ids.map(id=>link(kind,id,t(books[kind][id].name))).join(' ');
+ return '<h1>'+t('角色控件路线总览|Character control routes')+'</h1><p class="small">'+t('从内容找控件，再按工作环境选方案。每条路线可以单独打开、复制或打印。|Start with the project. Choose controls and systems by host. Open, copy or print a route.')+'</p>'+
+ table('01　内容方向|01　Projects',['内容|Project','核心控件|Core controls','可选方案或接口|Tools or interfaces','交付|Handoff'],entries(D.goals).map(([k,g])=>[link('goal',k,t(g.name)),refs('control',g.controls),refs('system',g.choices.map(c=>c.system)),t(g.done)]))+
+ table('02　控件体系|02　Controls',['类别|Family','用途|Purpose','验收|Test','实测范围|Evidence'],entries(D.controls).map(([k,c])=>[link('control',k,t(c.name))+'<br>'+t(c.alias),t(c.use),t(c.test),proof(c.proof)+' '+t(c.example)]))+
+ table('03　工业方案与接口|03　Tools and interfaces',['名称|Name','适合方向|Best fit','使用边界|Limit','证据与来源|Evidence'],entries(D.systems).map(([k,s])=>[link('system',k,t(s.name))+'<br>'+badge(s.kind),t(s.use),t(s.limit),proof(s.proof)+' '+sources(s.sources)]));
+}
+
+const groups={
+ goal:[['创作与交付|Create & deliver','acting game mocap avatar'],['表演与交互|Performance','portrait capture prop contact'],['特殊需求|Special cases','creature stylized team repair']],
+ control:[['身体与操作|Body & posing','root torso limb space'],['局部表演|Performance','finger face'],['解算与变形|Solve & deform','full spline flex twist'],['视线、附属与工具|Gaze, extras & tools','look extra prop picker']],
+ system:[['制作与解算|Build & solve','rigify arp mgear ue advanced hik cat biped'],['面部与数据|Facial data','facs arkit metahuman'],['原生与交付|Native & delivery','blender maya vrm vrchat']]
+};
+function showMenu(){
+ const entries=groups[current];
+ $('sidebar').hidden=!entries;
+ if(!entries)return;
+ $('menu').innerHTML=entries.map(([label,order])=>'<div class="category">'+t(label)+'</div>'+order.split(' ').map(id=>'<a href="#'+current+'/'+id+'" '+(id===item?'aria-current="page"':'')+'><span class="num">'+num(current,id)+'</span><span>'+t(books[current][id].name)+'</span>'+(id===item?'<span class="arr">›</span>':'')+'</a>').join('')).join('');
+ $('quick').innerHTML=entries.map(([label,order])=>'<optgroup label="'+t(label)+'">'+order.split(' ').map(id=>'<option value="'+id+'"'+(id===item?' selected':'')+'>'+t(books[current][id].name)+'</option>').join('')+'</optgroup>').join('');
+ $('quick').setAttribute('aria-label',tx(names[current]));
+}
+// Count Latin acronyms as words. Chinese project briefs need substring matches.
+const normal=x=>x.normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ');
+function has(text,needle){
+ if(!needle)return false;
+ let at=text.indexOf(needle);
+ while(at!==-1){
+  const left=/^[a-z0-9]/.test(needle)&&/[a-z0-9]/.test(text.charAt(at-1));
+  const right=/[a-z0-9]$/.test(needle)&&/[a-z0-9]/.test(text.charAt(at+needle.length));
+  if(!left&&!right)return true;
+  at=text.indexOf(needle,at+1);
+ }
+ return false
+}
+function search(raw) {
+ const q=normal(raw), hits=[], matched={goal:[],control:[],system:[]};
+ for (const [kind,book] of entries(books)){
+  for(const [id,v] of entries(book)){
+   const words=D.terms[kind+'s'][id].split('|').map(normal);
+   if(words.some(key=>has(q,key)))matched[kind].push(id)
+  }
+ }
+ for(const [kind,book] of entries(books)){
+  for(const [id,v] of entries(book)){
+   const exactSystem=matched.system.some(k=>D.terms.systems[k].split('|').map(normal).includes(q));
+   if(exactSystem&&kind==='system'&&!matched.system.includes(id))continue;
+   const words=D.terms[kind+'s'][id].split('|').map(normal);
+   const head=normal([id,v.name,v.alias||''].join(' '));
+   const body=normal([...Object.values(v).filter(x=>typeof x==='string'),...(v.choices||[]).map(x=>D.systems[x.system].name+' '+x.why)].join(' '));
+   let score=has(head,q)||words.includes(q)?0:matched[kind].includes(id)?1:has(body,q)?2:9;
+   if(kind==='goal'&&v.choices.some(c=>matched.system.includes(c.system)))score=Math.min(score,3);
+   if(kind==='goal'&&!matched.goal.length&&!exactSystem&&v.controls.some(c=>matched.control.includes(c)))score=Math.min(score,4);
+   if(score<9)hits.push({kind,id,v,score})
+  }
+ }
+ return {hits:hits.sort((a,b)=>a.score-b.score),suggested:matched.goal}
+}
+let combined=D.bundle.ids.slice();
+function mixPath(ids){return '#mix/'+ids.join('+')}
+function showMix(){
+ const ids=combined, goals=ids.map(id=>D.goals[id]);
+ const defaults=D.bundle.ids.every(id=>ids.includes(id))&&ids.length===D.bundle.ids.length;
+ const core=[...new Set(goals.flatMap(g=>g.controls))];
+ const plus=[...new Set(goals.flatMap(g=>g.extra))].filter(c=>!core.includes(c));
+ const choices=entries(D.goals).map(([id,g])=>{
+  const chosen=ids.includes(id), next=chosen?ids.filter(k=>k!==id):ids.concat(id);
+  return '<button type="button" data-goal="'+id+'" class="chip" aria-pressed="'+chosen+'" '+(next.length?'':'disabled')+'><b aria-hidden="true">'+(chosen?'✓':'+')+'</b>'+t(g.name)+'</button>'
+ }).join('');
+ const header='<h1>'+t('组合交付路线|Combine deliverables')+'</h1><p class="small">'+t('选择同一个项目要做的内容。共用一套输入，分开列出每个交付端的检查。|Select outcomes for one project. Share the controls and test each handoff separately.')+'</p>';
+ const presets='<div class="mixpre"><span>'+t('示例|Example')+'</span>'+link('mix',D.bundle.ids.join('+'),t(D.bundle.name))+'<span>·</span>'+link('mix','acting',t('只留短片|Short only'))+'</div>';
+ const pick=panel('内容方向|Projects','<div class="tagrow">'+choices+'</div>'+presets,'<span class="small" role="status">'+goals.length+' / '+keys(D.goals).length+'</span>','mixer');
+ const setup=panel('共用控件|Shared controls','<span class="sub">'+t('合并所有已选方向的核心控件|Core controls across selected projects')+'</span>'+chips('control',core)+(plus.length?'<span class="sub">'+t('选配|Optional')+'</span>'+chips('control',plus,true):'')+'<p class="small rule">'+t(D.policy)+'</p>');
+ const example=defaults?panel(D.bundle.name,'<p class="lead">'+t(D.bundle.prompt)+'</p>'+details(D.bundle.steps.map(([l,d])=>[l,t(d)])),'','obs'):
+ panel('开始前|Before you start',details([['保留现有架|Keep the rig',t('先试一个共用动作。记下可写控件、依赖和要保持的世界姿势，再决定是否换架。|Try a shared action. Record editable controls, dependencies and poses to preserve before changing rigs.')],['避免重复驱动|Prevent conflicts',t('同一通道一次指定一个主控。列清动作、实时输入和客户端覆盖的优先级及复位方式。|Give each channel one owner at a time. Record precedence and reset behavior for clips, live inputs and client overrides.')],['现有证据|Available evidence',t(D.limit)]]),'','obs');
+ const outputs=ids.map(id=>{
+  const g=D.goals[id];
+  return panel(g.name,details([['先确认|Confirm',t(g.start)],['候选方案|Consider',chips('system',g.choices.map(c=>c.system))],['交付|Deliver',t(g.done)],['验收|Check',t(g.check)]]),link('goal',id,t('完整路线 ↗|Details ↗')))
+ }).join('');
+ return header+pick+grid(setup+example,outputs)
+}
+function readRoute(){
+ const [page,id,alt]=location.hash.slice(1).split('/');
+ if(page==='all'){current=page;item=null}
+ else if(page==='mix'){
+  const ids=[...new Set((id||'').split('+').filter(k=>keys(D.goals).includes(k)))];
+  combined=ids.length?ids:D.bundle.ids.slice();current=page;item=null;
+ }
+ else if(page==='compare'){current=page;item=null;if(keys(D.systems).includes(id)&&keys(D.systems).includes(alt)&&id!==alt)pair=[id,alt]}
+ else if(keys(books).includes(page)&&keys(books[page]).includes(id)){current=page;item=id;last[page]=id}
+ else if(page!=='content'){current='goal';item='acting';last.goal=item}
+}
+function render() {
+ readRoute();
+ const title=tx('角色控件路线图|Control routes');
+ document.documentElement.lang=en?'en':'zh-CN';
+ $('lang').textContent=en?'中文':'EN';
+ $('lang').setAttribute('aria-label',en?'切换中文':'Switch to English');
+ $('title').textContent=title;
+ $('skip').textContent=tx('跳到正文|Skip to content');
+ for(let [id,label] of [['print','打印|Print'],['copy','复制|Copy']]){
+   $(id).querySelector('span').textContent=tx(label);
+   $(id).setAttribute('aria-label',tx(label));$(id).title=tx(label);
+ }
+ $('foot').textContent=tx('离线阅读 · 图为操作示意。数值来自局部试验，各方案的目标端能力须单独验证。|Offline guide · Diagrams are schematic. Reported values are local observations. Verify each destination separately.');
+ $('find').placeholder=tx('搜索路线、控件、方案|Search all routes');
+ $('find').setAttribute('aria-label',$('find').placeholder);
+ $('nav').innerHTML=entries(names).map(([k,n])=>'<a href="#'+k+(books[k]?'/'+last[k]:k==='compare'?'/'+pair.join('/'):k==='mix'?'/'+combined.join('+'):'')+'" '+(current===k?'aria-current="page"':'')+'>'+t(n)+(books[k]?'<small>'+keys(books[k]).length+'</small>':'')+'</a>').join('')+'<span class="note">'+t('按内容选，再看工具与验收|Start with the shot or deliverable')+'</span>';
+ $('content').className=current==='compare'||current==='mix'?'compare':current==='all'?'overview':'';
+ showMenu();
+ const v=$('find').value.trim().toLowerCase();
+ if(v&&groups[current]){
+   const {hits,suggested}=search(v);
+   const results=hits.map(({kind,id,v:obj})=>link(kind,id,'<small>'+t(names[kind])+'</small><h3>'+t(obj.name)+' ↗</h3><p class="small">'+t(obj.brief||obj.use)+'</p>','panel'));
+   const plan=suggested.length>=2?link('mix',suggested.join('+'),t('合并方向 ↗|Combine ↗')+'　'+suggested.map(id=>t(D.goals[id].name)).join(' · '),'mixsuggest'):'';
+   $('content').innerHTML='<div class="sectionhd"><h2>'+t('搜索结果|Search results')+' · '+results.length+'</h2><button class="btn" id="clear">'+t('清空|Clear')+'</button></div>'+plan+'<div id="searchlist">'+results.join('')+'</div>'+(results.length?'':'<p>'+t('试试 IK、手指、ARKit 或手部空间。|Try IK, fingers, ARKit or hand space.')+'</p>');
+   $('clear').onclick=()=>{$('find').value='';render();$('find').focus()};
+   return;
+ }
+ let f={goal:showGoal,control:showControl,system:showSystem,compare:()=>compare(...pair),all:overview,mix:showMix}[current];
+ $('content').innerHTML=f(item);
+  if(current==='control'&&item==='limb')wireArm();
+  if(current==='mix')document.querySelectorAll('[data-goal]').forEach(btn=>{
+   btn.onclick=()=>{
+    const id=btn.dataset.goal;
+    const next=combined.includes(id)?combined.filter(k=>k!==id):combined.concat(id);
+    if(next.length)location.hash=mixPath(next);
+   }
+  });
+ document.title=(item?tx(books[current][item].name):tx(names[current]))+' · DAPS '+title;
+ if(current==='compare'){
+   [0,1].forEach(i=>$('pick'+i).onchange=e=>{let next=pair.slice();next[i]=e.target.value;location.hash='compare/'+next.join('/')});
+ }
+}
+function toast(text){clearTimeout(timer);$('toast').textContent=tx(text);timer=setTimeout(()=>{$('toast').textContent=''},2400)}
+$('lang').onclick=()=>{en=!en;render()};
+$('print').onclick=()=>window.print();
+$('copy').onclick=async()=>{
+ let text='DAPS · '+$('title').textContent+'\n'+$('content').innerText;
+ if(current==='compare')text='DAPS · '+pair.map(id=>tx(D.systems[id].name)).join(' × ')+'\n'+Array.from($('content').querySelectorAll('.mxrow')).slice(1).map(r=>Array.from(r.children).map(x=>x.innerText.trim().replace(/\n+/g,' ')).join('  /  ')).join('\n');
+  if(current==='mix'){
+   const clean=$('content').cloneNode(true);
+   clean.querySelectorAll('button[aria-pressed="false"],.mixpre').forEach(node=>node.remove());
+   document.body.appendChild(clean);text='DAPS · '+clean.innerText;clean.remove();
+  }
+  const refs=Array.from($('content').querySelectorAll('a[href^="https:"]')).map(a=>a.href);
+ if(refs.length)text+='\n\n'+[...new Set(refs)].join('\n');
+ try{await navigator.clipboard.writeText(text)}
+ catch(e){
+   let box=document.createElement('textarea');box.value=text;box.setAttribute('readonly','');box.style.position='fixed';box.style.opacity='0';document.body.appendChild(box);box.select();
+   let ok=false;try{ok=document.execCommand('copy')}catch(e){}box.remove();
+   if(!ok){let range=document.createRange();range.selectNodeContents($('content'));let s=window.getSelection();s.removeAllRanges();s.addRange(range);toast('已选中，请手动复制|Selected. Copy manually.');return}
+ }
+ toast('已复制当前内容|Copied the current view');
+};
+$('quick').onchange=e=>{let old=location.hash;$('find').value='';location.hash=current+'/'+e.target.value;if(old===location.hash)render()};
+$('find').oninput=render;
+$('find').onkeydown=e=>{if(e.key==='Escape'){$('find').value='';render()}};
+function go(){if(location.hash==='#content')return;$('find').value='';render();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{
+ let a=e.target.closest('a[href^="#"]');
+ if(a&&a.getAttribute('href')==='#content'){e.preventDefault();$('content').focus();return}
+ if(a&&a.getAttribute('href')===location.hash){e.preventDefault();go()}
+});
+window.addEventListener('hashchange',go);
+render();
+</script>
+</body></html>

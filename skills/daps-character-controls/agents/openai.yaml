@@ -1,0 +1,4 @@
+interface:
+  display_name: "Character Controls · 角色控件"
+  short_description: "按内容选绑定方案，制作与复测 IK/FK、持物、表情、柔性控件及选择器"
+  default_prompt: "用 $daps-character-controls 按内容、现有绑定和交付环境选择控件方案，列出验收动作。 / Choose suitable controls and tests for this shot and target host."

@@ -1,4 +1,4 @@
 interface:
   display_name: "3D Animation · 三维动作"
-  short_description: "制作关键帧、迁移动作并复查接触 · Animate and check contacts"
-  default_prompt: "用 $daps-animation 在绑定副本上做可编辑的动作，检查 IK、过渡、足底和回读，区分创作与动作迁移。 / Animate a rig copy, then check IK, transitions, foot contacts and reimport."
+  short_description: "编排迈步与腕指表演，分段复核接地 · Check foot plants and gestures"
+  default_prompt: "用 $daps-animation 制作迈步与挥手动作，分段核对鞋底和指节。进入项目必须动骨全开，严禁只用部分或擅改、简化原配置。未经用户明确允许，严禁考虑或使用顶点动画。 / Keep all original dynamics active from entry. No subsets or unauthorized changes. Never propose or use vertex animation without explicit user permission."

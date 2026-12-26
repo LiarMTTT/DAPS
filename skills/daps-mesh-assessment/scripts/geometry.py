@@ -119,6 +119,8 @@ def inspect_mesh(obj, regions=None):
             evaluated = dict(vertices=len(ev_xyz), edges=len(evaluated_mesh.edges),
                              faces=len(evaluated_mesh.polygons), triangles=len(ev_tri),
                              area=_safe_float(ev_area.sum()))
+            if not len(ev_tri) or not np.isfinite(ev_xyz).all() or not evaluated['area']:
+                warnings.append('evaluated_surface_empty_or_invalid')
     except Exception as exc:
         warnings.append('evaluated_mesh_unavailable: ' + str(exc))
     finally:
@@ -247,10 +249,11 @@ def inspect_mesh(obj, regions=None):
     flow_ids = set(map(int, np.flatnonzero([
         bool(neighbors[i]) and (degree[i] >= 6 and degree[i] >= 1.6*np.median(degree[list(neighbors[i])]))
         for i in range(n)])))
-    if pole_ids:
-        for i,part in enumerate(_components(pole_ids, neighbors)):
+    if pole_ids or flow_ids:
+        for i,part in enumerate(_components(pole_ids | flow_ids, neighbors)):
             add_region('high_valence_' + str(i+1), 'hotspot', part,
-                       ['high_valence_review'] + (['edge_flow_discontinuity'] if part & flow_ids else []),
+                       (['high_valence_review'] if part & pole_ids else []) +
+                       (['edge_flow_discontinuity'] if part & flow_ids else []),
                        maximum_valence=int(max(degree[list(part)])))
 
     hotspot_count = len(output_regions)
@@ -261,15 +264,15 @@ def inspect_mesh(obj, regions=None):
         if ('vertices' in spec) == ('group' in spec):
             raise ValueError('Region needs exactly one of vertices or group')
         if 'vertices' in spec:
-            ids = set(spec['vertices'])
-            if any(type(v) is not int or v < 0 or v >= n for v in ids):
+            if any(type(v) is not int or v < 0 or v >= n for v in spec['vertices']):
                 raise ValueError('Invalid region vertex index')
+            ids = set(spec['vertices'])
             add_region(spec['name'], 'future_action', ids)
         else:
             weights = _group_weights(obj, spec['group'], n)
             if weights is None:
                 raise ValueError('Unknown vertex group: ' + str(spec['group']))
-            add_region(spec['name'], 'future_action', np.flatnonzero(weights > 1e-6),
+            add_region(spec['name'], 'future_action', np.flatnonzero(weights > 0),
                        group=spec['group'])
 
     key_report = []

@@ -76,7 +76,7 @@ P08 确认拓扑后，把同版工程、原面映射、材质层和保护区交�
 
 P11 先从[骨骼与蒙皮](../daps-rigging/SKILL.md)取得同版骨架、关节轴与顶点归属。分开记录动画控制骨和导出变形骨。逐关节检查对侧、腰部和鞋底，再用同动作对照上臂与衣层。遇到结构阻碍回到 P04 或 P07，形态修正另走 P12。缺少专项时仍按上述范围用原生工具复测。
 
-P11 需要控制器时，先确定[动画、UE 或 VRC 预设](../daps-rigging/references/presets.md)，三套都带四肢 IK。P13 按用途分别用[主动作与迁移](../daps-animation/SKILL.md)和[物理调试](../daps-physics-tuning/SKILL.md)。关闭物理后仍出现的变形问题先查主动作和蒙皮，保留同一时刻的对照，再检查输出。
+P11 需要控制器时，先确定[动画、UE 或 VRC 预设](../daps-rigging/references/presets.md)，三套都带四肢 IK。P13 按用途分别用[主动作与迁移](../daps-animation/SKILL.md)和[物理调试](../daps-physics-tuning/SKILL.md)。进入动画或物理项目必须动骨全开，不得只用部分或擅改原配置。对照主控、蒙皮和解算输出，保留同一时刻的对照，再检查输出。
 
 ## 执行边界
 

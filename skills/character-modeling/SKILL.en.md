@@ -74,7 +74,7 @@ After P08, send the matching file, face correspondence, material layers and lock
 
 At P11 obtain the matching [rig, joint axes and vertex membership](../daps-rigging/SKILL.en.md). Distinguish animation controls from export bones. Check the opposite side, waist and soles joint by joint, then compare arms and garments in one action. Return structural issues to P04 or P07, correctives to P12. If a specialist is missing, repeat the required tests with native tools.
 
-Choose [animation, UE or VRC presets](../daps-rigging/references/presets.md) for controllers. All three include limb IK. At P13 separate [main action and retargeting](../daps-animation/SKILL.en.md) from [Physics Tuning](../daps-physics-tuning/SKILL.en.md). If failure persists with secondary layers disabled, inspect action and skinning first. Keep matched frames before checking export.
+Choose [animation, UE or VRC presets](../daps-rigging/references/presets.md) for controllers. All three include limb IK. At P13 separate [main action and retargeting](../daps-animation/SKILL.en.md) from [Physics Tuning](../daps-physics-tuning/SKILL.en.md). Keep every original dynamic chain active from entry. Preserve its configuration and compare controls, skinning and solver output. Keep matched frames before checking export.
 
 ## Execution boundaries
 

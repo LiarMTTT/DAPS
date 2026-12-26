@@ -16,7 +16,7 @@ TASKS = {
     "binding":"先关掉叠加驱动，单独验证权重、关节轴、形态键和蒙版，定位后再考虑动网格。",
     "local":"保留两侧接口和已认可的外形。用 daps-topology-optimization 规划局部试样，变形区手工重布并复测。",
     "part":"保留其余部件与外形参考，由 daps-general-modeling 在副本重建该部件，核对接合处。",
-    "retopo":"保留合格表面作为贴合和烘焙参考，另起低密网。先验一处最难变形的区域，再决定是否扩大。",
+    "retopo":"按委托范围在高模表面重铺底模并保留细节。全身先统筹主环和密度，连续皮面的留片焊接共边，重排两侧过渡带，复测全身与动作。局部返修锁定外界并接回原接口。",
     "rebuild":"暂停原网格的修补，保留可用素材。由创作者决定是否重启。重启时先核对设定与可复用的素材，再用低密灰模验证轮廓和最难的动作。",
     "pause":"保留当前工程与证据。不再重复生成，先缩小交付范围或重新核算可承受的投入。",
     "split":"按下面的部件建议分别处理。只复查改动处和与它相接的区域。",
@@ -60,7 +60,7 @@ def decide(metrics,brief):
     """Never grants permission to edit. Measurements alone only prioritize inspection."""
     need(isinstance(brief,dict),"需要 JSON 工单")
     fields={"input_sha256","purpose","target","motions","motion_targets","regions","scope","exclude",
-            "checks","preserve","hours","hour_limit","triangle_budget"}
+            "checks","preserve","hours","hour_limit","triangle_budget","motion_areas","topology_scope"}
     need(not set(brief)-fields, "工单字段无法识别 "+str(sorted(set(brief)-fields)))
     need(brief.get('input_sha256')==metrics['input_sha256'],"工单与工程版本不一致")
     purpose=brief.get("purpose","unknown")
@@ -75,6 +75,13 @@ def decide(metrics,brief):
          and all(targets and strings(targets) and set(targets)<=names for targets in motion_targets.values()),
          "动作范围必须指向已登记的动作和所选对象")
     scope=brief.get("scope","selection")
+    topo=brief.get("topology_scope")
+    need(topo in (None,"local","full"),"topology_scope 只接受 local 或 full")
+    areas=brief.get("motion_areas",{})
+    need(isinstance(areas,dict) and set(areas)<=set(motions) and all(
+        isinstance(mapping,dict) and mapping and set(mapping)<=set(motion_targets.get(m,names))
+        and all(strings(v) and v for v in mapping.values()) for m,mapping in areas.items()),
+        "motion_areas 按动作、对象、必查部位列表填写")
     excluded=brief.get("exclude",{})
     need(scope in ("selection","asset") and isinstance(excluded,dict)
          and all(nonempty(s) for s in excluded.values()),"资产范围和排除理由无效")
@@ -123,7 +130,15 @@ def decide(metrics,brief):
         broad={c["result"] for c in critical}
         results={c["result"] for c in samples}
         assigned=[m for m in motions if name in motion_targets.get(m,names)]
-        missing=[m for m in assigned if not any(c["test"]==m and c["result"]!="unknown" for c in samples)]
+        missing=[]
+        for m in assigned:
+            observed=[c for c in samples if c["test"]==m and c["result"]!="unknown"]
+            required=areas.get(m,{}).get(name,[])
+            if required:
+                missing.extend(m+" / "+area for area in required
+                               if not any(c["area"]==area for c in observed))
+            elif not any(c["extent"]=="object" for c in observed):
+                missing.append(m)
         # Contradictory verdicts for the same whole-object test and
         # localized failures cannot support a final keep/rebuild verdict.
         positive={c["test"] for c in critical if c["result"]=="ok"}
@@ -147,9 +162,15 @@ def decide(metrics,brief):
             reasons.append("工单观察　"+c["area"]+" / "+c["test"]+" · "+RESULTS[c["result"]]+"。"+c["note"])
         if conflict:
             action="inspect"
+        elif "flow" in results and "shape" in results and "shape" not in broad:
+            action="inspect"
+            reasons.append("先定位造型问题，明确需修正的高模区域，再评估其余布线。")
         elif "shape" in broad:
             action="part"
-        elif "flow" in broad:
+        elif "flow" in broad and topo=="local":
+            action="inspect"
+            reasons.append("问题超出局部委托，说明接口冲突和影响范围，不自行扩面。")
+        elif "flow" in broad or ("flow" in results and topo=="full"):
             action="retopo"
         elif "shape" in results:
             action="part"
@@ -165,6 +186,11 @@ def decide(metrics,brief):
             action="keep"
         else:
             action="pilot" if concerns else "inspect"
+        if action=="retopo" and (missing or "unknown" in results):
+            reasons.append("保留重铺范围，动作证据有缺口，先核实再判断。")
+            action="inspect"
+        if topo=="full" and action=="pilot":
+            action="inspect"
         if action=="keep":
             reasons.append("该对象的用途复核已有明确可用记录，密度与三角占比只作复查提示。")
         if not reasons:
@@ -183,7 +209,7 @@ def decide(metrics,brief):
     if comparable:
         notes.append("只计算从当前版本到同一交付目标的剩余人时，已消耗的时间和 token 不参与。")
     next_action=next(iter(actions)) if len(actions)==1 else "split"
-    if scope=="asset" and systemic:
+    if scope=="asset" and systemic and "inspect" not in actions:
         if all_shape:
             next_action="rebuild"
             notes.append("本次资产范围内每个对象的主要造型均被实测判为不适用，单纯改走线无法纠正。")
@@ -192,13 +218,16 @@ def decide(metrics,brief):
             notes.append("问题覆盖全件，且从头做的工时上限仍低于修补和保形重铺的下限。")
         elif all(p["whole_flow"] and not p["whole_shape"] for p in components):
             next_action="retopo"
-            notes.append("问题覆盖主要变形结构，保留外形作参考，先比较一块重铺试样。")
-        if comparable and not all_shape and next_action!="rebuild":
+            notes.append("问题覆盖主要变形结构，按委托范围统筹主环、分区与动作。")
+        if comparable and not all_shape and next_action!="rebuild" and topo!="full":
             notes.append("缺少重做一定更省时的证据。先用最难的变形区校准估时，勿扩大试修。")
+    if topo:
+        notes.append("全身重铺。逐处登记原问题、相邻带、留片接口与动作，局部试样只代表该处。" if topo=="full"
+                     else "局部返修。保护选区外和邻层，核实接回边界。")
     if next_action=="keep" and budget_state=="above":
-        next_action="pilot"
+        next_action="inspect" if topo=="full" else "pilot"
     if next_action=="rebuild" and unresolved:
-        next_action="pilot"
+        next_action="inspect" if topo=="full" else "pilot"
         notes.append("仍有动作未核对或原因未查明，先复核决定去留的关键区域。")
     if limit is not None and comparable and min(x[0] for x in money.values())>limit and actions-{"inspect","pilot","keep"}:
         next_action="pause"
@@ -217,7 +246,8 @@ def decide(metrics,brief):
     return dict(action=next_action,label=ROUTES[next_action],scope=scope,purpose=purpose,
         target=target,components=components,reasons=pending+notes,estimates=estimates,
         hour_limit=limit,triangle_budget=budget,triangles=total,budget_state=budget_state,
-        preserve=preserve,next=TASKS[next_action],signoff=None)
+        preserve=preserve,next=("逐区复核原问题、相邻过渡带、全身接口和必测动作。保留未核实项，不能以局部结果代表全身。"
+                                if topo=="full" and next_action=="inspect" else TASKS[next_action]),signoff=None)
 
 def report_text(metrics,brief,result):
     def plain(x):
@@ -265,6 +295,20 @@ def report_text(metrics,brief,result):
         lines+=["- "+plain(reason) for reason in c["reasons"]]+[""]
         if result['action']=="split":
             lines+=[c["next"],""]
+        if row.get("flow"):
+            flow=row["flow"]
+            lines+=["**控制网分区**　"+("保存姿态" if flow["saved_shape"] else "基形")+
+                    f"。四边面角偏差超过 {flow['angle_deviation']:g}°、邻面面积比达到 {flow['area_ratio']:g} 时列为复核样本。","",
+                    "| 位置 | 面 | 偏斜面 / 四边面 | 长短边比 P95 | 邻面面积比 P95 | 面积跳变 / 邻对 | 偏斜面号举例 |",
+                    "|---|---:|---:|---:|---:|---:|---|"]
+            def ratio(v):
+                return "未测" if v is None else f"{v:.2f}"
+            for zone in flow["regions"]:
+                s=zone["stats"]
+                ids="、".join(map(str,s["locations"]["skew_faces"][:4])) or "无"
+                lines.append(f"| {plain(zone['name'])} | {s['faces']} | {s['angle_faces']} / {s['quads']} | "+
+                             f"{ratio(s['edge_p95'])} | {ratio(s['jump_p95'])} | {s['jumps']} / {s['pairs']} | {ids} |")
+            lines+=["","分区可重叠，勿累加。分区统计不验证接缝或动作。需与原问题、相邻带和重铺后的同口径结果对照。",""]
         if row["regions"]:
             lines+=["| 最先复查的区域 | 影响点 | 区内折算三角 | 接触的原生三角面 / 所有接触面 | 相对其余表面的密度 | 提示 | 原面号举例 |",
                     "|---|---:|---:|---:|---:|---|---|"]

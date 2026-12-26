@@ -51,9 +51,10 @@ def book(root, owner, lang='zh'):
         ensure(local,'空的本地配套 '+key)
         detail['files']=[]
         for name,link in local:
-            ensure(re.fullmatch(r'[\w-]+\.(md|py|mjs)',name) and
-                   link==(name if name.endswith('.md') else '../scripts/'+name), '配套路径不符 '+name)
-            detail['files'].append(('references/' if name.endswith('.md') else 'scripts/')+name)
+            reference = name.endswith(('.md', '.json'))
+            ensure(re.fullmatch(r'[\w-]+\.(md|json|py|mjs)', name) and
+                   link == (name if reference else '../scripts/'+name), '配套路径不符 '+name)
+            detail['files'].append(('references/' if reference else 'scripts/')+name)
         refs = re.findall(r'\[(P\d{2}-[KDT]-(?:(?:GEN|PRO)-)?\d{2})\]\(([^)]+)\)',lines[6]) if len(lines)==7 else []
         ensure((owner=='daps-live2d') == (stages==['2D']) == (not refs), '研究记录与二维工序混用 '+key)
         detail['records']=[ref for ref,_ in refs]

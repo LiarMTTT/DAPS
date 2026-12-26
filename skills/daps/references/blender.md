@@ -41,7 +41,10 @@ python -B scripts/bus.py handback check01/report.json --source deliver01/model.b
 ```
 
 - `scope` 可按部位给出只读建议，例如 `python -B scripts/bus.py scope --item 柜门 --motion rigid --impact blocking`。它不连接 Blender，不分派任务，不代替驾驶员选择。已有明确工序可直接看 `plan`。
-- `plan assess` 仅在需要判断已有模型去留时转给模型评估专项。用 `topology-plan` 和 `topology-trial` 规划、试做走线调整，用 `key-compare` 进行显式锚点对照。均针对保存过的独立版本。这些操作不发起现场请求。交回时仍须核实模型版本。形态键比较同时传原件与候选，报告差异与未测范围。
+- `plan assess` 转给[网格体评估](../../daps-mesh-assessment/SKILL.md)，可独立判断结构、用途或修复成本。只读评估时不改网、不转制作。只检查拓扑用 `plan topology-check`。规划命令不发起现场请求。
+- 全身重拓扑前后用 `plan assess --stage P08`。在原件和重开候选上分别运行 [assess.py](../../daps-mesh-assessment/scripts/assess.py)，沿用同一对象范围与 `--flow-spec regions.json`，保持内层和形态设置一致。把两份评估与对应的 flow、joint 报告交给 [review.py](../../daps-mesh-assessment/scripts/review.py)，用 `--scope full` 复查原问题、邻区、接口、关节动作及保护依赖。局部用 `--scope local`，不扩大编辑范围。缺少动作或 UV、形态键、权重、绑定证据的项目单列未测。
+- 角色重拓扑用 `plan topology-plan`，默认[在高模表面重铺全身底模](../../daps-topology-optimization/references/rebuild.md)。按[全身布线](../../daps-topology-optimization/references/body-flow.md)先看臀部、会阴、胸腋与周边。连续皮面的保留片和重铺片要焊接共点共边，跨接口衔接流向、间距和密度。保留设计开口、分件和独立内层。按动作需要给关节增线。明确局部时用 `--topology-scope local` 只动指定范围，锁定边界和邻层，`topology-trial` 只验局部试片。
+- `plan topology-check` 只读检查。按[分区与接口](../../daps-topology-optimization/references/flow-check.md)用 [flow_check.py](../../daps-topology-optimization/scripts/flow_check.py) 核对静态连接。按[关节弯曲](../../daps-topology-optimization/references/joint-check.md)用 [joint_check.py](../../daps-topology-optimization/scripts/joint_check.py) 同姿态复查棱角。重开原件与候选，分别查控制网、细分轮廓、细节和动作，禁止只凭减面或折面总数验收。换网后重建 UV、形态键和权重对应，用 `key-compare` 对照显式锚点，说明未测范围。
 - `plan pose-compare` 交给 `daps-topology-optimization` 的 `references/pose.md`。输入两份只换局部对角线的试绑工程，先核对版本、点面映射、UV、权重与骨架，再逐帧比较。`handback` 同时传入 `--source 对照.blend --candidate 试改.blend`。以 `return_drift` 提示回零偏差，`needs_visual_review` 仍需看近景、相邻折线、穿插与同版导出。静态工具的保护条件保持不变。
 - `plan rig` 与 `plan rig-check` 调度 `daps-rigging`。准备骨架空间中的关节位置和局部轴参考、父链、顶点归属、动作范围与需要固定的点。先检查原件与候选的静止网格，再逐关节、逐帧试动。`handback` 核对原件和候选的摘要，重算受影响区域与回零结果。`needs_correction` 指向需要修正的证据，`needs_visual_review` 仍须检查外观、衣层和目标端。旧三件套不包含该专项。
 - `plan rig-presets` 调度 `daps-rigging` 的 `references/presets.md`。选择动画、UE 或 VRC。四条链均带可拖动手脚目标与肘膝方向。可编辑工程与游戏端的骨架、标记和动作文件分开检查。
