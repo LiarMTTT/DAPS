@@ -7,7 +7,7 @@ metadata:
 
 # DAPS · 数字艺术生产管线
 
-**简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
+**简体中文** · [English](SKILL.en.md) · [使用许可](LICENSE.md)　For requests in English, follow the English edition.
 
 **美术资产制作规则**　禁止偷懒、跳过观察和复查或用脚本构造网格。只用 DAPS 和用户已安装、核实可靠的 Skill、插件、扩展。禁用临时 Python、控制台、MCP 代跑、分阶段生成器或几何基本体拼装脚本冒充建模。允许只读测量检查和 DAPS 对已有资产的指定操作。工具不可用时说明缺口并停在可回退版本。记录实际工具与版本、操作部位和同角度前后对照。单有计划、文件名、面数或退出码不能证明执行或美术达标。
 

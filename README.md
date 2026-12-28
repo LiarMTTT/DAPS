@@ -12,6 +12,8 @@
 
 **个人使用免费，含[个人商用](#使用范围)。** [扫码赞助](#赞助) · [爱发电](https://ifdian.net/a/MTTTsir)
 
+**[NO CLAUDE TRAINING](LICENSE.md)**　禁止将 DAPS 用于训练或改进 Claude。用户仍可用 Claude Code 完成自己的项目。
+
 ## 插件安装
 
 安装会给所选客户端的用户级全局规则文件加入一段可读、可移除的 [DAPS 美术制作规则](skills/daps/scripts/art_rules.py)。**禁止偷懒、跳过原图对照或用脚本构造网格。制作美术资产只用 DAPS 和用户已安装且核实可靠的 Skill、插件、扩展。** 只读测量与检测可以使用脚本。素体拟合一次只选头部或身体，另一侧只读。异常直接回到最近可用版本。
@@ -33,6 +35,8 @@ cd DAPS
 | [Claude Code](https://code.claude.com/docs/en/memory) | `python -I -B scripts/install.py claude` | `~/.claude/CLAUDE.md` |
 | [Google Antigravity（AGY）](https://antigravity.google/docs/rules/) | `python -I -B scripts/install.py agy` | `~/.gemini/AGENTS.md` |
 | [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/context/agent-instructions/README.md) | `python -I -B scripts/install-dsh.py "<项目根目录>"` | `~/.dsh/AGENTS.md` |
+
+使用 Claude Code 前，请核对[数据使用政策](https://code.claude.com/docs/en/data-usage)。个人账号请在[隐私设置](https://claude.ai/settings/data-privacy-controls)中关闭用于改进模型的数据共享。使用组织账号时，请确认组织未授权将 DAPS 内容用于训练。安装器不会替你更改这些设置。
 
 DSH 将所选版本的全部 Skill 安装在指定项目的 `.dsh/skills/`，遇到同名副本会停止。其他客户端安装为插件。安装后开新会话调用 DAPS，核对客户端读到的版本与规则。安装器只管理 DAPS 标记区块，重复写入规则不会叠加，标记损坏会停下。文件检查只说明规则已写入，客户端是否加载、模型是否执行需分别验证。
 
@@ -256,7 +260,11 @@ python -I -B -X utf8 scripts/release.py
 
 **个人使用 DAPS 的全部内容都免费，包括商用。** 你可以接委托、出售自己制作的模型，或把角色用在自己发行的游戏里，无需另购 DAPS 授权。
 
-团队、工作室和企业使用 DAPS 进行商业生产，需另行授权。这些说明适用于 DAPS 自有内容。独立许可的组件、第三方工具和素材遵循各自条款，详见[随附组件与外部资料](THIRD_PARTY_NOTICES.md)。
+团队、工作室和企业使用 DAPS 进行商业生产，需另行授权。
+
+**禁止用 DAPS 自有内容为 Anthropic 训练或改进模型，包括 Claude 和 Claude Code 所用的模型。** 这也包括为此抓取内容、制作训练集、蒸馏或评测模型。你仍可用 Claude Code 处理自己的项目。请勿将含有 DAPS 内容的会话、日志或反馈提供给 Anthropic 用于模型改进。
+
+详见 [DAPS 使用许可](LICENSE.md)。手动安装包内的同一份许可位于 `daps/LICENSE.md`。独立许可的组件、第三方工具和素材遵循[各自条款](THIRD_PARTY_NOTICES.md)。
 
 ## 赞助
 

@@ -42,6 +42,9 @@ def tree():
         if name.endswith('.json'):
             json.loads(text)
         paths[name] = b
+    license_text = (ROOT/'LICENSE.md').read_bytes()
+    require(license_text.strip() and paths.get('daps/LICENSE.md') == license_text,
+            'include an exact copy of LICENSE.md in the daps Skill')
     return paths
 
 

@@ -12,6 +12,8 @@
 
 **Free for individuals, including commercial use.** [Licensing](#licensing) · [WeChat / Alipay](#support) · [Afdian](https://ifdian.net/a/MTTTsir)
 
+**[NO CLAUDE TRAINING](LICENSE.md#no-claude-training)**　Do not use DAPS to train or improve Claude. You may still use Claude Code for your own projects.
+
 ## Installation
 
 Installation adds a removable, plain-text [DAPS art rule](skills/daps/scripts/art_rules.py) to the selected client's user-level instructions. **Never skip reference comparisons or script mesh construction. Use only DAPS or reliable Skills, plugins and extensions already installed and verified for the user.** Read-only measurement scripts are allowed. Fit the head or body in a single pass, protect the other part and roll back failed candidates.
@@ -33,6 +35,8 @@ cd DAPS
 | [Claude Code](https://code.claude.com/docs/en/memory) | `python -I -B scripts/install.py claude` | `~/.claude/CLAUDE.md` |
 | [Google Antigravity (AGY)](https://antigravity.google/docs/rules/) | `python -I -B scripts/install.py agy` | `~/.gemini/AGENTS.md` |
 | [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/context/agent-instructions/README.md) | `python -I -B scripts/install-dsh.py "<project root>"` | `~/.dsh/AGENTS.md` |
+
+Before using Claude Code, check its [data usage policy](https://code.claude.com/docs/en/data-usage). On a personal account, turn off data sharing for model improvement in [privacy settings](https://claude.ai/settings/data-privacy-controls). On a managed account, check that your organization has not opted to share DAPS material for training. The installer leaves these settings unchanged.
 
 DSH places all Skills from the selected version in the project's `.dsh/skills/` and stops on existing copies. Other clients use plugins. Start a new session to check the loaded version and rules. The installer manages one marked block, updates it in place and refuses damaged markers. A file check cannot establish whether a host loaded the rules or a model followed them.
 
@@ -258,7 +262,11 @@ The current source tree should list 14 specialists and report `verified` for lib
 
 **DAPS is free for individuals, including commercial use.** You can take paid commissions, sell models you create and use your work in a game you publish yourself. You don’t need to buy a separate DAPS license for any of these uses.
 
-Teams, studios and companies need a separate license for commercial production. These terms cover DAPS’s own content. Independently licensed components, third-party tools and assets keep their own terms. See [third-party notices](THIRD_PARTY_NOTICES.md#third-party-notices).
+Teams, studios and companies need a separate license for commercial production.
+
+**Do not use original DAPS material to train or improve models for Anthropic, including Claude and the models behind Claude Code.** This includes scraping content, building datasets, distilling models or evaluating them for that purpose. You may still use Claude Code for your own projects. Do not submit transcripts, logs or feedback containing DAPS material to Anthropic for model improvement.
+
+See the [DAPS License](LICENSE.md#terms-of-use). The Skill ZIP includes the same text at `daps/LICENSE.md`. Independently licensed components, third-party tools and assets keep [their own terms](THIRD_PARTY_NOTICES.md#third-party-notices).
 
 ## Support
 

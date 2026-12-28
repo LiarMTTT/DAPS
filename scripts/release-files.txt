@@ -321,6 +321,7 @@ daps-uv-texture/scripts/paint_set.py
 daps-uv-texture/scripts/texture_job.py
 daps-uv-texture/scripts/uv_materials.py
 daps-uv-texture/scripts/uv_workflow.py
+daps/LICENSE.md
 daps/SKILL.en.md
 daps/SKILL.md
 daps/agents/openai.yaml

@@ -7,7 +7,7 @@ metadata:
 
 # DAPS · 数字艺术生产管线
 
-[简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
+[简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md) · [License](LICENSE.md#terms-of-use)
 
 **Art production.** Use only DAPS and reliable Skills, plugins or extensions already installed and verified for this user. Never skip observation, script mesh construction or delegate a mesh script to a console, MCP or staged generator. Read-only checks and documented DAPS operations on existing assets are allowed. If the tool is missing, stop at the last safe revision. Record the actual tool, version, part and matched before/after views. A plan, polygon count or successful exit does not establish execution or visual quality.
 
