@@ -1,8 +1,8 @@
 ---
 name: daps
-description: DAPS · 数字艺术生产管线。按中英文名称调用角色设定集、角色建模、通用建模、网格体评估、素体拟合、角色控件、物理调试等专项。主力开发 3D，Live2D 是独立分支。负责知识检索、工程续接和交付复核。 Route requests by English or Chinese Skill name. Coordinate 3D production, character controls, an independent Live2D branch and local project reviews.
+description: DAPS · 数字艺术生产管线。按中英文名称调用角色设定集、角色建模、通用建模、网格体评估、素体拟合、角色控件、物理调试等专项。主力开发 3D，Live2D 是独立分支。负责知识检索、工程续接和交付复核。 Route requests by English or Chinese Skill name. Coordinate 3D production, character controls, an independent Live2D branch and local project reviews. 支持按工序和阶段选择 PCME。
 metadata:
-  version: "1.1.0"
+  version: "1.3.0"
 ---
 
 # DAPS · 数字艺术生产管线
@@ -20,6 +20,16 @@ metadata:
 支持中英文名称调用，例如 `$daps 角色建模` 和 `$daps Character Modeling`。从 `scripts/bus.py list` 读取名称，`scripts/bus.py route "角色建模"` 定位入口，按用户任务读取和调用对应 Skill。点名只指定分工，不扩大写入或上传权限。当前主力开发 3D，Live2D 是独立分支，目前效果不佳。
 
 DAPS（Digital Art Production Pipelines）负责选择工序、调用专项和接续项目。先确认这次要做的角色、部件或动作，再按需要读取对应方法。
+
+## 三维宿主优先级
+
+工作区已接入 PCME 时，在支持的几何工序优先使用 [PCME 原生总线](references/pcme.md)。先用 `list` 查本机 SDK 与专项范围，再用 `plan` 确认本次能读、能选还是能提交副本。查在线状态用 `pcme status`。没有活动工程、人工已接管或版本过期时先停写，不能自动换 Blender 执行。原始解算、复杂控件和 Live2D 沿用各自环境。
+
+PCME 1.3.0 通过[材质、镜头与特效](references/pcme.md#材质镜头与特效)处理 `ta`。只在 P10 试改，P06、P09 和 `ta-check` 只读。交回时重放首帧，另验同机位成图、连续帧和目标端。
+
+PCME 1.2.0 起可通过[绑定与动画](references/pcme.md#绑定与动画)处理 P11 的 `rig`、`controls` 和 P13 的 `animate`。按实际骨名读取工作姿势和窗口播放帧。保留原始动作、全套物理动骨、解算配置和依赖，逐链核对。原宿主依赖不全时停写。P12 仍由独立复查负责。
+
+直接点名专项时也先用 `pcme workflows --skill 角色建模` 这样的定向查询，再执行 `plan <工序> --stage <Pxx>`。混用专项分别看各自的 `native.access`。例如 `model` 在 P02 可试改，P14 只回查。`pick` 只选区，须换角复核。提交后运行 `handback` 和指定的复查工序，保留人工验收。
 
 ## 知识库与专项分工
 
@@ -93,7 +103,7 @@ DAPS（Digital Art Production Pipelines）负责选择工序、调用专项和�
 | 动作中领边拉长、包边断色、导出后衣片消失 | `plan dynamic-uv` 调度 [动态材质检查](../daps-uv-texture/references/dynamic.md)，固定拓扑逐帧比较。`plan material-readback` 分开看重开文件和实际目标端，随同版贴图、截图与回放交回。权重返修交给绑定工序，换网后先重建对应关系 |
 | 角色建模、变形或交付 | `plan model` 直接制作头脸、身体、手足、头发、衣装和配饰，按部件与拟合、通用建模配合。在原姿态下复核整体与局部。 |
 | 局部补壁、开口、修错层 | 有 `daps-general-modeling` 时按局部实作处理。以新的拓扑和映射重新进入 UV 工序 |
-| 逐边点选、裙褶跨层、换角核对、人工改选或暂停接管 | 由总线 `plan pick` 进入[Blender 精确选区](references/selection.md)。同版工作副本上核对首层、方向、共边与保护面。先给候选，明确操作后只改选择。换版后重选 |
+| 逐边点选、裙褶跨层、换角核对、人工改选或暂停接管 | 用 `plan pick` 先查 PCME 原生选区。明确在 Blender 操作时使用[Blender 精确选区](references/selection.md)。同版工作副本上核对首层、方向、共边与保护面。先给候选，明确操作后只改选择。换版后重选 |
 | 精修、查坏面、标红错误点、穿插、反面、定位选取 | 读取[网格纠错与高亮子技能](../daps-mesh-repair/SKILL.md)。区分明确的拓扑问题和需要看图的候选。只诊断时交回定位工程，试修使用独立副本。改形后复查 UV |
 | UV、贴图、衣边色块、缺图 | 读取本次随附的 [UV 拆分与纹理补全子技能](../daps-uv-texture/SKILL.md)。可以直接从已有可用模型、现有 UV 或已画底图继续 |
 | 需要现场批注、回退、比较工具能力 | 查[总线与四个辅助项目](references/blender.md)。同一现场只交给一个写入方，保留原生视角与用户操作权 |
@@ -121,8 +131,8 @@ DAPS（Digital Art Production Pipelines）负责选择工序、调用专项和�
 1. **定范围**　记下目标部位、用途和允许改动。区分解释、试做、完成、保留与保存。按用户的任务做到底，不把诊断扩成改动。接手多款模型时每款单独建来源记录。
 2. **定版本**　现场记录实例、对象与网格身份、场景代次、用户意图版本、选区和锁区。离线记录文件散列、对象、几何和采样层。跨工具重新验证，旧选区不能靠同名或相邻位置继承。
 3. **选工序**　已有合格 UV 就按图集补绘。几何归属错、真实边界缺失时先修结构。实际节点或显示方式错时先修采样。修改上游后只重做受影响的下游数据。
-4. **试做与交回**　优先使用 Blender 原生视口和已接入的专用接口。建模使用专用接口或独立副本，不接管鼠标、键盘或窗口焦点。现场不可用时用独立工程，标清证据来自哪里。接管、保存、失联或事务冲突时停止现场写入，重读再继续。独立检查可继续。
+4. **试做与交回**　几何编辑优先使用可用的 PCME 原生接口。明确在 Blender 操作时使用其原生视口和专用接口。建模使用专用接口或独立副本，不接管鼠标、键盘或窗口焦点。现场不可用时用独立工程，标清证据来自哪里。接管、保存、失联或事务冲突时停止现场写入，重读再继续。独立检查可继续。
 5. **交回驾驶员判断**　对照同机位前后、重开后的采样、失败位置和回退版本。将技术检查、看图结论、动作、目标端和创作者决定分别记录。用户对初版流程的认可只记在本项目，不向其他作品转移。
 
-[本地总线入口](scripts/bus.py)可建议制作深度、列出模块、生成有条件的工序表、复核交回记录，并按明确的项目操作更新本地记录。它不连接现场、不执行外部请求、不代表用户验收。运行包先用 Live2D 专项的 `check-live2d.mjs --model 模型.model3.json --report 运行核对.json` 生成报告，交回用 `handback 运行核对.json --source 模型.model3.json`，只重新核对当前模型引用，另验编辑器和播放画面。调用示例见[协作说明](references/blender.md)。涉及陪练时沿用已经开启的 Soul 约定，默认正常制作。
+[本地总线入口](scripts/bus.py)可建议制作深度、列出模块、生成有条件的工序表、复核交回记录，并按明确的项目操作更新本地记录。计划与查询不接触现场。只有明确的 `pcme` 操作才连接本机沙盒。编辑回执用 `handback` 在本机重放，不代替用户验收。运行包先用 Live2D 专项的 `check-live2d.mjs --model 模型.model3.json --report 运行核对.json` 生成报告，交回用 `handback 运行核对.json --source 模型.model3.json`，只重新核对当前模型引用，另验编辑器和播放画面。调用示例见[协作说明](references/blender.md)。涉及陪练时沿用已经开启的 Soul 约定，默认正常制作。
 | 按内容选择绑定、解算、选控或面捕方案 | 用 `plan controls-route` 只读查[控件路线规范](../daps-character-controls/references/routes.md)与[交互路线图](../daps-character-controls/references/routes.html)，按宿主和交付目标比较 |

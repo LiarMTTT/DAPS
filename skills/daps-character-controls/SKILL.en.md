@@ -8,7 +8,15 @@ metadata:
 
 # Character Controls · 角色控件
 
+**PCME 1.2.0+**　Use the [native adapter](../daps/references/pcme.md) first. From this Skill directory run `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-character-controls`. Use the same prefix through `bus.py` for each command below. Check the scope with `plan controls --stage P11`.
+
+Run `pcme status`, confirm the project and permissions, and set `$v` to the returned `revision`. Refresh it after a selection or project change. At P11 use `pcme rig --revision "$v" --query bones` to identify the actual bones, then check targets and pole vectors.
+
+For an authorized trial, set `$steps` to a JSON array string containing only `pose_fk`, `pose_ik` and `pose_switch` steps. Include `tool`, `version` and `params` in each step. Preview with `pcme edit --revision "$v" --task controls --stage P11 --rig-steps "$steps"`. Check residuals, elbow and knee direction, switch continuity and reset. Replay the saved pair before visual review.
+
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
+
+**PCME 1.1.0+**　For a sculpted rig use the [native P12 checks](../daps/references/pcme.md#原生雕刻与形态键迁移). Read `pcme sculpt --revision "$v" --query keys` before baking, then run `key-compare` on the complete saved pair. Require `sculpt_lineage` for changed topology. Review key deltas, skinning and posed motion separately. P12 is read-only and leaves artistic approval to the artist.
 
 For rig behavior consult [body, neck and head](references/body.en.md), [contacts and reach](references/flex.en.md#multi), [fingers, props and spaces](references/hands.en.md), [face and gaze](references/face.en.md), [flexible and secondary controls](references/flex.en.md) or the [picker](references/picker.en.md). Use [channel probes](references/channels.en.md) for cross-rig outputs, combinations and shapes. Separate actual input, solved pose and surface. A still frame cannot establish animation continuity.
 

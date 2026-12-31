@@ -1,14 +1,18 @@
 ---
 name: daps-topology-optimization
-description: Retopology · 拓扑优化。全身重拓扑、局部返修、网格疏密不均、留片焊接、胸臀与关节布线、运动棱角。沿高模重铺底模，统一边流、保留细节，核查分区密度和变形。 Rebuild on the high, weld and integrate patches, check spacing and deformation.
+description: Retopology · 拓扑优化。全身重拓扑、局部返修、网格疏密不均、留片焊接、胸臀与关节布线、运动棱角。沿高模重铺底模，统一边流、保留细节，核查分区密度和变形。 Rebuild on the high, weld and integrate patches, check spacing and deformation. 支持 PCME 拓扑检查、局部试片与相对键对照。
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
   parent: daps
 ---
 
 # Retopology · 拓扑优化
 
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
+
+**PCME**　已接入时优先走[原生总线](../daps/references/pcme.md)。从本专项目录运行 `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-topology-optimization`，再用同一总线的 `plan <工序> --stage <Pxx>` 确认权限。先用 `topology-check` 核对原多边面，`topology-plan` 读取全模连接与依赖。局部 `topology-trial` 限 P04、P07、P08，试算通过后提交副本，用 `handback` 重放并复查连接。P14 只回查。`key-compare` 用同工程两版完整稳定点号比对相对键、权重和绑定。点号缺失转显式映射，另验驱动、组合、回零与同姿试弯。
+
+**PCME 1.1.0**　按[雕刻工序](../daps/references/pcme.md#原生雕刻与形态键迁移)先用 `pcme sculpt-layer` 试算非破坏层，核对遮罩、缝边、各级轮廓和逐键误差。在最高级另走 `topology-trial` 的 `modifier_apply`，保留写回前后工程供交回重放。仅允许回收最近一次可重建的局部细分，新增点已有独立细节时停止。
 
 **在高模表面重铺底模，保留造型和细节。** 保留原高模作贴面目标和验收基准。新底模可以单独存为对象，落点、延伸、松弛和回贴都要受高模表面约束。角色或素体的拓扑制作默认覆盖全身。按用户指定的角色、部件和保护区划定范围。
 

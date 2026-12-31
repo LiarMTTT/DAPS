@@ -1266,7 +1266,7 @@ window.dapsTerms = [
   [
     "DAPS",
     "Digital Art Production Pipelines",
-    "Digital Art Production Pipelines，数字艺术生产管线。v1.1.0 由 1 个总入口和 14 个专项 Skill 组成。带着现有素材和目标从总入口起步，再按工序调用专项，逐步检查结果。",
+    "Digital Art Production Pipelines，数字艺术生产管线。v1.3.0 由 1 个总入口和 14 个专项 Skill 组成。带着现有素材和目标从总入口起步，再按工序调用专项，逐步检查结果。",
     "BOOT"
   ],
   [

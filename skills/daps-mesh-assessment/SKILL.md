@@ -1,14 +1,16 @@
 ---
 name: daps-mesh-assessment
-description: Mesh Assessment · 网格体评估。只读评估自建、生成、扫描、局部和整身网格，比较修补、保形重拓扑与重建。重铺前后复核疏密、偏斜、留片焊接、形态键、关节棱折与邻区退步。 Assess mesh quality, dependencies and motion. Compare regional flow and bends before and after retopology.
+description: Mesh Assessment · 网格体评估。只读评估自建、生成、扫描、局部和整身网格，比较修补、保形重拓扑与重建。重铺前后复核疏密、偏斜、留片焊接、形态键、关节棱折与邻区退步。 Assess mesh quality, dependencies and motion. Compare regional flow and bends before and after retopology. 支持 PCME 网格体与形态键覆盖评估。
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   parent: daps
 ---
 
 # Mesh Assessment · 网格体评估
 
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
+
+**PCME**　已接入时优先走[原生总线](../daps/references/pcme.md)。从本专项目录运行 `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-mesh-assessment`，再用同一总线的 `plan <工序> --stage <Pxx>` 确认权限。只读。源件和重开候选分别执行 `pcme geometry --source <工程.pcme> --inspect assess`。保留全模，按相同分区核对原面、形态键覆盖和评估警告，禁用局部裁片推断全模密度。另查修改器结果、真实关节试弯与动作。评估结束后只交建议。
 
 **评估边界**　本专项只读时可用 DAPS 的测量与诊断工具；计数和脚本成功不能代替看原图、实际网格与目标动作，也不能自行转为批量改点或造网格。后续制作只使用 DAPS 已有且适用的能力、目标软件原生美术工具，或用户已安装并核实可靠的 Skill、插件与扩展。
 

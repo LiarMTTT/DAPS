@@ -2,6 +2,24 @@
 
 [简体中文](CHANGELOG.md) · **English**
 
+## DAPS v1.3.0
+
+**PCME 1.5.0 and its spatial sandbox are now available.** [Download the Windows x64 workbench and SDK](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.0/PCME-1.5.0-Windows-x64.zip) · [Integration guide](skills/daps/references/pcme.md#english-quick-reference)
+
+- DAPS includes 15 Skills, 53 tasks and 85 practical methods. The main Skill and 11 specialists use native access for 27 tasks. Of these, 15 are read-only, one changes the selection and 11 allow trial edits at specific stages.
+- Agents can inspect occlusion layers, original face IDs, measurements and protected selections. The workbench and SDK can check the same snap point. The SDK offers 71 general operations in nine groups and reports which tools the current project supports.
+- Preview UV, paint, sculpt, rigging, animation, material and rendering changes at their respective stages. DAPS replays edits and checks the working copy at handback. A manual takeover or a stale revision stops writes.
+- The desktop app runs independently. Configure the Python SDK for native access from DAPS. Existing Blender workflows remain available. The release excludes character generation parameter libraries.
+
+## DAPS v1.2.0
+
+**Stage-aware PCME support.** This internal build shipped as part of v1.3.0. The suite contains 15 Skills, 53 tasks and 85 practical methods. With the optional local PCME 0.4.0 host, check the task and stage before proceeding.
+
+- The [native bus](skills/daps/references/pcme.md) adds `pcme workflows`. Query by Skill, task or stage, or request a compact summary. Check the access of each collaborator separately.
+- Eleven single-snapshot checks, three paired comparisons, one selection task and five candidate-edit tasks now have native paths. Compare saved revisions by stable vertex IDs. After independent replay, recheck the affected work and review the result visually. The other 33 tasks retain their existing tools and evidence.
+- Character Modeling moves to 1.1.0, General Modeling and Retopology to 0.5.0, Base Mesh Fitting and Rigging & Skinning to 0.4.0, and Mesh Assessment, Mesh Repair and UV & Textures to 0.3.0. Six other specialists retain their versions.
+- The PCME engine and character parameter library remain separate from this package. Verify original rigs, motion, simulation and target runtimes in the appropriate environments.
+
 ## DAPS v1.1.0
 
 **Character Controls joins DAPS. Five existing Skills gain new review tools.** Compared with v1.0.2, the package grows from 14 to 15 Skills, 50 to 53 tasks and 82 to 85 practical methods.

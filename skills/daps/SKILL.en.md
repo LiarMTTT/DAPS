@@ -1,8 +1,8 @@
 ---
 name: daps
-description: Route requests by English or Chinese Skill name. Coordinate 3D production, character controls, an independent Live2D branch and local project reviews.
+description: Route requests by English or Chinese Skill name. Coordinate 3D production, character controls, an independent Live2D branch and local project reviews. Route supported PCME operations by task and stage.
 metadata:
-  version: "1.1.0"
+  version: "1.3.0"
 ---
 
 # DAPS · 数字艺术生产管线
@@ -22,6 +22,16 @@ Use either English or Chinese names, for example `$daps Character Modeling` or `
 DAPS coordinates character production and local repairs. Identify whether the artist wants a lookup, a trial, an edit or a deliverable. Start with the current project and its accepted revisions. The artist sets priorities, scope and acceptance, and may take over in the native application at any time.
 
 [Allocate effort](references/techniques.en.md#brief) · [Choose retests](references/techniques.en.md#regression) · [Study facial motion](references/techniques.en.md#facial-study) · [Check a selection](references/techniques.en.md#pick)
+
+## Choose the 3D host
+
+Prefer the [native PCME bus](references/pcme.md) for supported geometry work in a configured workspace. Read `list` and `plan` for the installed SDK, specialist and access level. Use `pcme status` to check the live engine. Stop writes if the session is unavailable, a person takes over or the revision changes. Never switch writers implicitly. Keep simulation, complex controls and Live2D in their respective environments.
+
+Use `pcme workflows --skill character-modeling` for a scoped overview. Run `plan <task> --stage <Pxx>` even when a specialist is called directly. Read each collaborator’s own `native.access`. `model` can preview a candidate at P02 and only read back at P14. `pick` changes the selection only. Verify it from a second angle. A submitted edit requires `handback` and the listed recheck. The artist decides acceptance.
+
+PCME 1.3.0 adds [materials, shots and effects](references/pcme.md#材质镜头与特效) to `ta` at P10. P06, P09 and `ta-check` are read-only. Handback replays the first frame. Review full-quality frames, motion and the target separately.
+
+From PCME 1.2.0, use the [rig and animation commands](references/pcme.md#绑定与动画) for `rig` and `controls` at P11 and `animate` at P13. Inspect real bone names and distinguish the displayed frame from the saved pose. Preserve the original animation and all physics chains, colliders and solver settings. Stop on missing dependencies. Keep P12 review independent.
 
 ## Find a method
 
@@ -137,8 +147,8 @@ Before initial registration or applying feedback, check the agreed components, a
 1. **Scope.** Identify target, use and allowed changes. Distinguish explanation, trial, completion, preservation and save. Track separate sources for each model.
 2. **Revision.** For live work record instance, object, mesh, scene generation, intent revision, selection and guards. Offline record hashes, objects, geometry and sampling layers. Verify again between tools. Names or proximity cannot transfer a selection.
 3. **Task.** Patch existing good UVs on the atlas. Fix structure first for wrong membership or absent boundaries. Fix sampling first for node or display issues. Rebuild affected dependencies only.
-4. **Trial.** Prefer Blender’s native viewport and connected specialist interfaces. Use interfaces or independent copies without taking over keyboard, mouse or window focus. Identify the source of evidence. Stop live writes on takeover, saving, lost connection or transaction conflict. Reread before resuming. Independent checks may continue.
+4. **Trial.** Prefer PCME for supported geometric edits. Use the native Blender viewport and connected specialist interfaces for Blender-specific work. Use interfaces or independent copies without taking over keyboard, mouse or window focus. Identify the source of evidence. Stop live writes on takeover, saving, lost connection or transaction conflict. Reread before resuming. Independent checks may continue.
 5. **Review.** Compare matched before and after images, reopened samples, failure locations and rollback revision. Record technical, visual, motion, destination and artist decisions separately. An accepted prototype applies only to its own project.
 
-The local dispatcher suggests depth, lists modules, prepares conditional plans, verifies handoffs and updates local records for explicit project operations. It makes no live or external requests and grants no approval. For a Live2D runtime package, first run `node scripts/check-live2d.mjs --model model.model3.json --report runtime-check.json` from the Live2D folder. In DAPS use `handback runtime-check.json --source model.model3.json` with the actual paths. This confirms current references only. Check editor behavior and playback separately. See [coordination examples](references/blender.md). Continue an explicitly active Soul session. Default to ordinary production.
+The local dispatcher suggests depth, lists modules, prepares conditional plans, verifies handoffs and updates local records for explicit project operations. Planning is offline. Explicit `pcme` actions can access the local sandbox. The dispatcher replays PCME receipts locally and never grants approval. For a Live2D runtime package, first run `node scripts/check-live2d.mjs --model model.model3.json --report runtime-check.json` from the Live2D folder. In DAPS use `handback runtime-check.json --source model.model3.json` with the actual paths. This confirms current references only. Check editor behavior and playback separately. See [coordination examples](references/blender.md). Continue an explicitly active Soul session. Default to ordinary production.
 | Choose rigging, solver, picker or face capture workflows | Use read-only `plan controls-route` and the [route specification](../daps-character-controls/references/routes.en.md) or [interactive guide](../daps-character-controls/references/routes.html). Compare by host and handoff. |

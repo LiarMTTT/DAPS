@@ -79,32 +79,12 @@ def inspect_mesh(obj, regions=None):
         raise ValueError('regions must be a list')
     mesh = obj.data
     xyz = _coords(mesh.vertices)
-    if not np.isfinite(xyz).all():
-        raise ValueError('Non-finite mesh coordinates')
-    n = len(xyz)
     tri = _triangles(mesh)
-    area = _areas(xyz, tri)
-    total_area = float(area.sum())
-    scale = max(float(np.linalg.norm(np.ptp(xyz, axis=0))) if n else 0., 1e-12)
-    neighbors = [set() for _ in range(n)]
     edge_verts = np.empty(len(mesh.edges) * 2, dtype=np.int32)
     mesh.edges.foreach_get('vertices', edge_verts)
-    for a, b in edge_verts.reshape((-1, 2)):
-        neighbors[int(a)].add(int(b))
-        neighbors[int(b)].add(int(a))
     polygon_ids = np.empty(len(mesh.loop_triangles), dtype=np.int32)
     mesh.loop_triangles.foreach_get('polygon_index', polygon_ids)
     native_triangles = {poly.index for poly in mesh.polygons if len(poly.vertices)==3}
-    original_triangles = len(native_triangles)
-    vertex_tri = [[] for _ in range(n)]
-    for ti, t in enumerate(tri):
-        for v in t:
-            vertex_tri[int(v)].append(ti)
-    base = dict(vertices=n, edges=len(mesh.edges), faces=len(mesh.polygons),
-                triangles=len(tri), area=_safe_float(total_area),
-                original_triangle_faces=original_triangles,
-                original_triangle_face_fraction=original_triangles/len(mesh.polygons) if len(mesh.polygons) else 0.,
-                bounds=[xyz.min(0).tolist(), xyz.max(0).tolist()] if n else None)
     evaluated = None
     warnings = []
     evaluated_mesh = None
@@ -141,6 +121,57 @@ def inspect_mesh(obj, regions=None):
         protection.append('uv_layers')
     if mesh.color_attributes:
         protection.append('color_attributes')
+
+    def key_pairs():
+        if not keys:
+            return
+        blocks = list(keys.key_blocks)
+        for index, key in enumerate(blocks[1:], 1):
+            parent = key.relative_key if keys.use_relative else blocks[index-1]
+            if parent == key:
+                parent = blocks[0]
+            limits = (key.slider_min, key.slider_max) if keys.use_relative else None
+            yield (index, key.name, parent.name, key.vertex_group, _coords(parent.data), _coords(key.data), limits)
+
+    return inspect_arrays(obj.name, xyz, edge_verts.reshape(-1, 2), tri, polygon_ids, len(mesh.polygons),
+                          native_triangles, regions=regions, group=lambda k: _group_weights(obj, k, len(xyz)),
+                          key_pairs=key_pairs(), protection=protection, modifiers=[m.type for m in obj.modifiers],
+                          evaluated=evaluated, warnings=warnings)
+
+
+def inspect_arrays(name, xyz, edges, tri, polygon_ids, face_count, native_triangles, *,
+                   regions=(), group=None, key_pairs=(), protection=(), modifiers=(),
+                   evaluated=None, warnings=()):
+    """Object-local geometry shared by native and Blender inputs. Triangles keep original polygon indices."""
+    xyz, tri, edges, polygon_ids = map(np.asarray, (xyz, tri, edges, polygon_ids))
+    if xyz.ndim != 2 or xyz.shape[1] != 3 or not np.isfinite(xyz).all():
+        raise ValueError('Invalid coordinates')
+    n = len(xyz)
+    for items, width in ((tri, 3), (edges, 2)):
+        if (items.ndim != 2 or items.shape[1] != width or items.dtype.kind not in 'iu'
+                or (len(items) and (items.min() < 0 or items.max() >= n))):
+            raise ValueError('Invalid geometry indices')
+    if (polygon_ids.shape != (len(tri),) or polygon_ids.dtype.kind not in 'iu'
+            or (len(tri) and (polygon_ids.min() < 0 or polygon_ids.max() >= face_count))):
+        raise ValueError('Invalid triangle-to-polygon mapping')
+    warnings = list(warnings)
+    area = _areas(xyz, tri)
+    total_area = float(area.sum())
+    scale = max(float(np.linalg.norm(np.ptp(xyz, axis=0))) if n else 0., 1e-12)
+    neighbors = [set() for _ in range(n)]
+    for a, b in edges:
+        neighbors[int(a)].add(int(b))
+        neighbors[int(b)].add(int(a))
+    original_triangles = len(native_triangles)
+    vertex_tri = [[] for _ in range(n)]
+    for ti, t in enumerate(tri):
+        for v in t:
+            vertex_tri[int(v)].append(ti)
+    base = dict(vertices=n, edges=len(edges), faces=face_count,
+                triangles=len(tri), area=_safe_float(total_area),
+                original_triangle_faces=original_triangles,
+                original_triangle_face_fraction=original_triangles/face_count if face_count else 0.,
+                bounds=[xyz.min(0).tolist(), xyz.max(0).tolist()] if n else None)
 
     output_regions = []
     vertex_union = set()
@@ -269,7 +300,7 @@ def inspect_mesh(obj, regions=None):
             ids = set(spec['vertices'])
             add_region(spec['name'], 'future_action', ids)
         else:
-            weights = _group_weights(obj, spec['group'], n)
+            weights = group(spec['group']) if group else None
             if weights is None:
                 raise ValueError('Unknown vertex group: ' + str(spec['group']))
             add_region(spec['name'], 'future_action', np.flatnonzero(weights > 0),
@@ -277,86 +308,79 @@ def inspect_mesh(obj, regions=None):
 
     key_report = []
     key_union = set()
-    if keys and len(keys.key_blocks):
-        blocks = list(keys.key_blocks)
-        basis = blocks[0]
-        for index, key in enumerate(blocks):
-            if key == basis:
-                continue
-            parent = key.relative_key if keys.use_relative else blocks[index-1]
-            if parent == key:
-                parent = basis
-            a, b = _coords(parent.data), _coords(key.data)
-            delta = b-a
-            weights = None
-            if key.vertex_group:
-                weights = _group_weights(obj, key.vertex_group, n)
-                if weights is None:
-                    warnings.append('missing_key_vertex_group: ' + key.name)
-            if weights is not None:
-                delta *= weights[:, None]
-            magnitudes = np.linalg.norm(delta, axis=1)
-            threshold = max(scale * 1e-7, float(magnitudes.max(initial=0)) * 1e-3)
-            affected = set(map(int, np.flatnonzero(magnitudes > threshold)))
-            key_union.update(affected)
-            if not np.isfinite(delta).all():
-                raise ValueError("Non-finite key displacement: " + key.name)
-            quality = None
-            collapse_ids, flip_ids = set(), set()
-            if len(tri) and affected:
-                # Test only incident triangles, including hinges where just one
-                # point moves. A stable endpoint can hide a folded midpoint.
-                touched = np.asarray(sorted({t for v in affected for t in vertex_tri[v]}), dtype=np.int32)
-                corners = tri[touched]
-                p = a[corners]
-                offsets = delta[corners]
-                normal = np.cross(p[:,1]-p[:,0], p[:,2]-p[:,0])
-                original = np.linalg.norm(normal, axis=1)
-                valid = original > 2*scale*scale*1e-12
-                samples = []
-                factors = {.5, 1.}
-                if keys.use_relative:
-                    factors = {key.slider_min, key.slider_max}
-                    for limit in (key.slider_min, key.slider_max):
-                        factors.add(.5*limit)
-                    factors.update(v for v in (.5, 1.) if key.slider_min <= v <= key.slider_max)
-                    factors = {v for v in factors if key.slider_min <= v <= key.slider_max and v != 0.}
-                for factor in sorted(factors):
-                    q = p + factor*offsets
-                    after = np.cross(q[:,1]-q[:,0], q[:,2]-q[:,0])
-                    collapse = touched[valid & (np.linalg.norm(after, axis=1) < original*.1)]
-                    flips = touched[valid & (np.einsum('ij,ij->i',normal,after) < 0)]
-                    collapse_ids.update(map(int, collapse))
-                    flip_ids.update(map(int, flips))
-                    samples.append(dict(factor=float(factor), collapse_candidates=len(collapse),
-                                        normal_flip_candidates=len(flips),
-                                        polygon_sample=sorted(set(map(int,polygon_ids[np.union1d(collapse,flips)])))[:24]))
-                quality = dict(collapse_candidates=len(collapse_ids), normal_flip_candidates=len(flip_ids),
-                               tested_triangles=int(np.count_nonzero(valid)), samples=samples)
-            parts = _components(affected, neighbors)
-            for part_index, part in enumerate(parts):
-                incident = {ti for v in part for ti in vertex_tri[v]}
-                danger = (incident & collapse_ids) | (incident & flip_ids)
-                flags = []
-                if not incident.isdisjoint(collapse_ids):
-                    flags.append('key_triangle_collapse_candidate')
-                if not incident.isdisjoint(flip_ids):
-                    flags.append('key_normal_flip_candidate')
-                add_region(key.name + ('#' + str(part_index+1) if len(parts)>1 else ''),
-                           'shape_key', part, flags, key=key.name, key_index=index,
-                           parent_key=parent.name, vertex_group=key.vertex_group or None,
-                           incident_triangles=len(incident),
-                           suspect_polygon_sample=sorted({int(polygon_ids[i]) for i in danger})[:24])
-            key_report.append(dict(name=key.name, index=index, parent=parent.name,
-                                   vertex_group=key.vertex_group or None, affected_vertices=len(affected),
-                                   components=len(parts), threshold=threshold, quality=quality,
-                                   empty=not bool(affected)))
+    for index, key_name, parent_name, vertex_group, a, b, limits in key_pairs:
+        if (a.shape != xyz.shape or b.shape != xyz.shape):
+            raise ValueError('Shape coordinates must match the mesh')
+        delta = b-a
+        weights = None
+        if vertex_group:
+            weights = group(vertex_group) if group else None
+            if weights is None:
+                warnings.append('missing_key_vertex_group: ' + key_name)
+        if weights is not None:
+            delta *= weights[:, None]
+        magnitudes = np.linalg.norm(delta, axis=1)
+        threshold = max(scale * 1e-7, float(magnitudes.max(initial=0)) * 1e-3)
+        affected = set(map(int, np.flatnonzero(magnitudes > threshold)))
+        key_union.update(affected)
+        if not np.isfinite(delta).all():
+            raise ValueError("Non-finite key displacement: " + key_name)
+        quality = None
+        collapse_ids, flip_ids = set(), set()
+        if len(tri) and affected:
+            # Test only incident triangles, including hinges where just one
+            # point moves. A stable endpoint can hide a folded midpoint.
+            touched = np.asarray(sorted({t for v in affected for t in vertex_tri[v]}), dtype=np.int32)
+            corners = tri[touched]
+            p = a[corners]
+            offsets = delta[corners]
+            normal = np.cross(p[:,1]-p[:,0], p[:,2]-p[:,0])
+            original = np.linalg.norm(normal, axis=1)
+            valid = original > 2*scale*scale*1e-12
+            samples = []
+            factors = {.5, 1.}
+            if limits is not None:
+                factors = {limits[0], limits[1]}
+                for limit in (limits[0], limits[1]):
+                    factors.add(.5*limit)
+                factors.update(v for v in (.5, 1.) if limits[0] <= v <= limits[1])
+                factors = {v for v in factors if limits[0] <= v <= limits[1] and v != 0.}
+            for factor in sorted(factors):
+                q = p + factor*offsets
+                after = np.cross(q[:,1]-q[:,0], q[:,2]-q[:,0])
+                collapse = touched[valid & (np.linalg.norm(after, axis=1) < original*.1)]
+                flips = touched[valid & (np.einsum('ij,ij->i',normal,after) < 0)]
+                collapse_ids.update(map(int, collapse))
+                flip_ids.update(map(int, flips))
+                samples.append(dict(factor=float(factor), collapse_candidates=len(collapse),
+                                    normal_flip_candidates=len(flips),
+                                    polygon_sample=sorted(set(map(int,polygon_ids[np.union1d(collapse,flips)])))[:24]))
+            quality = dict(collapse_candidates=len(collapse_ids), normal_flip_candidates=len(flip_ids),
+                           tested_triangles=int(np.count_nonzero(valid)), samples=samples)
+        parts = _components(affected, neighbors)
+        for part_index, part in enumerate(parts):
+            incident = {ti for v in part for ti in vertex_tri[v]}
+            danger = (incident & collapse_ids) | (incident & flip_ids)
+            flags = []
+            if not incident.isdisjoint(collapse_ids):
+                flags.append('key_triangle_collapse_candidate')
+            if not incident.isdisjoint(flip_ids):
+                flags.append('key_normal_flip_candidate')
+            add_region(key_name + ('#' + str(part_index+1) if len(parts)>1 else ''),
+                       'shape_key', part, flags, key=key_name, key_index=index,
+                       parent_key=parent_name, vertex_group=vertex_group or None,
+                       incident_triangles=len(incident),
+                       suspect_polygon_sample=sorted({int(polygon_ids[i]) for i in danger})[:24])
+        key_report.append(dict(name=key_name, index=index, parent=parent_name,
+                               vertex_group=vertex_group or None, affected_vertices=len(affected),
+                               components=len(parts), threshold=threshold, quality=quality,
+                               empty=not bool(affected)))
 
     # Preserve planned-region then key then geometry ordering on output.
     output_regions = output_regions[hotspot_count:] + output_regions[:hotspot_count]
-    return dict(schema='daps.assessment.geometry.1', object=obj.name, base=base,
+    return dict(schema='daps.assessment.geometry.1', object=name, base=base,
                 evaluated=evaluated, regions=output_regions, shape_keys=key_report,
-                protection=protection, modifiers=[m.type for m in obj.modifiers],
+                protection=list(protection), modifiers=list(modifiers),
                 coverage=dict(vertices=len(vertex_union), vertex_fraction=len(vertex_union)/n if n else 0.,
                               triangles=len(tri_union), triangle_fraction=len(tri_union)/len(tri) if len(tri) else 0.,
                               shape_key_vertices=len(key_union),

@@ -1,8 +1,8 @@
 ---
 name: character-modeling
-description: Character Modeling · 角色建模。角色特化的手工建模。直接从零起网或续做头脸、身体、手足、发束、服装和配饰，支持角色返修、素体拟合与通用建模配合。 Build or edit characters by hand, including heads, bodies, hands, feet, hair, clothing and accessories. Combine with base fitting and general modeling as needed.
+description: Character Modeling · 角色建模。角色特化的手工建模。直接从零起网或续做头脸、身体、手足、发束、服装和配饰，支持角色返修、素体拟合与通用建模配合。 Build or edit characters by hand, including heads, bodies, hands, feet, hair, clothing and accessories. Combine with base fitting and general modeling as needed. 支持 PCME 角色局部、发束和保护区复测。
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   parent: daps
 ---
 
@@ -10,9 +10,11 @@ metadata:
 
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
 
+**PCME**　已接入时优先走[原生总线](../daps/references/pcme.md)。从本专项目录运行 `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill character-modeling`，再用同一总线的 `plan <工序> --stage <Pxx>` 确认权限。`model` 在 P02–P08 可试改现有网格，独立发束用 P06 的 `hair-model`。先用 `hair-study` 查连通与 UV 岛，复选目标，试算通过后提交候选，运行 `handback`。`character-review` 按源件选区比对前后位移，`hair-review` 在局部 Z 轴取三个截面。遇到多束或分叉就缩小选区，保留未决处。P12 只对照形态键，P14 只回查交接，仍须看同尺视图和受影响动作。
+
 **制作边界**　禁止偷懒。头脸、身体、发衣等造型与拟合要对照原图和当前可编辑工程；一次拟合只选头脸或身体，锁住另一侧。使用 DAPS 已有且适用的能力、目标软件原生美术工具，或用户已安装并核实可靠的 Skill、插件与扩展。不得自写临时脚本或套壳调用来整件造网格、按公式或坐标表批量改点拟合。DAPS 自带的只读测量和明确限定用途的局部工具按文档使用；每步看图校正，计数和工具成功不代替造型验收。
 
-直接在 Blender 里手工制作角色。可从空场景起网、从素体拟合结果续做，或修改已有模型。核对选区后逐片挤出、桥接、调截面，放回整身检查轮廓。需要时与[通用建模](../daps-general-modeling/SKILL.md)混用，沿用同一尺度和锁区。
+用当前宿主的原生工具手工制作角色。可从空场景起网、从素体拟合结果续做，或修改已有模型。核对选区后逐片挤出、桥接、调截面，放回整身检查轮廓。需要时与[通用建模](../daps-general-modeling/SKILL.md)混用，沿用同一尺度和锁区。
 
 [眼口内壁](references/techniques.md#mouth) · [身体关节](references/techniques.md#hinge) · [手足](references/techniques.md#grip) · [发束](references/techniques.md#strand) · [服装](references/techniques.md#cuff) · [肌肉布线](references/muscle-flow.md)
 

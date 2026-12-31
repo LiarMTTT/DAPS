@@ -27,7 +27,11 @@ h1{font:1000 min(14vw,214px)/.98 "Arial Black",Arial,sans-serif;letter-spacing:-
 h2{font-size:clamp(30px,3.4vw,56px);letter-spacing:-.045em;margin:14px 0 32px}
 .intro h2{display:inline;background:linear-gradient(transparent 62%,var(--yellow) 62%);letter-spacing:.025em}
 p,li{line-height:1.8;text-wrap:pretty}
-.intro p{max-width:25em;color:#47494c;margin:24px 0 32px}
+.intro p{max-width:25em;color:#47494c;margin:24px 0 14px}
+.release{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;width:fit-content;min-height:40px;margin-bottom:21px;font:700 14px/1.5 Consolas,monospace}
+.release strong{background:var(--yellow);padding:3px 7px}
+.release:hover{color:var(--ink)}
+.release span,.native a{text-decoration:underline;text-underline-offset:4px}
 .explore,#copy{display:inline-flex;align-items:center;gap:36px;font-weight:700;background:var(--ink);color:white;padding:0 24px;height:52px;clip-path:polygon(0 0,100% 0,100% 78%,94% 100%,0 100%)}
 .explore span{color:var(--yellow);font-size:23px}
 .guide{margin-left:24px;font-size:14px;font-weight:bold}
@@ -91,11 +95,16 @@ article{padding:26px 0;border-block:2px solid var(--ink)}
 ol{display:grid;grid-template-columns:repeat(3,1fr);gap:6%;list-style:decimal-leading-zero;padding:0 0 0 26px}
 li h3,code{color:white}
 li h3{font-size:19px}
+#install code{overflow-wrap:anywhere}
+.native{margin:28px 0 22px;border-top:1px solid #484849;padding-top:18px;font-size:15px;color:var(--dim);max-width:90ch}
+.native b{color:white}
+.native a{color:var(--yellow)}
+.native a:hover{color:white}
 footer{min-height:70px;border-top:1px solid #484849}
 .cta{display:grid;width:min(100%,270px);margin-top:22px;place-items:center;color:#393b41}
 .cta svg,.cta span{grid-area:1/1}
 .cta svg{width:100%;display:block}
-.cta span{width:100%;padding-left:10%;font-size:17px;text-align:center;font-weight:800;transform:translateY(-3%)}
+.cta span{width:100%;padding-left:13%;font-size:13px;text-align:center;font-weight:800;transform:translateY(-3%)}
 .cta:hover{filter:brightness(1.1);color:#111416}
 
 #install small{display:block;margin-top:10px;font-weight:400;color:var(--dim)}
@@ -105,7 +114,8 @@ footer{min-height:70px;border-top:1px solid #484849}
   .detail p{margin:8px 0}
   .kicker,.ruler{font-size:11px;letter-spacing:.4px}
   .note{font-size:12px}
-  .intro p{font-size:15px;margin:16px 0 22px}
+  .intro p{font-size:15px;margin:16px 0 10px}
+  .release{font-size:13px;margin-bottom:15px}
   .explore{gap:16px;padding:0 16px;height:46px}
   .guide{margin-left:12px}
   #choices{grid-template-columns:repeat(2,1fr)}
@@ -126,7 +136,8 @@ footer{min-height:70px;border-top:1px solid #484849}
   h1{font-size:min(22vw,110px);margin:10px 0 6px}
   h2{font-size:28px;margin:8px 0 22px}
   .intro h2{font-size:24px}
-  .intro p{font-size:14px;line-height:1.6;margin:12px 0 16px;max-width:36em}
+  .intro p{font-size:14px;line-height:1.6;margin:12px 0 8px;max-width:36em}
+  .release{font-size:12px;gap:6px 10px;margin-bottom:12px}
   .experiment{margin:24px auto 0;max-width:480px}
   .note b{margin-right:5px}
   .note{font-size:11px}

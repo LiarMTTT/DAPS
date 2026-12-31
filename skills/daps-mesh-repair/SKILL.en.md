@@ -1,14 +1,16 @@
 ---
 name: daps-mesh-repair
-description: Inspect and highlight mesh defects, intersections and broken faces in Blender. Test local repairs on a copy and rescan.
+description: Inspect and highlight mesh defects, intersections and broken faces in Blender. Test local repairs on a copy and rescan. Use PCME to inspect connectivity and test a scoped repair.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   parent: daps
 ---
 
 # Mesh Repair · 网格纠错
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
+
+**PCME**　In a configured workspace, prefer the [native bus](../daps/references/pcme.md). From this Skill run `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-mesh-repair` and use `plan <task> --stage <Pxx>` on the same bus. `mesh-check` reads original polygons. Distinguish crop borders and designed openings from breaks. Inspect loose edges, intersections and occlusion separately. Only for a requested repair, preview `mesh-fix` on the verified selection. Replay the candidate with `handback` and repeat `mesh-check` on the same scope. Recheck UVs, keys and affected motion.
 
 **Production boundary.** Do the art work. Compare each local repair with the source art, source mesh and visible result. Use only documented DAPS checks and trials, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task. Do not use ad hoc scripts or wrapped calls for bulk vertex fitting or whole-mesh construction. Highlights, counts and script success identify candidates only; inspect appearance, motion and protected regions after repair.
 

@@ -1,14 +1,16 @@
 ---
 name: character-modeling
-description: Build or edit characters by hand, including heads, bodies, hands, feet, hair, clothing and accessories. Combine with base fitting and general modeling as needed.
+description: Build or edit characters by hand, including heads, bodies, hands, feet, hair, clothing and accessories. Combine with base fitting and general modeling as needed. Use PCME for local character and strand edits and protected-region checks.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   parent: daps
 ---
 
 # Character Modeling · 角色建模
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
+
+**PCME**　In a configured workspace, prefer the [native bus](../daps/references/pcme.md). From this Skill run `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill character-modeling` and use `plan <task> --stage <Pxx>` on the same bus. Use `model` at P02–P08 for scoped edits on an existing mesh and `hair-model` at P06 for strands. Check connectivity and UV charts with `hair-study`. Recheck the selection, preview, submit a candidate and run `handback`. Compare displacement against the source selection with `character-review`. `hair-review` samples three local Z sections. Narrow the selection on multiple pieces or branches. P12 and P14 are read-only. Review expressions, export, matched views and affected motion separately.
 
 **Production boundary.** Do the art work. Match the source art against the editable scene for heads, bodies, hair and clothing. Fit either the head and face or the body per operation, locking the other region. Build assets with documented DAPS capabilities, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task. Do not write ad hoc scripts or wrap them in another tool to generate whole meshes or fit shapes by formula or bulk vertex moves. Use DAPS read-only measurements and narrowly documented local tools only for their stated purposes. Inspect and correct each visible result; counts and tool success do not approve the design.
 

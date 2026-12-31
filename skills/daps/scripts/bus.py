@@ -1,4 +1,4 @@
-"""DAPS parent. Plan operations, validate saved observations and read a child handoff. No live I/O."""
+"""DAPS parent. Plan operations, validate saved observations and read a child handoff. Live I/O only via explicit pcme commands."""
 import argparse
 import hashlib
 import json
@@ -14,6 +14,7 @@ sys.path.insert(0, str(HERE))
 if not (HERE/'daps_blender').is_dir():
     sys.path.insert(1, str(SKILLS.parent))
 import daps_names as names
+import daps_pcme as pcme
 from daps_blender import dispatch, seams, selection
 from daps_blender.dispatch import require, route
 
@@ -53,7 +54,7 @@ PARENT_TASKS = ('project-scope','delivery-review','face-study','pick')
 OWNERS = {**{t: name for name, tasks in CHILDREN.items() for t in tasks},
           **dict.fromkeys(PARENT_TASKS,'daps')}
 TASKS = list(OWNERS)
-TOOLS = ('relay','research','workbench','omni')
+TOOLS = ('pcme','relay','research','workbench','omni')
 FULL_DYNAMICS_POLICY = {
     'zh': '进入动画或物理项目时，必须动骨全开并全程保持。模型已有全套物理动骨时，禁止只用部分，禁止擅自修改、简化、替换或重建原配置。逐链核对原始清单和实际解算，排错、预览和导出也不得关层减骨。缺少配置、插件或运行环境时，保留原件并说明阻塞，不得自行降级。',
     'en': 'Enable all existing dynamic bones on entry to any animation or physics project and keep them active throughout. Never use only a subset of a complete setup or change, simplify, replace or rebuild it without explicit user authorization. Check every original chain against the running solver, including during diagnostics, previews and export. If configuration, plugins or runtime are missing, preserve the source and report the blocker. Never silently downgrade.',
@@ -252,12 +253,22 @@ def inventory():
     require(version is not None, 'missing DAPS version in SKILL.md')
     return dict(parent='daps', display_name=names.LABELS['daps'], version=version, parent_tasks=PARENT_TASKS, children=[
         dict(skill=name, display_name=names.LABELS[name], default_task=names.DEFAULT[name],
-             version=skill_version(name), tasks=tasks, sibling=(SKILLS/name/'SKILL.md').is_file())
+             version=skill_version(name), tasks=tasks, sibling=(SKILLS/name/'SKILL.md').is_file(),
+             pcme=pcme.specialist(name,tasks))
         for name,tasks in CHILDREN.items()], auxiliary=list(TOOLS),
-        operations=sorted(dispatch.ROUTES), live_probe=False,
+        operations=sorted(dispatch.ROUTES), live_probe=False, pcme=pcme.capabilities(),
         selection=dict(task='pick',schema='daps.pick.request.1',two_views=True,cut_authorized=False),
         project=project.capabilities() if project else None,
         knowledge=library.capabilities() if library else None)
+
+
+def host_choice(item, available=()):
+    """Annotate each requested specialist with its own stage, without scheduling a second writer."""
+    if item and pcme.choose(item.get('task'), available):
+        state = 'refer_child' if item.get('installed') else 'unavailable'
+        resolved = pcme.route(item['task'], state, stage=item.get('stage'))
+        item.update(host='pcme', native=resolved['native'])
+    return item
 
 
 def plan(task, *, available=(), live=False, annotation=False, surface=False, busy=False,
@@ -276,6 +287,11 @@ def plan(task, *, available=(), live=False, annotation=False, surface=False, bus
     if stage is not None:
         require(library and stage in library.route_map()['tasks'][task], '所选阶段与工序不匹配')
     skill = OWNERS[task] if OWNERS[task] != 'daps' else None
+    native = pcme.choose(task, available)
+    native_flags = dict(busy=busy, annotation=annotation, surface=surface)
+    if native:
+        # Preserve the child-specific policy and workflow. Do not request a Blender operation.
+        live = annotation = surface = busy = False
     steps, issues = [], []
     def step(name, **kw):
         steps.append(route(name, **kw))
@@ -283,14 +299,26 @@ def plan(task, *, available=(), live=False, annotation=False, surface=False, bus
     def result(state):
         knowledge=library.for_plan(task,start,stage) if library else None
         method=None
+        selected=stage or (knowledge or {}).get('stage')
         if library and (not skill or (SKILLS/skill/'SKILL.md').is_file()):
-            selected=stage or (knowledge or {}).get('stage')
             if selected or skill==LIVE2D:
                 method=library.practice(skill or 'daps',task,selected)
+        host = {}
+        sequence = steps
+        if native:
+            host = pcme.route(task, state, stage=selected, **native_flags)
+            state = host.pop('state')
+            sequence = steps[:1] + host.pop('steps')
+            if state == 'unavailable':
+                issues.append('请核对本机 PCME 适配版及专项，未连接时不自动换宿主。')
+            elif state in ('reread_before_write','reselect'):
+                issues.append('先按 PCME 当前版本重读或复选。不能复用其他宿主的面号、批注或候选。')
+            elif host['native']['access'] in ('candidate_only','selection_only'):
+                sequence.append(route('visual_accept'))
         return dict(schema='daps.plan.1', parent='daps', task=task, child=skill,
                     display_name=names.LABELS[skill or 'daps'],
                     child_present=(SKILLS/skill/'SKILL.md').is_file() if skill else None,
-                    state=state, steps=steps, notes=issues, execution='plan_only',
+                    state=state, steps=sequence, notes=issues, execution='plan_only', **host,
                     knowledge=knowledge, method=method, art_rule=ART_RULE, **fit, **topology,
                     reported_available=sorted(set(available)), live_requests=0, signoff=None)
     if task in ('project-scope','delivery-review'):
@@ -423,7 +451,8 @@ def plan(task, *, available=(), live=False, annotation=False, surface=False, bus
                           '再用 review.py 核对两份评估、flow 静态检查和 joint 同姿态动态检查。'
                           '分开记录原问题、邻区、接口、动作和受保护的 UV、形态键、权重与绑定。缺证据列为未测。')
             if library and topology_scope in names.TOPOLOGY_SCOPES:
-                return dict(result('refer_child'), assessment=library.topology_assessment(OWNERS, topology_scope))
+                partner = library.topology_assessment(OWNERS, topology_scope)
+                return dict(result('refer_child'), assessment=host_choice(partner, available))
         return result('refer_child')
     if skill == LIVE2D:
         require(not (annotation or surface or live or busy), 'Blender 场景选项不适用于 Live2D')
@@ -460,6 +489,8 @@ def plan(task, *, available=(), live=False, annotation=False, surface=False, bus
         step('map_hits')
         step('inspect_topology')
         issues.append('批注命中只给候选。先复核范围、遮挡、真实共边与方向。')
+    if native and skill == UV:
+        return result('review_plan')
     if surface:
         if 'workbench' in available:
             step('sample_surface')
@@ -739,6 +770,8 @@ def handback(report, source, candidate=None, fit_target=None):
     expected = names.FIT_REPORTS.get(data['schema'])
     if fit_target is not None:
         require(fit_target == expected, '拟合目标与报告类型不符')
+    if data['schema'] == pcme.SCHEMA:
+        return pcme.handback(report, source, candidate)
     if expected:
         require(isinstance(data.get('fit_scope'), dict) and data['fit_scope'].get('fit_target') == expected
                 and data.get('fit_target', expected) == expected,
@@ -848,6 +881,7 @@ def main():
     project_cli = _project_module()
     if project_cli:
         project_cli.register(sub)
+    pcme.register(sub)
     sub.add_parser('list', help='列出总线内置项目功能、专项技能和可选工具')
     if library:
         library.register(sub, OWNERS)
@@ -866,7 +900,7 @@ def main():
     q.add_argument('--lang', choices=('zh', 'en'), default='zh', help='Language for the practical method')
     q.add_argument('task', type=names.task_name, choices=TASKS)
     if library:
-        q.add_argument('--stage', type=str.upper, choices=library.STAGES, help='只关联当前角色阶段的知识指引')
+        q.add_argument('--stage', type=str.upper, choices=library.STAGES, help='关联当前阶段的方法和 PCME 可用操作')
     q.add_argument('--start', choices=STARTS, help='character-start 的现有输入，未指定时先核对已有资料')
     q.add_argument('--available', nargs='+', choices=TOOLS, default=[])
     for opt in ('live','annotation','surface','busy'):
@@ -877,17 +911,28 @@ def main():
     q.add_argument('--fit-target', action=_ScopeValue, choices=('head','body'), help='校验本轮拟合目标')
     q.add_argument('report',type=Path)
     q.add_argument('--source',type=Path, required=True)
-    q.add_argument('--candidate',type=Path,help='required for base fit, shape key, rig, motion, physics, dynamic UV or deformation comparison')
+    q.add_argument('--candidate',type=Path,help='required for PCME edits, base fit, shape key, rig, motion, physics, dynamic UV or deformation comparison')
     opts=vars(p.parse_args())
     cmd=opts.pop('cmd')
     lang=opts.pop('lang', 'zh') if cmd in ('kb', 'route', 'plan') else 'zh'
     try:
         if cmd=='list':
             answer=inventory()
+        elif cmd=='pcme' and opts['action']=='workflows':
+            require(library is not None, '缺少 DAPS 本地工序表')
+            answer=pcme.workflows(OWNERS, library.route_map()['tasks'], skill_version,
+                                  task=names.task_name(opts['task']) if opts['task'] else None,
+                                  skill=names.owner(opts['skill']) if opts['skill'] else None,
+                                  stage=opts['stage'].upper() if opts['stage'] else None, show_all=opts['show_all'])
+        elif cmd=='pcme':
+            answer=pcme.run(**opts)
         elif cmd=='kb-check':
             answer=library.validate(OWNERS)
         elif cmd in ('kb','route'):
             answer=library.query(OWNERS,**opts)
+            for item in (answer.get('primary'), answer.get('assessment'), *answer.get('collaboration', ()),
+                         *answer.get('alternatives', ()), *answer.get('inspect_separately', ())):
+                host_choice(item)
         elif cmd=='scope':
             answer=scope(**opts)
         elif cmd=='project':
@@ -944,7 +989,7 @@ def main():
                 if primary == PHYSICS:
                     answer['notice'] += ' ' + LIVE_BONE_POLICY[lang]
         print(json.dumps(answer,ensure_ascii=False,indent=2,allow_nan=False))
-    except (KeyError,ValueError,TypeError,OSError,IndexError,AttributeError,OverflowError,subprocess.TimeoutExpired) as exc:
+    except (KeyError,ValueError,TypeError,OSError,IndexError,AttributeError,OverflowError,subprocess.TimeoutExpired,RuntimeError,ImportError,EOFError) as exc:
         p.error(str(exc))
 
 

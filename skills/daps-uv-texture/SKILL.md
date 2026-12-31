@@ -1,14 +1,16 @@
 ---
 name: daps-uv-texture
-description: UV & Textures · UV 与纹理。DAPS 的 UV 拆分与纹理补全子技能。用于 Blender 静态网格或角色的切缝、整模多图集展开、按已有 UV 新绘和蒙版补绘，以及诊断贴图错位、衣边色块、丢图和接缝。可检查动作中的拉伸、压缩和跨缝取样，复核 GLB、FBX 与 Unity 的底色和 ORM。支持接手 Tripo、混元等不同来源的模型。纯设定图、Live2D 平面拆件和骨权重调整走其他工序。 Unwrap meshes, paint atlases, diagnose missing textures and moving seams, and verify UV stretch, GLB, FBX and Unity material imports.
+description: UV & Textures · UV 与纹理。DAPS 的 UV 拆分与纹理补全子技能。用于 Blender 静态网格或角色的切缝、整模多图集展开、按已有 UV 新绘和蒙版补绘，以及诊断贴图错位、衣边色块、丢图和接缝。可检查动作中的拉伸、压缩和跨缝取样，复核 GLB、FBX 与 Unity 的底色和 ORM。支持接手 Tripo、混元等不同来源的模型。纯设定图、Live2D 平面拆件和骨权重调整走其他工序。 Unwrap meshes, paint atlases, diagnose missing textures and moving seams, and verify UV stretch, GLB, FBX and Unity material imports. 支持 PCME 原生 UV 编辑、转印、绘制、烘焙及副本复核。
 metadata:
-  version: "0.2.0"
+  version: "0.4.0"
   parent: daps
 ---
 
 # UV & Textures · UV 与纹理
 
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
+
+**PCME**　已接入时优先走[原生总线](../daps/references/pcme.md)。从本专项目录运行 `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-uv-texture`，再用同一总线的 `plan <工序> --stage <Pxx>` 确认权限。在 PCME 1.0.0，先用 `diagnose` 查原面角和 `material-readback` 查原贴图，再用 `pcme uv` 分页核对层、面域、重叠与留边。P09 的 `unwrap` 可在副本上分层、固定、切缝、展开和排岛。P10 的 `paint` 可转印、绘制、烘焙和还原。P09 的 `paint` 只能诊断。副本须交回重放，检查像素回读、漏烘、色彩空间及同槽其他面。镜像、叠岛与 UDIM 分开判断。自动排岛只处理单张 0–1 图幅。动态拉伸和目标端实渲单独验收。
 
 **制作边界**　禁止偷懒。UV、绘制和纹理资产只用 DAPS 已有且适用的能力、目标软件原生美术工具，或用户已安装并核实可靠的 Skill、插件与扩展。不得临时自写脚本或套壳批量造网格、改顶点拟合来代替现场美术；只读检查与 DAPS 明确用途的 UV 试片工具照文档使用。按原图和实际模型看片校正，岛数与工具成功不代替视觉验收。
 

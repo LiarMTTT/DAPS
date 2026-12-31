@@ -284,13 +284,30 @@ def summarize(state, files):
             if g["status"]=="failed":
                 issues.append(g["label"]+"未通过　"+g["note"])
         accepted = made and not blocked and all(g["status"] == "passed" for g in gates)
+        # Old project files have no specialist result. Preserve their status and never infer approval.
+        receipt = work.get("receipt", {}) if work else {}
+        recheck = receipt.get("recheck") if receipt.get("host") == "pcme" else None
+        if recheck and made and not accepted and recheck["state"] != "review":
+            follow = {
+                "reselect_or_review": "截面不完整或包含多片，复选目标并核对截面",
+                "inspect_before_continuing": "仍有网格异常，对照源件和候选定位",
+                "scope_required": "重新指定目标与保护区",
+                "target_unchanged": "目标未检出位移，核对预期操作",
+                "protected_motion": "保护区检出位移，复查范围与候选",
+                "mapping_required": "补充改网前后的点号映射",
+                "scale_unknown": "核实原件比例后复测",
+                "no_complete_triangle": "选区没有完整三角面，复查测量范围",
+            }.get(recheck["state"], "核对专项复查结果")
+            issues.append("PCME " + recheck["task"] + "　" + follow)
         label = ("暂存" if spec["scope"] == "parked" else "需复测" if stale else
                  "返修中" if blocked else "已验收" if accepted else "待验收" if made else
                  "待上游" if issues else "待制作")
         rows[key] = dict(spec, made=made, accepted=accepted, stale=stale, blocked=blocked,
                          state=label, blockers=needs, evidence=list(work["files"]) if work else [],
                          issues=issues, gates=gates, work_note=work["note"] if work else "",
-                         receipt_status=work.get("receipt", {}).get("status") if work else None)
+                         receipt_status=receipt.get("status"))
+        if recheck:
+            rows[key]["pcme_recheck"] = dict(recheck)
     display = [rows[x["id"]] for x in state["items"]]
     groups = dict.fromkeys(r["track"] for r in display)
     tracks = [dict(track=t, **aggregate([r for r in display if r["track"] == t], confirmed)) for t in groups]
@@ -300,7 +317,7 @@ def summarize(state, files):
                 feedback=reports, signoff=None)
 
 
-def _delivery(state, row, rows, event, files, handback):
+def _delivery(state, row, rows, event, files, handback, skills=None):
     fields(event, "op item", "evidence receipt note")
     previous = state["work"].get(row["id"])
     is_fit = canonical_skill(row["skill"]) == "daps-base-mesh-fitting"
@@ -315,6 +332,11 @@ def _delivery(state, row, rows, event, files, handback):
     if "receipt" in event:
         from project_receipts import collect_receipt
         receipt = collect_receipt(files.root, event["receipt"], canonical_skill(row["skill"]), handback)
+        if receipt.get("host") == "pcme":
+            declared = [k for k in inputs if k.lower().endswith(".pcme")]
+            require(not declared or relative_name(event["receipt"]["source"]) in declared, "交回原工程不属于本事项输入")
+            if not isinstance(skills, dict) or any(row["action"] in tasks for tasks in skills.values()):
+                require(row["action"] == receipt["task"], "PCME 编辑工序与事项不一致")
         if is_fit:
             target = receipt["fit_target"]
             last = (previous or {}).get("receipt", {}).get("fit_target")
@@ -335,6 +357,8 @@ def _delivery(state, row, rows, event, files, handback):
     require(not previous or previous["stamp"] != work["stamp"], "该版本已登记，无需重复提交")
     if receipt:
         work["receipt"] = dict(event["receipt"], status=receipt["status"])
+        if receipt.get("host") == "pcme":
+            work["receipt"].update(host="pcme", task=receipt["task"], recheck=receipt["recheck"])
         if is_fit:
             work["receipt"]["fit_target"] = receipt["fit_target"]
     work["note"] = text(event.get("note", ""), "制作说明", True)
@@ -464,7 +488,7 @@ def apply_changes(original, change, files, skills, handback, confirmation=None):
             require(key in rows, "事项编号无效")
             require(rows[key]["scope"] == "current", "暂存项尚未纳入本轮范围")
             if op == "work":
-                result = _delivery(state, rows[key], rows, event, files, handback)
+                result = _delivery(state, rows[key], rows, event, files, handback, skills)
             else:
                 result = _review(state, rows[key], event, files, confirmation)
         elif op in ("feedback", "transition"):

@@ -1,14 +1,16 @@
 ---
 name: daps-uv-texture
-description: Unwrap meshes, paint atlases, diagnose missing textures and moving seams, and verify UV stretch, GLB, FBX and Unity material imports.
+description: Unwrap meshes, paint atlases, diagnose missing textures and moving seams, and verify UV stretch, GLB, FBX and Unity material imports. Use PCME to edit corner UVs, transfer textures, paint, bake and verify a separate project.
 metadata:
-  version: "0.2.0"
+  version: "0.4.0"
   parent: daps
 ---
 
 # UV & Textures · UV 与纹理
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
+
+**PCME**　In a configured workspace, prefer the [native bus](../daps/references/pcme.md). From this Skill run `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-uv-texture` and use `plan <task> --stage <Pxx>` on the same bus. In PCME 1.0.0 read original corners with `diagnose`, bindings with `material-readback` and the working set with `pcme uv`. Use P09 `unwrap` for layers, pins, seams, layout and packing. P10 `paint` permits transfer, painting, baking and reset. P09 `paint` remains read-only. Replay the candidate and check its pixels, misses, colour space and other faces that share the material. Auto-packing covers a single 0–1 tile. Review mirrors, deliberate overlaps, UDIMs, motion and target renders separately.
 
 **Production boundary.** Do the art work. Build UV, painting and texture assets with documented DAPS capabilities, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task. Do not use ad hoc scripts or wrapped calls to construct meshes or fit shapes through bulk vertex edits in place of live art work. Read-only checks and documented DAPS UV trials retain their stated uses. Correct against the source art and real model; island counts and tool success do not approve appearance.
 

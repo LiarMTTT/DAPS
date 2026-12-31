@@ -2,7 +2,7 @@
 name: daps-technical-art
 description: Convert character materials to NPR + PBR in Blender, test lighting, diagnose shading, bake textures and compare same-camera renders with TA01–TA04.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   parent: daps
 ---
 
@@ -11,6 +11,8 @@ metadata:
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
 
 **Production boundary.** Do the art work. Build material, lighting and shading assets with documented DAPS capabilities, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task. Do not use ad hoc scripts or wrapped calls to build meshes or bulk-fit vertices to hide a shape problem. Read-only checks and documented DAPS tools retain their stated uses. Correct against the source art and real renders; parameters and tool success do not approve appearance.
+
+For PCME projects, run `pcme workflows --skill daps-technical-art` on the bus. Use `plan ta --stage P10` for candidates in the [native workflow](../daps/references/pcme.md#材质镜头与特效). P06, P09 and `ta-check` are read-only. Preserve source textures and every original physics chain. Match frame, camera and exposure when comparing normals, shading and effects. Inspect adjacent frames and leave signoff to the artist.
 
 Start with the area the artist wants to change and what must stay intact. Reuse decisions already made. Separate a lighting study, a local fix, a finished render, engine verification and diagnosis only. From the DAPS directory, use `plan ta` for production and `plan ta-check` for read-only review. For related tasks, see the [library guide](../daps/references/knowledge.en.md) or run `python -I -B -X utf8 scripts/bus.py kb --task ta --lang en`.
 

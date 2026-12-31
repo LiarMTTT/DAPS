@@ -1,14 +1,20 @@
 ---
 name: daps-rigging
-description: Build or inspect Blender character rigs, IK controls, skin weights and export skeletons for animation, Unreal Engine or VRChat.
+description: Build or inspect Blender character rigs, IK controls, skin weights and export skeletons for animation, Unreal Engine or VRChat. Use PCME to inspect deform groups and skin coverage.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
   parent: daps
 ---
 
 # Rigging & Skinning · 骨骼与蒙皮
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
+
+**PCME 1.2.0+**　Use the [native adapter](../daps/references/pcme.md) first. From this Skill directory run `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-rigging`. Use the same prefix through `bus.py` for each command below. Check the scope with `plan rig --stage P11`. `rig-check` stays read-only.
+
+Run `pcme status`, confirm the project and permissions, and set `$v` to the returned `revision`. Refresh it after a selection or project change. Inspect actual joints and locks with `pcme rig --revision "$v" --query bones`.
+
+For an authorized P11 trial, set `$steps` to a JSON array string containing the armature, skin or weight steps. Include `tool`, `version` and `params` in each step. Preview with `pcme edit --revision "$v" --task rig --stage P11 --rig-steps "$steps"`. Check the entire binding, protected columns and bent poses. Replay the saved pair before visual review.
 
 **Production boundary.** Do the art work. Build rigs and skinning with documented DAPS capabilities, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task. Do not use ad hoc scripts or wrapped calls to construct meshes or fit shapes through bulk vertex edits in place of live art work. Read-only checks and documented DAPS tools retain their stated uses. Inspect actual joint and garment motion; weight counts and tool success do not approve deformation.
 

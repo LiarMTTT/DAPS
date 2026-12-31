@@ -8,7 +8,15 @@ metadata:
 
 # Character Controls · 角色控件
 
+**PCME 1.2.0+**　优先用[原生总线](../daps/references/pcme.md)。在本专项目录执行 `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-character-controls`。以下子命令均接在同一条 `bus.py` 命令后。用 `plan controls --stage P11` 核对范围。
+
+用 `pcme status` 确认当前工程与权限，将返回的 `revision` 赋给 `$v`。选区或工程变化后重新读取。在 P11 用 `pcme rig --revision "$v" --query bones` 查真实骨名，核对目标和极向点。
+
+获准试改后，将本次 `pose_fk`、`pose_ik`、`pose_switch` 步骤的 JSON 数组文本赋给 `$steps`，每步含 `tool`、`version`、`params`。用 `pcme edit --revision "$v" --task controls --stage P11 --rig-steps "$steps"` 生成候选。复核末端偏差、肘膝方向、切换前后关节与复位，保存后重放工程对，再由人签收。
+
 **简体中文** · [English](SKILL.en.md) · [实作方法](references/techniques.md)
+
+**PCME 1.1.0+**　已绑定角色按[原生雕刻工序](../daps/references/pcme.md#原生雕刻与形态键迁移)核对迁移。写回前用 `pcme sculpt --revision "$v" --query keys` 查各键，写回后用完整工程对做 `key-compare`。拓扑变化要核对 `sculpt_lineage`，另查逐键位移、蒙皮和同姿试弯。P12 只回查，艺术表现由人签收。
 
 接手角色时，先问清画师或动画师想抓住哪里、哪一部分要跟、哪一部分应留在原地。从已选工程和反馈恢复这些信息。对照一帧具体姿势再决定要加控件、修约束还是只整理可见性。
 

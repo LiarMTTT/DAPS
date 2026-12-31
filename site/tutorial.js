@@ -15,7 +15,7 @@
     return b;
   };
   const two = n => String(n).padStart(2,'0');
-  const root = 'https://github.com/LiarMTTT/DAPS/blob/v1.1.0/';
+  const root = 'https://github.com/LiarMTTT/DAPS/blob/v1.3.0/';
   const groups = window.dapsLessons;
   const controlGuide=window.dapsControlGuide;
   const lessonCount=groups.reduce((sum,chapter)=>sum+chapter.lessons.length,0);
@@ -589,7 +589,8 @@
   function guide(body,item) {
     if(!item.task)clientPicker(body,item);
     if(item.id==='start-2'||item.id==='BOOT') {
-      body.append(external('下载 v1.1.0 源码 ZIP','https://github.com/LiarMTTT/DAPS/archive/refs/tags/v1.1.0.zip'));
+      body.append(external('下载 DAPS v1.3.0 源码与 PCME 1.5.0','https://github.com/LiarMTTT/DAPS/releases/tag/v1.3.0'));
+      body.append(external('PCME 空间沙盒与 Agent 原生接入',root+'skills/daps/references/pcme.md'));
       codeBox(body,'在解压后的源码根目录运行',install(),'install');
       body.append(tag('p','install-note',installNote()));
     }
@@ -673,7 +674,7 @@
     const top=tag('div','lesson-head');
     const pin=button('pin','固定详情',()=>togglePin(item,card));
     const title=tag('div');
-    title.append(tag('small','',item.num+'  /  '+(item.parent?.title||item.en||'1.1.0')),tag('h3','',item.title));
+    title.append(tag('small','',item.num+'  /  '+(item.parent?.title||item.en||'1.3.0')),tag('h3','',item.title));
     top.append(title,pin);
     const close=button('close','',()=>closePreview(true));
     close.innerHTML=icon('close');

@@ -8,6 +8,12 @@ metadata:
 
 # 3D Animation · 三维动作
 
+**PCME 1.2.0+**　Use the [native adapter](../daps/references/pcme.md) first. From this Skill directory run `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-animation`. Use the same prefix through `bus.py` for each command below. Check the scope with `plan animate --stage P13`. P12 is read-only.
+
+Run `pcme status`, confirm the project and permissions, and set `$v` to the returned `revision`. Refresh it after a selection or project change. Compare `pcme rig --revision "$v" --query physics` with every original chain. Stop if the setup, plugin or solver is missing. To inspect a specific clip and frame, add `--clip "$clip" --frame "$frame"` with the actual clip index and frame number.
+
+For an authorized trial, set `$steps` to a JSON array string containing only `motion_clip` and `motion_key` skeletal curve steps. Include `tool`, `version` and `params` in each step. Preview with `pcme edit --revision "$v" --task animate --stage P13 --rig-steps "$steps"`. Check contacts and settling at matching frames. Replay the saved pair before visual review.
+
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
 
 **Production boundary.** Do the art work. Create motion assets with documented DAPS capabilities, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task. Do not use ad hoc scripts or wrapped calls to build meshes or fit shapes through bulk vertex edits in place of live art work. Read-only checks and documented DAPS tools retain their stated uses. Inspect real poses and contacts; counts and tool success do not approve the motion.

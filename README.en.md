@@ -2,17 +2,45 @@
 
 [![简体中文](https://img.shields.io/badge/简体中文-57606A?style=flat-square)](README.md) ![English](https://img.shields.io/badge/English-0969DA?style=flat-square) · [Character Lab](https://liarmttt.github.io/DAPS/)
 
-[Install](#installation) · [Blender tools](#blender-tools) · [Get started](#get-started) · [Workflows](#workflows) · [Choose a Skill](#choose-a-skill) · [Examples](#examples) · [Library](#library-and-project-board) · [Changelog](CHANGELOG.en.md)
+[Native PCME integration](#native-pcme-integration) · [Install](#installation) · [Blender tools](#blender-tools) · [Get started](#get-started) · [Workflows](#workflows) · [Choose a Skill](#choose-a-skill) · [Examples](#examples) · [Library](#library-and-project-board) · [Changelog](CHANGELOG.en.md)
 
-**Digital Art Production Pipelines** brings together 15 Skills to turn an illustration into character sheets, fit a base mesh or model from scratch, and finish the character in Blender.
+**Digital Art Production Pipelines** brings together 15 Skills for character production. Start from an illustration, prepare reference sheets and fit a base mesh or model from scratch. You can also pick up an existing project for texturing, rigging, animation or rendering.
 
-**[New in v1.1.0](CHANGELOG.en.md#daps-v110)**　Use [Character Controls](skills/daps-character-controls/SKILL.en.md) to choose a rigging approach, build controls or diagnose a jump during an IK/FK switch. For full-body retopology, review the cage and test joint bends before restoring shape keys. Refresh the art rules below when upgrading.
+**[DAPS v1.3.0](CHANGELOG.en.md#daps-v130)** integrates PCME 1.5.0. The main Skill and 11 specialists can inspect projects, select geometry or preview edits on a working copy. Native access covers 27 of 53 tasks. Refresh the [art rules](#installation) when upgrading.
 
 **3D is the main focus of development. Live2D is a separate branch, and its results are currently below expectations.**
 
 **Free for individuals, including commercial use.** [Licensing](#licensing) · [WeChat / Alipay](#support) · [Afdian](https://ifdian.net/a/MTTTsir)
 
 **[NO CLAUDE TRAINING](LICENSE.md#no-claude-training)**　Do not use DAPS to train or improve Claude. You may still use Claude Code for your own projects.
+
+## Native PCME integration
+
+**PCME is a 3D editing engine built for agents.** DAPS breaks a request into production tasks. The agent can query project data, use native tools and return the result to DAPS for review. You can inspect the same selection in the desktop workbench and take control at any time.
+
+Try asking the agent to place a cup on a table without moving anything else. It can find the cup by name, identify the supporting face, snap the base to it and check which vertices moved. **In a local café scene, the SDK and the workbench picked the same original face. The two snap points differed by less than 0.001 mm. No vertices outside the selection moved.**
+
+| What the agent needs | How PCME helps |
+| --- | --- |
+| Identify the right surface | Read geometry IDs, occlusion, selection and locks. Request only the local geometry, UVs or weights needed for the decision to keep large arrays out of the conversation. |
+| Choose a valid operation | The SDK lists available tools, parameters and constraints for the current state. DAPS checks the task and stage. For example, `paint` is diagnostic at P09 and permits a painting trial at P10. |
+| Keep edits on the right revision | Preview a change on a copy, check its scope and commit a passing candidate. Writes stop on human takeover or a stale revision. An identical retry with the same request ID commits only once. |
+| Hand off a reviewable result | Keep the source, candidate, history and receipt together. DAPS can replay the operation and check geometry and protected areas. The artist judges the shape, motion and render. |
+
+**Coverage.** Of the 27 native tasks, 15 are read-only, one changes only the selection and 11 allow candidate edits at specific stages. They span modeling, topology, sculpting, UVs, painting, technical art, rigging, controls and animation. The SDK also exposes general editing operations. DAPS routes and verifies the supported tasks.
+
+**[Download PCME 1.5.0 for Windows x64](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.0/PCME-1.5.0-Windows-x64.zip)** · [Release files and checksums](https://github.com/LiarMTTT/DAPS/releases/tag/v1.3.0)
+
+1. Extract the complete archive to a writable folder. Open `交付/PCME.exe` for the workbench and spatial sandbox. Press F3 to find tools. Keep `engine` and `扫描方案` next to the executable.
+2. To connect an agent, [configure the included Python SDK](skills/daps/references/pcme.md#english-quick-reference). Set `DAPS_PCME_ROOT` to the absolute path of the `PCME` directory containing `pcme_sdk.py`. The SDK also supports a headless sandbox.
+3. The [DAPS Skill archive](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.0/DAPS-1.3.0.zip) contains the adapter. Existing Blender workflows can run independently. The character generation parameter library is excluded from this release.
+
+Run these two offline queries from the source root. For the Skill ZIP, drop the initial `skills/` from the path.
+
+```sh
+python -I -B -X utf8 skills/daps/scripts/bus.py pcme workflows --skill character-modeling
+python -I -B -X utf8 skills/daps/scripts/bus.py plan model --stage P14 --available pcme
+```
 
 ## Installation
 
@@ -84,8 +112,9 @@ Describe what you want to make. Attach artwork if you have it, or work on a copy
 | One front view | I want to make this character in 3D. Mark the proportions, eye line and hairline. Give me two options for the parts of the profile we can’t see. |
 | A rigged character | Match these new proportions. Keep the face, expressions and rig. Show me the front and side views before and after. |
 | Existing controls | My wrist jumps when I switch between IK and FK. Inspect the wrist and elbow poses without saving changes and find the cause. |
+| A PCME project | Check the gap between this strand and the eye. Show me the selected faces first and leave the geometry unchanged. |
 
-Bring your own image tool for illustration and Blender for 3D work. You only need a browser to read the [offline library](#library-and-project-board). The example characters, base meshes and project files are separate from DAPS.
+Bring your own image tool for illustration. Use PCME or Blender for supported 3D tasks. Keep the original host for rig, solver or runtime dependencies. You only need a browser to read the [offline library](#library-and-project-board). The example characters, base meshes and project files are separate from DAPS.
 
 ## Sapphy in NPR + PBR
 
@@ -235,7 +264,7 @@ The [project board](skills/daps/references/project.md#使用离线制作台) kee
 
 ## Tools and feedback
 
-- **3D work.** This version was tested in Blender 5.3.1 in background mode. Some image operations need Pillow. For Mesh Highlight, install the dedicated Blender add-on ZIP.
+- **3D work.** See [PCME setup and handoff](skills/daps/references/pcme.md#english-quick-reference). Background Blender tests use 5.3.1. Some image operations need Pillow. For Mesh Highlight, install the dedicated Blender add-on ZIP.
 - **2D work.** Node.js 22.15+ is recommended for the atlas and Live2D scripts.
 - **Report a problem.** In [Issues](https://github.com/LiarMTTT/DAPS/issues), include the DAPS and Skill versions, application version, shortest steps to reproduce and comparison images. For motion, include the frame, camera and areas to protect. Keep client projects, accounts and credentials private.
 
@@ -248,6 +277,7 @@ Run these commands at the repository root. The last checks the archives in memor
 python -I -B -X utf8 skills/daps/scripts/bus.py list
 python -I -B -X utf8 skills/daps/scripts/bus.py kb-check
 python -I -B -X utf8 tests/check_bundle.py
+python -I -B -X utf8 tests/check_pcme_workflows.py
 python -I -B -X utf8 tests/check_production_rules.py
 python -I -B -X utf8 tests/check_art_rules.py
 python -I -B -X utf8 tests/check_clients.py

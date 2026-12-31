@@ -1,14 +1,16 @@
 ---
 name: daps-mesh-repair
-description: Mesh Repair · 网格纠错。DAPS 的模型精修子技能。用于 Blender 中检查网格、按类别高亮错误点与边面、查找穿插和坏面、聚焦选取问题区域，或在独立副本上局部修复并复扫。适合接手 Tripo、混元等生成网格和已有 UV 的角色。纯贴图补绘交给 daps-uv-texture。 Inspect and highlight mesh defects, intersections and broken faces in Blender. Test local repairs on a copy and rescan.
+description: Mesh Repair · 网格纠错。DAPS 的模型精修子技能。用于检查网格、按类别高亮错误点与边面、查找穿插和坏面、聚焦选取问题区域，或在独立副本上局部修复并复扫。适合接手 Tripo、混元等生成网格和已有 UV 的角色。纯贴图补绘交给 daps-uv-texture。 Inspect and highlight mesh defects, intersections and broken faces in Blender. Test local repairs on a copy and rescan. 支持 PCME 网格检查与局部试修。
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   parent: daps
 ---
 
 # Mesh Repair · 网格纠错
 
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
+
+**PCME**　已接入时优先走[原生总线](../daps/references/pcme.md)。从本专项目录运行 `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-mesh-repair`，再用同一总线的 `plan <工序> --stage <Pxx>` 确认权限。`mesh-check` 读取原始多边面。区分裁切边、设计开口与断裂，另查独立线段、自交与遮挡。只有明确要求修复时，才对实际选区用 `mesh-fix` 试算，提交候选后经 `handback` 复验，再用 `mesh-check` 按同范围复扫。补查 UV、形态键和受影响动作。
 
 **制作边界**　禁止偷懒。局部修复要对照原图、源网格和实际画面，只用 DAPS 明确用途的检查与试修工具、目标软件原生美术工具，或用户已安装并核实可靠的 Skill、插件与扩展。不得临时自写脚本或套壳批量改点、整件造网格来代替现场美术。高亮、计数和脚本成功只提示候选，修后仍要看片并复核动作与保护区。
 
@@ -32,7 +34,7 @@ metadata:
 4. **按范围试修。** 先圈定需要保留的候选项或明确指定限幅位移，锁住保护点。基于同版计划执行，遇到拓扑保护就保留标记并解释原因。大面积重铺、缺壁、拆件和变形结构交给总技能调度局部建模。禁止以清零统计为目的全局焊接、删内层、封口或重算法线。
 5. **复开交回。** 给出修前修后、实际动过的区域和仍需查看的编号。保持原件可回退。拓扑变化使旧面号失效，按映射重建下游依据。只移动点也要重查拉伸、贴图和依赖位置的烘焙，交给 [UV 与纹理子技能](../daps-uv-texture/SKILL.md) 复核。正式采用由创作者决定。
 
-## 两种入口
+## Blender 入口
 
 - **已有 Blender 场景**　使用可选原生侧栏 `DAPS → 网格纠错与高亮` 在视口里逐处定位。侧栏只在用户已启用时可用。遵守现场接管与单写入方约定。禁止电脑控制时不做屏幕或键鼠自动化。需要现场结果但没有可用的专用接口时，明确交付的是独立工程。
 - **保存的工程**　用[后台脚本](scripts/mesh_review.py)生成可旋转的 `review.blend`，无需加载插件。源网格、灰模和修复候选用途不同。诊断工程不参与正式导出。每次使用新输出目录，把 `report.json` 和原始输入交回总线。技术检查只到 `needs_visual_review`。

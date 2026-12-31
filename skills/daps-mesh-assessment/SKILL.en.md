@@ -1,14 +1,16 @@
 ---
 name: daps-mesh-assessment
-description: Assess mesh structure, density, flow and deformation at any stage. Compare repair, retopology and rebuilding. Audit patches, regional spacing, dependencies and joint faceting before and after local or full-body retopology.
+description: Assess mesh structure, density, flow and deformation at any stage. Compare repair, retopology and rebuilding. Audit patches, regional spacing, dependencies and joint faceting before and after local or full-body retopology. Use PCME for rest-mesh and shape key coverage checks.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   parent: daps
 ---
 
 # Mesh Assessment · 网格体评估
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
+
+**PCME**　In a configured workspace, prefer the [native bus](../daps/references/pcme.md). From this Skill run `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-mesh-assessment` and use `plan <task> --stage <Pxx>` on the same bus. Read only. Run `pcme geometry --source <file.pcme> --inspect assess` separately on the source and reopened candidate. Keep the full mesh and matching regions. Compare original faces, shape key coverage and warnings. Never infer global density from a patch. Check evaluated modifiers, joint bends and motion separately. Return advice only.
 
 **Assessment boundary.** DAPS read-only measurement and diagnostic tools may support this review. Counts and script success cannot replace inspection of the artwork, actual mesh and intended motion, or turn a review into bulk vertex edits or mesh generation. Subsequent asset work uses documented DAPS capabilities, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task.
 

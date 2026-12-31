@@ -64,7 +64,13 @@ def collect_receipt(root: Path, spec: dict, skill: str, handback: callable) -> d
         data = json.loads(report.read_text(encoding="utf-8-sig"))
     except (UnicodeError, json.JSONDecodeError) as exc:
         raise ValueError("DAPS 报告不是有效 JSON") from exc
-    if not isinstance(data, dict) or SCHEMA_CHILD.get(data.get("schema")) != skill:
+    owner = SCHEMA_CHILD.get(data.get("schema")) if isinstance(data, dict) else None
+    if isinstance(data, dict) and data.get("schema") == "daps.pcme.edit.1":
+        from daps_pcme import EDITS, EVIDENCE, RECHECK
+        owner = EDITS.get(data.get("task"))
+        if not owner or owner != data.get("child") or candidate is None:
+            raise ValueError("PCME 编辑需要匹配的专项、原件和候选副本")
+    if not owner or owner != skill:
         raise ValueError("报告 schema 与声明的专项技能不符")
     if data.get("signoff", "missing") is not None:
         raise ValueError("报告 signoff 必须为空；适配器不能代签收")
@@ -122,7 +128,7 @@ def collect_receipt(root: Path, spec: dict, skill: str, handback: callable) -> d
                 add(source.parent, rel, digest)
 
     if candidate is not None:
-        declared = (data.get("candidate_sha256") if schema in ("daps.keys.1", "daps.base-fit.1", "daps.identity-fit.1", "daps.stature-fit.1", "daps.pose-pair.1", "daps.rig.1",
+        declared = (data.get("candidate_sha256") if schema in ("daps.pcme.edit.1", "daps.keys.1", "daps.base-fit.1", "daps.identity-fit.1", "daps.stature-fit.1", "daps.pose-pair.1", "daps.rig.1",
                                                             "daps.motion.1", "daps.follow.1", "daps.physics.1", "daps.uv.dynamic.1") else
                     data.get("files", {}).get("candidate.blend") if schema in ("daps.topology.1", "daps.mesh.result.1") else
                     data.get("files", {}).get("model.blend") if schema == "daps.uv.build.1" else None)
@@ -151,6 +157,22 @@ def collect_receipt(root: Path, spec: dict, skill: str, handback: callable) -> d
     if after != before:
         raise ValueError("总线核对期间证据文件发生变化")
     result = {"files": after, "status": status, "child": skill}
+    if schema == "daps.pcme.edit.1":
+        if (receipt.get("schema") != schema or receipt.get("task") != data.get("task")
+                or receipt.get("host") != "pcme" or not receipt.get("replayed")
+                or receipt.get("input_sha256") != after[source.relative_to(root).as_posix()]
+                or receipt.get("candidate_sha256") != after[candidate.relative_to(root).as_posix()]
+                or receipt.get("checked_report_sha256") != after[report.relative_to(root).as_posix()]):
+            raise ValueError("PCME 交回与本事项的原件、候选或回执不符")
+        # Keep the verified specialist outcome in the work item. Do not trust project-supplied verdicts.
+        mode = RECHECK[receipt["task"]]
+        check = receipt.get("recheck")
+        if (not isinstance(check, dict) or check.get("task") != mode or check.get("scope") != "verified_history"
+                or check.get("signoff", False) is not None or check.get("writes_mesh") is not False
+                or not isinstance(check.get("state"), str) or not check["state"]):
+            raise ValueError("PCME 专项复查与已重放工序不符")
+        result.update(host="pcme", task=receipt["task"],
+                      recheck=dict(task=mode, state=check["state"], remaining=EVIDENCE[mode][1]))
     if skill == "daps-base-mesh-fitting":
         from daps_names import FIT_REPORTS
         if not receipt.get("fit_target") or receipt["fit_target"] != FIT_REPORTS.get(schema):

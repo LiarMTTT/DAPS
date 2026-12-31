@@ -2,17 +2,45 @@
 
 ![简体中文](https://img.shields.io/badge/简体中文-0969DA?style=flat-square) [![English](https://img.shields.io/badge/English-57606A?style=flat-square)](README.en.md) · [角色制作实验室](https://liarmttt.github.io/DAPS/)
 
-[插件安装](#插件安装) · [辅助项目](#blender-辅助项目) · [快速开始](#快速开始) · [制作流程](#制作流程) · [选择 Skill](#按任务选-skill) · [制作案例](#制作案例) · [离线知识库](#知识库与制作台) · [更新日志](CHANGELOG.md)
+[PCME 原生接入](#pcme-原生接入) · [插件安装](#插件安装) · [辅助项目](#blender-辅助项目) · [快速开始](#快速开始) · [制作流程](#制作流程) · [选择 Skill](#按任务选-skill) · [制作案例](#制作案例) · [离线知识库](#知识库与制作台) · [更新日志](CHANGELOG.md)
 
-**DAPS（Digital Art Production Pipelines）** 用 15 个 Skill 串起角色制作。从一张原画开始，生成角色设定集，再用素体拟合或从零建模，在 Blender 里完成角色制作。
+**DAPS（Digital Art Production Pipelines）** 用 15 个 Skill 串起角色制作。你可以从一张原画开始做设定集、拟合素体或从零建模，也可以接手已有工程，继续做贴图、绑定、动作和渲染。
 
-**[v1.1.0 更新](CHANGELOG.md#daps-v110)**　新增[角色控件](skills/daps-character-controls/SKILL.md)，可以按用途选方案、搭控件、排查 IK/FK 切换跳变。全身重拓扑先看底模和关节试弯，再还原形态键。升级时请同步更新下方的制作规则。
+**[DAPS v1.3.0](CHANGELOG.md#daps-v130)** 接入 PCME 1.5.0。总技能和 11 个专项可以直接读取三维工程、检查选区或试改副本。53 道工序中，27 道已有原生入口。升级时请同步更新[制作规则](#插件安装)。
 
 **目前主力开发 3D 方向。Live2D 是独立的二维分支，目前效果不佳。**
 
 **个人使用免费，含[个人商用](#使用范围)。** [扫码赞助](#赞助) · [爱发电](https://ifdian.net/a/MTTTsir)
 
 **[NO CLAUDE TRAINING](LICENSE.md)**　禁止将 DAPS 用于训练或改进 Claude。用户仍可用 Claude Code 完成自己的项目。
+
+## PCME 原生接入
+
+**PCME 是专为 Agent 打造的三维编辑引擎。** DAPS 负责把你的要求拆成工序，PCME 让 Agent 直接查询工程数据、调用建模工具，再把结果交回 DAPS 复核。你可以在工作台里检查同一处选区，随时接手。
+
+比如你说「把杯子放到桌面上，别动旁边的东西」。Agent 可以按名称找到杯子，查询桌面对应的面，用杯底作为吸附基准，再读回落点和受影响的顶点。**在双桌小店的本机测试中，SDK 和工作台命中了同一个原始面，落点差小于 0.001 毫米，选区外没有顶点移动。**
+
+| Agent 要解决的问题 | PCME 提供的能力 |
+| --- | --- |
+| 该看模型的哪一层？ | 直接读取点、边、面编号、遮挡、选区和锁区。可以只取局部网格、UV 或权重，按需读取细节，减少传入对话的数据量。 |
+| 现在能做哪些操作？ | SDK 按工程状态列出可用工具、参数和限制。DAPS 再按工序与阶段限定权限，例如 `paint` 在 P09 只诊断，到 P10 才能试绘。 |
+| 如何避免改错版本？ | 先在工作副本上试算，检查影响范围，再提交通过检查的候选。人工接管或修订号过期时停写。同一提交超时后用原请求号重试，只生效一次。 |
+| 怎样交给下一位继续？ | 保留原件、副本、操作历史与回执。DAPS 可重放本次操作，复查保护区和几何变化。创作者仍负责判断造型、动作与成图。 |
+
+**接入范围**　27 道原生工序中，15 道只读、1 道只改选区、11 道可在指定阶段试改。覆盖建模、拓扑、雕刻、UV、纹理、技术美术、骨架、控件和动画。PCME 1.5.0 的通用操作由原生 SDK 提供，DAPS 负责其中已适配工序的分派与交回。
+
+**[下载 PCME 1.5.0 · Windows x64](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.0/PCME-1.5.0-Windows-x64.zip)**　[发行附件与校验值](https://github.com/LiarMTTT/DAPS/releases/tag/v1.3.0)
+
+1. 将完整压缩包解压到可写目录。双击 `交付/PCME.exe` 打开工作台与空间沙盒，按 F3 搜索工具。保留同级的 `engine` 和 `扫描方案`。
+2. 要让 Agent 连接工作台，按[接入指南](skills/daps/references/pcme.md)配置包内的 Python SDK，将 `DAPS_PCME_ROOT` 指向含 `pcme_sdk.py` 的 `PCME` 目录。SDK 也支持无窗口沙盒。
+3. [DAPS Skill 包](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.0/DAPS-1.3.0.zip)提供工序适配器。已有 Blender 工作流可独立使用。角色生成参数库未随本次发行提供。
+
+在源码根目录运行下面两条命令即可离线查看工序与权限。使用 Skill ZIP 时去掉路径开头的 `skills/`。
+
+```sh
+python -I -B -X utf8 skills/daps/scripts/bus.py pcme workflows --skill 角色建模
+python -I -B -X utf8 skills/daps/scripts/bus.py plan model --stage P14 --available pcme
+```
 
 ## 插件安装
 
@@ -84,8 +112,9 @@ AGY 原生插件还随附[常驻规则](rules/daps-art.md)，用于启用插件�
 | 正面立绘 | 想把她做成 3D。先标出头身比、眼线和发际线。侧脸看不准的地方给我两种方案。 |
 | 已绑模型 | 保留这张脸、表情和骨架，按新设定改身材。先给我看改前、改后的正面和侧面。 |
 | 现有控件 | 切换 IK/FK 时手腕跳变。只读检查手腕和肘部的姿势，找出跳变原因。 |
+| PCME 工程 | 用 PCME 查一下这束头发和眼睛之间的距离。先给我看选中了哪些面，别改模型。 |
 
-示例角色、素体和原始工程不随包提供。画图需要接入你能用的绘图工具，三维制作需要 Blender。只查[知识库](#知识库与制作台)用浏览器就够了。
+示例角色、素体和原始工程不随包提供。画图需要你自己的绘图工具。三维制作按工序使用 PCME 或 Blender，依赖原绑定、物理解算或目标引擎的工作仍需相应环境。只查[知识库](#知识库与制作台)用浏览器就够了。
 
 ## 夏菲的 NPR + PBR 渲染对比
 
@@ -233,7 +262,7 @@ python -I -B -X utf8 skills/daps/scripts/bus.py plan dynamic-uv --stage P09
 
 ## 工具与反馈
 
-- **三维制作**　使用 Blender，本版后台测试用 5.3.1。部分图像处理需要 Pillow。安装网格高亮插件时只选单独构建的插件 ZIP。
+- **三维制作**　[PCME 接入说明](skills/daps/references/pcme.md)包括 SDK 配置、试算和交回。Blender 后台测试用 5.3.1。部分图像处理需要 Pillow。安装网格高亮插件时只选单独构建的插件 ZIP。
 - **二维制作**　图集和 Live2D 脚本建议使用 Node.js 22.15+。只查知识库用浏览器即可。
 - **报告问题**　请在 [Issues](https://github.com/LiarMTTT/DAPS/issues) 附上 DAPS 与专项版本、软件版本、最短复现步骤和对比截图。动作问题请标出帧号、机位和要保留的部位。请勿上传客户原件、账号或凭据。
 
@@ -246,6 +275,7 @@ python -I -B -X utf8 skills/daps/scripts/bus.py plan dynamic-uv --stage P09
 python -I -B -X utf8 skills/daps/scripts/bus.py list
 python -I -B -X utf8 skills/daps/scripts/bus.py kb-check
 python -I -B -X utf8 tests/check_bundle.py
+python -I -B -X utf8 tests/check_pcme_workflows.py
 python -I -B -X utf8 tests/check_production_rules.py
 python -I -B -X utf8 tests/check_art_rules.py
 python -I -B -X utf8 tests/check_clients.py

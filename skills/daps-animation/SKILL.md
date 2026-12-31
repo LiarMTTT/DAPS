@@ -8,6 +8,12 @@ metadata:
 
 # 3D Animation · 三维动作
 
+**PCME 1.2.0+**　优先用[原生总线](../daps/references/pcme.md)。在本专项目录执行 `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-animation`。以下子命令均接在同一条 `bus.py` 命令后。用 `plan animate --stage P13` 核对范围。P12 只回查。
+
+用 `pcme status` 确认当前工程与权限，将返回的 `revision` 赋给 `$v`。选区或工程变化后重新读取。用 `pcme rig --revision "$v" --query physics` 逐链核对原动骨，缺配置、插件或求解器时停止。检查指定片段和帧时加 `--clip "$clip" --frame "$frame"`，填入实际片段编号和帧号。
+
+获准试改后，将本次 `motion_clip`、`motion_key` 骨骼曲线步骤的 JSON 数组文本赋给 `$steps`，每步含 `tool`、`version`、`params`。用 `pcme edit --revision "$v" --task animate --stage P13 --rig-steps "$steps"` 生成候选。按帧检查接触与停稳，保存后重放工程对，再由人签收。
+
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
 
 **制作边界**　禁止偷懒。动作资产只用 DAPS 已有且适用的能力、目标软件原生美术工具，或用户已安装并核实可靠的 Skill、插件与扩展。不得临时自写脚本或套壳批量造网格、改顶点拟合来替代现场美术；只读检查与 DAPS 明确用途的工具照文档使用。复核实际姿势与接触，计数和工具成功不代替动作验收。

@@ -2,7 +2,7 @@
 name: daps-technical-art
 description: Technical Art · 技术美术。为角色做 Blender 技术美术试光、NPR 与 PBR 分区着色、材质烘焙和渲染特调。用于 TA01 至 TA04 方案选择、已有材质还原、光照和贴图问题定位、同机位单项对照与文件核验。仅有设定图时先确定试片和缺失输入。 Convert character materials to NPR + PBR in Blender, test lighting, diagnose shading, bake textures and compare same-camera renders with TA01–TA04.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   parent: daps
 ---
 
@@ -17,6 +17,8 @@ metadata:
 按问题选读　[隔离脸部碎影、内描边和材质层](references/techniques.md#face) · [定位刘海、眉睫和发梢的透明叠层](references/techniques.md#alpha) · [把遮罩数据与物理材质参数分离](references/techniques.md#mask) · [定位跨端色差与法线偏差](references/techniques.md#engine)。
 
 **单项对照**　沿用已选 TA 方案，固定相机和原材质，对比中性光与目标光。若灰模剪影已不对，先交回造型。样例参数仅作试片起点，静帧结论不外推到引擎和动作。需要其他工序时再查[知识路由](../daps/references/knowledge.md)，可从总技能目录运行 `python -I -B -X utf8 scripts/bus.py kb --task ta`。
+
+在 PCME 工程里先从总线查 `pcme workflows --skill daps-technical-art`。按[原生接入](../daps/references/pcme.md#材质镜头与特效)用 `plan ta --stage P10` 试改镜头和材质。P06、P09 与 `ta-check` 只回查。沿用工程贴图和全部原始动骨。用同帧、同机位、同曝光核对法线、成图和特效，再检查相邻帧。首帧重放通过后保留人工签收。
 
 先确认画面中要改善的具体部位和要保留的表现，已有要求直接沿用。区分试光、返修、出图、引擎验证和仅查原因。总线 `plan ta` 指引制作，`plan ta-check` 只读复核。独立使用时从手头输入进入。
 

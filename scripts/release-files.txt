@@ -384,6 +384,7 @@ daps/references/library/数据/resources.csv
 daps/references/library/数据/sources.csv
 daps/references/library/数据/tests.csv
 daps/references/library/索引.json
+daps/references/pcme.md
 daps/references/project.md
 daps/references/selection.md
 daps/references/techniques.en.md
@@ -399,9 +400,11 @@ daps/scripts/daps_blender/pick_surface.py
 daps/scripts/daps_blender/seams.py
 daps/scripts/daps_blender/selection.py
 daps/scripts/daps_english.py
+daps/scripts/daps_geometry.py
 daps/scripts/daps_library.py
 daps/scripts/daps_methods.py
 daps/scripts/daps_names.py
+daps/scripts/daps_pcme.py
 daps/scripts/project_cli.py
 daps/scripts/project_receipts.py
 daps/scripts/project_store.py

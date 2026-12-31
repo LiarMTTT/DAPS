@@ -1,14 +1,16 @@
 ---
 name: daps-general-modeling
-description: General Modeling · 通用建模。跨资产的通用手工建模与全局兜底。独立制作或修改道具、场景、家具、机械、硬表面和其他物件。能与角色建模、拟合、拓扑或其他专项混合使用。 General polygon modeling for standalone objects, props, environments and hard surfaces. Fill gaps in any modeling workflow or combine with other Skills on the same asset.
+description: General Modeling · 通用建模。跨资产的通用手工建模与全局兜底。独立制作或修改道具、场景、家具、机械、硬表面和其他物件。能与角色建模、拟合、拓扑或其他专项混合使用。 General polygon modeling for standalone objects, props, environments and hard surfaces. Fill gaps in any modeling workflow or combine with other Skills on the same asset. 支持 PCME 局部试改和截面检查。
 metadata:
   parent: daps
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # General Modeling · 通用建模
 
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
+
+**PCME**　已接入时优先走[原生总线](../daps/references/pcme.md)。从本专项目录运行 `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-general-modeling`，再用同一总线的 `plan <工序> --stage <Pxx>` 确认权限。已有工程用 `mesh`。核对版本、尺度、真实选区和锁区，在副本试改，提交后用 `handback` 重放。`shape-review` 只量完全入选三角面的三个局部 Z 高度，区分 X 向外宽和实际覆盖宽。用同尺视图另核对轮廓、装配间隙与接口。混用专项时只保留一个写入者。
 
 **制作边界**　禁止偷懒。造型与拟合要对照参考和当前可编辑工程，使用 DAPS 已有且适用的能力、目标软件原生美术工具，或用户已安装并核实可靠的 Skill、插件与扩展。不得自写临时脚本或套壳调用来整件造网格、按公式或坐标表批量改点拟合。DAPS 自带的只读测量和明确限定用途的局部工具按文档使用；每步看图校正，计数和工具成功不代替造型验收。
 
@@ -16,7 +18,7 @@ metadata:
 
 [建立主体](references/techniques.md#block) · [开孔后补面](references/techniques.md#cut) · [轮廓与空隙复核](references/techniques.md#form-proof)。在总技能目录运行 `python -I -B -X utf8 scripts/bus.py kb --task mesh`。
 
-先看参考和实际工程。用一句话说清这一步要改变什么、哪些地方必须保持、从哪个角度能看出对错。用户只要求诊断时停在诊断。需要在可见工程里操作时按 [Blender 执行方法](references/blender.md) 接入，保留用户的鼠标键盘。
+先看参考和实际工程。用一句话说清这一步要改变什么、哪些地方必须保持、从哪个角度能看出对错。用户只要求诊断时停在诊断。需要在 Blender 现场操作时按 [Blender 执行方法](references/blender.md) 接入，保留用户的鼠标键盘。
 
 外来模型问题多或重建成本不明时，先用 `daps-mesh-assessment` 分部件判断是否继续。若任务是降低密度或改进变形区走线，由 `daps-topology-optimization` 选试片、约定保护边界和复测方式。本技能负责沿参考手工重建接口、体块和曲面，保留中间形态。
 

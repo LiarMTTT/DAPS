@@ -1,14 +1,16 @@
 ---
 name: daps-base-mesh-fitting
-description: Base Mesh Fitting · 素体拟合。在 Blender 中登记可编辑素体。每轮只拟合头部或身体，锁定另一侧。用于 Anime 体型对照、身高与关节中心校准、控制笼修形、按角色设定拟合脸型与眉眼口鼻、多视角对照、头身分件接头与焊接、衔接曲线拟合、面角 UV 和边界法线配对、原材质校验、眼口形态键、关节屈伸与体素肌肉复测。支持从已授权的无头素体独立建样、重开核对和交回 DAPS，不代签美术验收。 Fit a reusable body or head to reference views. Check proportions, facial identity, neck seams, UVs, rig, shape keys and joint motion.
+description: Base Mesh Fitting · 素体拟合。登记可编辑素体。每轮只拟合头部或身体，锁定另一侧。用于 Anime 体型对照、身高与关节中心校准、控制笼修形、按角色设定拟合脸型与眉眼口鼻、多视角对照、头身分件接头与焊接、衔接曲线拟合、面角 UV 和边界法线配对、原材质校验、眼口形态键、关节屈伸与体素肌肉复测。支持从已授权的无头素体独立建样、重开核对和交回 DAPS，不代签美术验收。 Fit a reusable body or head to reference views. Check proportions, facial identity, neck seams, UVs, rig, shape keys and joint motion. 支持 PCME 素体登记与双版保护区对照。
 metadata:
-  version: "0.3.1"
+  version: "0.4.0"
   parent: daps
 ---
 
 # Base Mesh Fitting · 素体拟合
 
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
+
+**PCME**　已接入时优先走[原生总线](../daps/references/pcme.md)。从本专项目录运行 `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-base-mesh-fitting`，再用同一总线的 `plan <工序> --stage <Pxx>` 确认权限。只读。`base-register` 登记整模点序、连接、骨架和键依赖。`base-check` 用 `--source`、`--candidate` 及源件 `--name` 比对保护点、面角 UV、绑定、权重和相对键。未限定目标、点号缺失或比例未确认时，先补证据。头或身体的实际拟合、接颈与试动按下方专项继续。不得借 `model` 改写素体。
 
 ## 一次只拟合一个部位
 

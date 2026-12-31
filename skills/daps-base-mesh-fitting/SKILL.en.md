@@ -1,14 +1,16 @@
 ---
 name: daps-base-mesh-fitting
-description: Fit a reusable head or body to reference views, one per pass. Protect the other part. Check proportions, facial identity, neck seams, UVs, rig, shape keys and joint motion.
+description: Fit a reusable head or body to reference views, one per pass. Protect the other part. Check proportions, facial identity, neck seams, UVs, rig, shape keys and joint motion. Use PCME to register a base and check protected regions across two revisions.
 metadata:
-  version: "0.3.1"
+  version: "0.4.0"
   parent: daps
 ---
 
 # Base Mesh Fitting · 素体拟合
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
+
+**PCME**　In a configured workspace, prefer the [native bus](../daps/references/pcme.md). From this Skill run `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-base-mesh-fitting` and use `plan <task> --stage <Pxx>` on the same bus. Read only. `base-register` records full-mesh point order, connectivity, skeleton and key dependencies. `base-check` takes `--source`, `--candidate` and the source `--name` to compare protected vertices, corner UVs, binding, weights and relative keys. Resolve unclear scope, mapping or scale first. Keep the single-target fitting, neck and motion checks below. Never substitute a `model` write.
 
 ## Fit one part per pass
 

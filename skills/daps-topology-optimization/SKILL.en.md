@@ -1,14 +1,18 @@
 ---
 name: daps-topology-optimization
-description: Rebuild a cage directly on the high-poly surface. Use for whole-body retopology, scoped repairs, welding retained patches, irregular density, chest and pelvic flow, or faceting in moving joints. Check regional spacing and deformation while preserving detail.
+description: Rebuild a cage directly on the high-poly surface. Use for whole-body retopology, scoped repairs, welding retained patches, irregular density, chest and pelvic flow, or faceting in moving joints. Check regional spacing and deformation while preserving detail. Use PCME for topology checks, scoped trials and relative key comparisons.
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
   parent: daps
 ---
 
 # Retopology · 拓扑优化
 
 [简体中文](SKILL.md) · **English**
+
+**PCME**　In a configured workspace, prefer the [native bus](../daps/references/pcme.md). From this Skill run `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-topology-optimization` and use `plan <task> --stage <Pxx>` on the same bus. Check original polygons with `topology-check` and whole-mesh dependencies with `topology-plan`. Limit `topology-trial` to P04, P07 and P08. Preview first, submit a candidate, run `handback` and recheck connectivity. P14 is read-only. `key-compare` compares relative deltas, weights and binding using complete stable IDs in one project. Supply an explicit specialist mapping for unmatched IDs. Verify drivers, combinations, reset and matched bends separately.
+
+**PCME 1.1.0**　Follow the [sculpt workflow](../daps/references/pcme.md#原生雕刻与形态键迁移). Preview a reversible layer with `pcme sculpt-layer`. Check masks, seams, level changes and per-key errors before a separate `topology-trial` using `modifier_apply`. Record both pre-bake and post-bake projects for replay. Only coarsen the latest local split while its added points retain reconstructible detail.
 
 **Build the base mesh directly on the high-poly surface. Preserve form and detail.** Keep the original high as the live surface target and the reference for review. The new base can be a separate object. Constrain placement, extension, relaxation and reprojection to the intended surface. Character retopology covers the whole body by default. Honor the requested asset, part and protected regions.
 

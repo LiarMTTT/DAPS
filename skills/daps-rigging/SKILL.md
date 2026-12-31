@@ -1,14 +1,20 @@
 ---
 name: daps-rigging
-description: Rigging & Skinning · 骨骼与蒙皮。在 Blender 中为三维角色建立或核对骨架、蒙皮与控制器。内置动画、UE IK Rig、VRChat / VRC Unity Humanoid 预设，共用左右手脚 IK 目标与肘膝方向控件，支持动画母版派生和 FBX 层级交接。用于从局部试绑扩展到全身、检查关节位置和局部轴、修正跨区权重、诊断肩胛塌陷、袖窿粘连、旋腕拧绳、髋膝误跟随和脚底漂移，并对照同动作的可编辑工程与导出回读。只检查时保留原件和现有动作。 Build or inspect Blender character rigs, IK controls, skin weights and export skeletons for animation, Unreal Engine or VRChat.
+description: Rigging & Skinning · 骨骼与蒙皮。在 Blender 中为三维角色建立或核对骨架、蒙皮与控制器。内置动画、UE IK Rig、VRChat / VRC Unity Humanoid 预设，共用左右手脚 IK 目标与肘膝方向控件，支持动画母版派生和 FBX 层级交接。用于从局部试绑扩展到全身、检查关节位置和局部轴、修正跨区权重、诊断肩胛塌陷、袖窿粘连、旋腕拧绳、髋膝误跟随和脚底漂移，并对照同动作的可编辑工程与导出回读。只检查时保留原件和现有动作。 Build or inspect Blender character rigs, IK controls, skin weights and export skeletons for animation, Unreal Engine or VRChat. 支持 PCME 静置骨组与蒙皮覆盖检查。
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
   parent: daps
 ---
 
 # Rigging & Skinning · 骨骼与蒙皮
 
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
+
+**PCME 1.2.0+**　优先用[原生总线](../daps/references/pcme.md)。在本专项目录执行 `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-rigging`。以下子命令均接在同一条 `bus.py` 命令后。用 `plan rig --stage P11` 核对范围。`rig-check` 仍只读。
+
+用 `pcme status` 确认当前工程与权限，将返回的 `revision` 赋给 `$v`。选区或工程变化后重新读取。用 `pcme rig --revision "$v" --query bones` 读真实骨轴、父子与权重锁。
+
+仅在 P11 获准试改后，将本次骨架、蒙皮或权重步骤的 JSON 数组文本赋给 `$steps`，每步含 `tool`、`version`、`params`。用 `pcme edit --revision "$v" --task rig --stage P11 --rig-steps "$steps"` 生成候选。复核完整工程、锁列与变形姿势，保存后重放工程对，再由人签收。
 
 **制作边界**　禁止偷懒。骨架与蒙皮只用 DAPS 已有且适用的能力、目标软件原生美术工具，或用户已安装并核实可靠的 Skill、插件与扩展。不得临时自写脚本或套壳批量造网格、改顶点拟合来替代现场美术；只读检查与 DAPS 明确用途的工具照文档使用。看实际关节和衣层动作，权重计数与工具成功不代替变形验收。
 
