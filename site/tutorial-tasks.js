@@ -5,7 +5,7 @@ window.dapsTaskData = {
     "BOOT": {
       "title": "安装并使用 DAPS",
       "goal": "确认新会话能读取技能",
-      "input": "Python 3.11 或更高版本、解压后的 DAPS v1.3.0 源码，以及要使用的客户端。",
+      "input": "Python 3.11 或更高版本、解压后的 DAPS v1.3.1 源码，以及要使用的客户端。",
       "steps": [
         "从下方发布页下载 Source code (zip)，解压后找到含 skills 和 scripts 的目录。在这个目录里打开终端，运行 python --version。",
         "在下方选择客户端，按对应命令安装。用 DSH 时把项目路径换成自己的目录。",
@@ -15,7 +15,7 @@ window.dapsTaskData = {
       "fail": "命令找不到时先检查 Python 和客户端命令行。若新会话找不到技能，核对安装位置、所选项目与客户端，再重开会话。",
       "prompt": "请在当前新会话中只读核查 DAPS 及角色建模技能能否加载。列出实际找到的入口、版本和制作规则，说明还缺哪些依赖。若读不到技能，告诉我应该核对哪个安装目录，不要改动配置或模型。",
       "materials": [
-        "DAPS v1.3.0 源码包，解压到能看到 skills 和 scripts 的目录。",
+        "DAPS v1.3.1 源码包，解压到能看到 skills 和 scripts 的目录。",
         "Python 3.11 或更高版本，以及要使用的客户端。",
         "DSH 另需指定项目目录。首测无需准备模型。"
       ],

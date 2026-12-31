@@ -2,6 +2,16 @@
 
 **简体中文** · [English](CHANGELOG.en.md)
 
+## DAPS v1.3.1
+
+**修复 DeepSeek Harness 接入 PCME 时拒绝 `--actor dsh` 的问题。** DAPS、SDK、Windows 宿主和回执复核现在都能识别 `dsh`。DSH 可以提交自己的候选并重放回执。相同请求重试只生成一份回执，其他客户端标识不能代交。
+
+请同时更新以下两份安装包，关闭旧工作台后，将 `DAPS_PCME_ROOT` 指向新版的 `PCME` 目录。
+
+[DAPS 1.3.1](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.1/DAPS-1.3.1.zip) · [PCME 1.5.1 · Windows x64 + SDK](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.1/PCME-1.5.1-Windows-x64.zip)
+
+**DeepSeek Harness（DSH）**　从 DAPS 总技能目录运行 `python -I -B -X utf8 scripts/bus.py pcme --actor dsh status`。每次调用 PCME 都要带上 `--actor dsh`，省略时默认使用 `codex`。试改和提交必须使用同一客户端标识。
+
 ## DAPS v1.3.0
 
 **PCME 1.5.0 和空间沙盒随本版公开发布。** [下载 Windows x64 工作台和 SDK](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.0/PCME-1.5.0-Windows-x64.zip) · [原生接入指南](skills/daps/references/pcme.md)

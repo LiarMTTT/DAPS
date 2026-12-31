@@ -67,7 +67,7 @@ EVIDENCE = {
     'ta-check': ('stored_material_channels', 'render_and_target_import'),
     'material-readback': ('stored_material_channels', 'render_and_target_import'),
 }
-CHANNELS = ('codex', 'claude', 'agy', 'desktop', 'test')
+CHANNELS = ('codex', 'claude', 'agy', 'dsh', 'desktop', 'test')
 
 
 def can_edit(task, stage):

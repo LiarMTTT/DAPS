@@ -6,7 +6,7 @@
 
 **Digital Art Production Pipelines** brings together 15 Skills for character production. Start from an illustration, prepare reference sheets and fit a base mesh or model from scratch. You can also pick up an existing project for texturing, rigging, animation or rendering.
 
-**[DAPS v1.3.0](CHANGELOG.en.md#daps-v130)** integrates PCME 1.5.0. The main Skill and 11 specialists can inspect projects, select geometry or preview edits on a working copy. Native access covers 27 of 53 tasks. Refresh the [art rules](#installation) when upgrading.
+**[DAPS v1.3.1](CHANGELOG.en.md#daps-v131)** fixes the PCME adapter rejecting `--actor dsh` for DeepSeek Harness. Update the Skills, SDK and Windows engine together.
 
 **3D is the main focus of development. Live2D is a separate branch, and its results are currently below expectations.**
 
@@ -29,11 +29,13 @@ Try asking the agent to place a cup on a table without moving anything else. It 
 
 **Coverage.** Of the 27 native tasks, 15 are read-only, one changes only the selection and 11 allow candidate edits at specific stages. They span modeling, topology, sculpting, UVs, painting, technical art, rigging, controls and animation. The SDK also exposes general editing operations. DAPS routes and verifies the supported tasks.
 
-**[Download PCME 1.5.0 for Windows x64](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.0/PCME-1.5.0-Windows-x64.zip)** · [Release files and checksums](https://github.com/LiarMTTT/DAPS/releases/tag/v1.3.0)
+**[Download PCME 1.5.1 for Windows x64](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.1/PCME-1.5.1-Windows-x64.zip)** · [Release files and checksums](https://github.com/LiarMTTT/DAPS/releases/tag/v1.3.1)
 
 1. Extract the complete archive to a writable folder. Open `交付/PCME.exe` for the workbench and spatial sandbox. Press F3 to find tools. Keep `engine` and `扫描方案` next to the executable.
 2. To connect an agent, [configure the included Python SDK](skills/daps/references/pcme.md#english-quick-reference). Set `DAPS_PCME_ROOT` to the absolute path of the `PCME` directory containing `pcme_sdk.py`. The SDK also supports a headless sandbox.
-3. The [DAPS Skill archive](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.0/DAPS-1.3.0.zip) contains the adapter. Existing Blender workflows can run independently. The character generation parameter library is excluded from this release.
+3. The [DAPS Skill archive](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.1/DAPS-1.3.1.zip) contains the adapter. Existing Blender workflows can run independently. The character generation parameter library is excluded from this release.
+
+**DeepSeek Harness (DSH)** users should run `python -I -B -X utf8 scripts/bus.py pcme --actor dsh status` from the main DAPS Skill folder. Pass `--actor dsh` on every PCME call. Omitting it selects `codex`. Use the same client identifier for preview and commit.
 
 Run these two offline queries from the source root. For the Skill ZIP, drop the initial `skills/` from the path.
 

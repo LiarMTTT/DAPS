@@ -6,7 +6,7 @@
 
 **DAPS（Digital Art Production Pipelines）** 用 15 个 Skill 串起角色制作。你可以从一张原画开始做设定集、拟合素体或从零建模，也可以接手已有工程，继续做贴图、绑定、动作和渲染。
 
-**[DAPS v1.3.0](CHANGELOG.md#daps-v130)** 接入 PCME 1.5.0。总技能和 11 个专项可以直接读取三维工程、检查选区或试改副本。53 道工序中，27 道已有原生入口。升级时请同步更新[制作规则](#插件安装)。
+**[DAPS v1.3.1](CHANGELOG.md#daps-v131)** 修复 DeepSeek Harness（DSH）连接 PCME 时拒绝 `--actor dsh` 的问题。请同时更新 Skill、SDK 和 Windows 引擎。
 
 **目前主力开发 3D 方向。Live2D 是独立的二维分支，目前效果不佳。**
 
@@ -27,13 +27,15 @@
 | 如何避免改错版本？ | 先在工作副本上试算，检查影响范围，再提交通过检查的候选。人工接管或修订号过期时停写。同一提交超时后用原请求号重试，只生效一次。 |
 | 怎样交给下一位继续？ | 保留原件、副本、操作历史与回执。DAPS 可重放本次操作，复查保护区和几何变化。创作者仍负责判断造型、动作与成图。 |
 
-**接入范围**　27 道原生工序中，15 道只读、1 道只改选区、11 道可在指定阶段试改。覆盖建模、拓扑、雕刻、UV、纹理、技术美术、骨架、控件和动画。PCME 1.5.0 的通用操作由原生 SDK 提供，DAPS 负责其中已适配工序的分派与交回。
+**接入范围**　27 道原生工序中，15 道只读、1 道只改选区、11 道可在指定阶段试改。覆盖建模、拓扑、雕刻、UV、纹理、技术美术、骨架、控件和动画。PCME 1.5.1 的通用操作由原生 SDK 提供，DAPS 负责其中已适配工序的分派与交回。
 
-**[下载 PCME 1.5.0 · Windows x64](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.0/PCME-1.5.0-Windows-x64.zip)**　[发行附件与校验值](https://github.com/LiarMTTT/DAPS/releases/tag/v1.3.0)
+**[下载 PCME 1.5.1 · Windows x64](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.1/PCME-1.5.1-Windows-x64.zip)**　[发行附件与校验值](https://github.com/LiarMTTT/DAPS/releases/tag/v1.3.1)
 
 1. 将完整压缩包解压到可写目录。双击 `交付/PCME.exe` 打开工作台与空间沙盒，按 F3 搜索工具。保留同级的 `engine` 和 `扫描方案`。
 2. 要让 Agent 连接工作台，按[接入指南](skills/daps/references/pcme.md)配置包内的 Python SDK，将 `DAPS_PCME_ROOT` 指向含 `pcme_sdk.py` 的 `PCME` 目录。SDK 也支持无窗口沙盒。
-3. [DAPS Skill 包](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.0/DAPS-1.3.0.zip)提供工序适配器。已有 Blender 工作流可独立使用。角色生成参数库未随本次发行提供。
+3. [DAPS Skill 包](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.1/DAPS-1.3.1.zip)提供工序适配器。已有 Blender 工作流可独立使用。角色生成参数库未随本次发行提供。
+
+**DeepSeek Harness（DSH）**　从 DAPS 总技能目录运行 `python -I -B -X utf8 scripts/bus.py pcme --actor dsh status`。每次调用 PCME 都要带上 `--actor dsh`，省略时默认使用 `codex`。试改和提交必须使用同一客户端标识。
 
 在源码根目录运行下面两条命令即可离线查看工序与权限。使用 Skill ZIP 时去掉路径开头的 `skills/`。
 

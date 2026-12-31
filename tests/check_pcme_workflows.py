@@ -1,10 +1,35 @@
 """Offline DAPS task/stage contract. A configured SDK enables extra plan checks, never a live request."""
 import argparse
+from io import StringIO
 import json
 import os
 from pathlib import Path
 import sys
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+
+
+def check_actors(bus, pcme):
+    """Exercise the CLI through SDK construction without contacting a running host."""
+    for actor in (None, 'codex', 'claude', 'agy', 'dsh', 'desktop', 'test', 'unknown'):
+        args = ['bus.py', 'pcme']
+        if actor is not None:
+            args.extend(['--actor', actor])
+        args.extend(['regions', '--revision', 'example'])
+        sdk = Mock()
+        sdk.Client.return_value.observe.return_value = dict(found=0, items=[])
+        with patch.object(pcme, 'sdk', return_value=(sdk, None)), patch.object(sys, 'argv', args), \
+                patch.object(sys, 'stdout', StringIO()), patch.object(sys, 'stderr', StringIO()):
+            if actor == 'unknown':
+                try:
+                    bus.main()
+                except SystemExit as exc:
+                    assert exc.code == 2 and '--actor' in sys.stderr.getvalue()
+                else:
+                    raise AssertionError('unknown PCME actor accepted')
+                sdk.Client.assert_not_called()
+            else:
+                bus.main()
+                sdk.Client.assert_called_once_with(actor=actor or 'codex')
 
 
 def main():
@@ -15,6 +40,7 @@ def main():
     sys.path.insert(0, str(root/'daps/scripts'))
     import bus
     import daps_pcme as pcme
+    check_actors(bus, pcme)
     stages = bus.library.route_map()['tasks']
     assert set(stages) == set(bus.OWNERS)
     assert pcme.EDITS == {task:bus.OWNERS[task] for task in pcme.WRITE_STAGES}

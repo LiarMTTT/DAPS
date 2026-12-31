@@ -4,7 +4,7 @@
 
 ## Windows x64 快速接入
 
-1. 解压 [PCME 1.5.0 和空间沙盒](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.0/PCME-1.5.0-Windows-x64.zip)，保留同级的 `交付` 和 `PCME`。打开 `交付/PCME.exe` 即可使用工作台。桌面程序自带运行环境。
+1. 解压 [PCME 1.5.1 和空间沙盒](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.1/PCME-1.5.1-Windows-x64.zip)，保留同级的 `交付` 和 `PCME`。打开 `交付/PCME.exe` 即可使用工作台。桌面程序自带运行环境。
 2. DAPS 的原生适配器使用 Python 3.12 x64。在解压目录打开 PowerShell，用下面的命令创建独立环境。将同一个 Python 解释器和 `DAPS_PCME_ROOT` 传给运行 DAPS 的 Agent 进程。该变量指向 SDK 目录，内含 `pcme_sdk.py`、`pcme_geometry.py` 和 `lib/daps_receipt.py`。
 
 ```powershell
@@ -23,9 +23,11 @@ $python = (Resolve-Path '.\.venv\Scripts\python.exe').Path
 
 4. 使用 MCP 时，参考包内 `PCME/clients` 的配置模板，将命令替换成 `交付/engine/pcme-core.exe` 的绝对路径，并保留客户端参数。使用 SDK 直接做通用编辑时，按 `c.tools(v, task="foundation")` 查询工具，其中 `v` 是当前工程修订号。示例见 `PCME/通用建模与工程管理.md`。角色生成参数库未随包提供。
 
+**DeepSeek Harness（DSH）**　从 DAPS 总技能目录运行 `python -I -B -X utf8 scripts/bus.py pcme --actor dsh status`。每次调用 PCME 都要带上 `--actor dsh`，省略时默认使用 `codex`。试改和提交必须使用同一客户端标识。直接使用 SDK 时写 `Client(actor="dsh")`，无窗口沙盒用 `Sandbox(blank=True, actor="dsh")`。MCP 使用 `PCME/clients/dsh.example.yml` 中的 `--client dsh`。
+
 ## 按专项和阶段查工序
 
-DAPS 1.3.0 与 PCME 1.5.0 配套。直接点名专项时，从该专项目录运行 `python -I -B -X utf8 ../daps/scripts/bus.py` 接下列子命令。查询不启动引擎。
+DAPS 1.3.1 与 PCME 1.5.1 配套。直接点名专项时，从该专项目录运行 `python -I -B -X utf8 ../daps/scripts/bus.py` 接下列子命令。查询不启动引擎。
 
 ```powershell
 python -I -B -X utf8 scripts/bus.py pcme workflows
@@ -176,7 +178,9 @@ Blender 专项按已验证的交接副本继续，沿用真实骨架和解算配
 
 ## English quick reference
 
-Extract the [PCME 1.5.0 Windows x64 archive](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.0/PCME-1.5.0-Windows-x64.zip) and keep `交付` and `PCME` side by side. Launch `交付/PCME.exe`. For native DAPS access, run the first PowerShell block above from the extracted folder with Python 3.12 x64. In the same shell, switch to `skills/daps` in the repository or `daps` in the Skill ZIP and run the second block. Give the agent the same interpreter and SDK path. For MCP, use the client templates in `PCME/clients` with the absolute path to `交付/engine/pcme-core.exe`.
+Extract the [PCME 1.5.1 Windows x64 archive](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.1/PCME-1.5.1-Windows-x64.zip) and keep `交付` and `PCME` side by side. Launch `交付/PCME.exe`. For native DAPS access, run the first PowerShell block above from the extracted folder with Python 3.12 x64. In the same shell, switch to `skills/daps` in the repository or `daps` in the Skill ZIP and run the second block. Give the agent the same interpreter and SDK path. For MCP, use the client templates in `PCME/clients` with the absolute path to `交付/engine/pcme-core.exe`.
+
+**DeepSeek Harness (DSH)** users should run `python -I -B -X utf8 scripts/bus.py pcme --actor dsh status` from the main DAPS Skill folder. Pass `--actor dsh` on every PCME call. Omitting it selects `codex`. Use the same client identifier for preview and commit. Use `Client(actor="dsh")` for the SDK or `--client dsh` for MCP.
 
 Use the commands above from the [DAPS folder](../SKILL.en.md) with the Python environment used by PCME. Set `DAPS_PCME_ROOT` to a trusted local SDK installation. The [optional adapter](../scripts/daps_pcme.py) prefers PCME for supported geometry when no tool list is supplied or when PCME is included. Plans are offline. Check the running host with `pcme status`. Request a revision-bound selection, inspect it, preview the authorized operation, then submit a passing candidate. Use a fresh request ID for each change and the same ID for an exact retry. A failed or stale request cannot authorize fallback writes.
 

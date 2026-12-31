@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · **English**
 
+## DAPS v1.3.1
+
+**Fixed PCME rejecting `--actor dsh` in DeepSeek Harness.** DAPS, the SDK, the Windows host and receipt verification now recognize `dsh`. DSH can commit its own candidates and replay receipts. Identical retries produce a single receipt. A different client identifier cannot commit a DSH candidate.
+
+Update both packages. Close the old workbench and point `DAPS_PCME_ROOT` to the new `PCME` folder.
+
+[DAPS 1.3.1](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.1/DAPS-1.3.1.zip) · [PCME 1.5.1 · Windows x64 + SDK](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.1/PCME-1.5.1-Windows-x64.zip)
+
+**DeepSeek Harness (DSH)** users should run `python -I -B -X utf8 scripts/bus.py pcme --actor dsh status` from the main DAPS Skill folder. Pass `--actor dsh` on every PCME call. Omitting it selects `codex`. Use the same client identifier for preview and commit.
+
 ## DAPS v1.3.0
 
 **PCME 1.5.0 and its spatial sandbox are now available.** [Download the Windows x64 workbench and SDK](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.0/PCME-1.5.0-Windows-x64.zip) · [Integration guide](skills/daps/references/pcme.md#english-quick-reference)
