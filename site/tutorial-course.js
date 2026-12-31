@@ -214,7 +214,7 @@
         for(const [idx,n] of g.children.entries())ch.append(unitButton(n,idx));
         chaptersEl.append(ch);
       }
-      root.append(controlIntro(),methods,row,chaptersEl);
+      root.append(ui.pcme.entry(),controlIntro(),methods,row,chaptersEl);
       mount('learn',root);
     }
     function after(n){return all[all.indexOf(n)+1];}

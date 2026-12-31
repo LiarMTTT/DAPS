@@ -25,9 +25,9 @@ small,kbd,output { font-family:Consolas,"Microsoft YaHei",monospace }
   display:flex;
   align-items:center;
 }
-.bar { background:var(--ink); color:white; min-height:64px; padding:0 2.4%; gap:18px; position:relative; z-index:10 }
-.brand { font:900 23px 'Arial Black',Arial,sans-serif; letter-spacing:-1px; gap:8px }
-.brand svg { color:var(--yellow) }
+.bar { background:#000; color:white; min-height:64px; padding:0 2.4%; gap:18px; position:relative; z-index:10 }
+.brand { width:clamp(110px,9.8vw,132px); min-height:44px; justify-content:center }
+.wordmark { display:block; width:106%; height:auto; flex:none }
 h1 { font-size:16px; border-left:1px solid #606267; padding-left:18px }
 .bar>small { color:#bbbdbf; font-size:12px; margin-left:-9px }
 .back,#pins { gap:8px; font-size:14px; height:44px; white-space:nowrap }
@@ -233,8 +233,7 @@ summary { padding:11px 0; color:var(--ink); font-weight:bold; cursor:pointer }
   .bar { padding:0 14px; flex-wrap:wrap; gap:0 12px; flex:none; height:103px; align-content:center }
   #lookup { order:5; width:100%; position:relative; left:auto; transform:none; margin:4px 0 8px }
   kbd { display:none }
-  .brand { font-size:19px; gap:5px }
-  .brand svg { width:24px }
+  .brand { width:94px }
   h1 { font-size:15px }
   .topline { padding:0 12px; gap:2px }
   .compact .surface button { padding:0 9px }

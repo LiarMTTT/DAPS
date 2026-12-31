@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="DAPS 角色制作任务图。按素材选择起模、拟合、续修、捏形或成品 TA 路线，一键复制每步的 AI 制作指令。用图解练习建模、角色控件、IK 与 FK 切换、持物和面部表演。">
-  <title>角色制作任务图 · DAPS</title>
-  <link rel="stylesheet" href="tutorial.css">
-  <link rel="stylesheet" href="tutorial-flow.css">
+  <meta name="description" content="DAPS 角色制作任务图与 PCME 空间沙盒实操教程。按素材选择起模、拟合、续修、捏形或成品 TA 路线，一键复制每步的 AI 制作指令。用图解练习建模、角色控件、IK 与 FK 切换、持物和面部表演。">
+  <title>角色制作教程与 PCME 空间沙盒 · DAPS</title>
+  <link rel="icon" href="daps.png">
+  <link rel="stylesheet" href="tutorial.css?v=3d54ce9041">
+  <link rel="stylesheet" href="tutorial-flow.css?v=1f4fa18580">
   <link rel="stylesheet" href="tutorial-studio.css?v=90fa43bb71">
+  <link rel="stylesheet" href="tutorial-pcme.css?v=e5bd253f32">
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -26,11 +28,12 @@
   </defs>
 </svg>
 <header class="bar">
-  <a class="brand" href="index.html" aria-label="DAPS 角色制作实验室"><svg width="31" height="30" viewBox="0 0 34 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9 3h16l8 9-5 12-9 5H0zm6 7-4 12h7l5-3 2-6-3-3z"/></svg>DAPS</a>
+  <a class="brand" href="index.html" aria-label="DAPS 角色制作实验室"><img class="wordmark" src="daps.png" alt="DAPS" width="2006" height="784"></a>
   <h1>角色制作教程</h1><small>v1.3.1</small>
   <nav class="views" aria-label="教程视图">
     <button id="view-tasks" aria-pressed="true">任务路线</button>
     <button id="view-library" aria-pressed="false">图解知识</button>
+    <button id="view-pcme" aria-pressed="false" aria-controls="pcme-reader">PCME<span> 空间沙盒</span></button>
   </nav>
   <div id="lookup">
     <label class="search"><svg class="ico" aria-hidden="true"><use href="#i-find"/></svg>
@@ -77,6 +80,7 @@
         </div>
       </div>
     </section>
+    <section id="pcme-reader" hidden aria-label="PCME 空间沙盒实操教程"></section>
     <section id="reader" hidden aria-label="角色制作知识讲堂" tabindex="-1">
       <div class="reader-tools">
         <button id="course-home">知识首页</button>
@@ -118,13 +122,15 @@
 <noscript>请在浏览器中启用 JavaScript 以阅读交互脑图。</noscript>
 <script src="tutorial-data.js?v=bd847adb0b"></script>
 <script src="tutorial-art.js?v=835da75620"></script>
-<script src="tutorial-labs.js"></script>
+<script src="tutorial-labs.js?v=b202e824dd"></script>
 <script src="tutorial-tasks.js?v=02d52402cb"></script>
-<script src="tutorial-shaping.js"></script>
+<script src="tutorial-shaping.js?v=9e79c5e7a3"></script>
 <script src="tutorial-study.js?v=5a7bf57b8e"></script>
 <script src="tutorial-diagrams.js?v=802c63a95e"></script>
-<script src="tutorial-course.js?v=2b0c4cca7f"></script>
+<script src="tutorial-course.js?v=fa6e2cf863"></script>
 <script src="tutorial-flow.js?v=2cbcae0bce"></script>
-<script src="tutorial.js?v=befc865028"></script>
+<script src="tutorial-pcme-data.js?v=85dafddbce"></script>
+<script src="tutorial-pcme.js?v=ba3de265c9"></script>
+<script src="tutorial.js?v=4be6209cc3"></script>
 </body>
 </html>

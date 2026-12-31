@@ -1,5 +1,5 @@
 /* Task map — the graph uses normal document layout. Connectors follow the measured nodes. */
-.bar { gap:clamp(12px,1.35vw,24px); padding-inline:clamp(16px,2vw,36px); background:#191c22 }
+.bar { gap:clamp(12px,1.35vw,24px); padding-inline:clamp(16px,2vw,36px) }
 .bar h1 { white-space:nowrap }
 .views { display:flex; background:#101317; border-radius:9px; padding:3px; gap:2px; white-space:nowrap }
 .views button { padding:8px 14px; border-radius:6px; color:#c9cdd3; font-size:14px; font-weight:600 }
@@ -353,7 +353,7 @@
   .views button { padding:7px 10px }
 }
 @media(max-width:920px) {
-  .bar h1,.bar small { display:none }
+  .bar h1,.bar>small { display:none }
 }
 @media(max-width:690px) {
   .bar { padding-inline:12px; gap:0 8px; height:98px }

@@ -24,7 +24,8 @@ jobs:
             exit 1
           fi
           mkdir public
-          cp site/{index.html,style.css,app.js} public/
+          cp site/{index.html,style.css,app.js,daps.png} public/
+          cp site/{tutorial-pcme.css,tutorial-pcme-data.js,tutorial-pcme.js} public/
           cp site/{tutorial.html,tutorial.css,tutorial.js,tutorial-data.js,tutorial-art.js,tutorial-labs.js} public/
           cp site/{tutorial-flow.css,tutorial-tasks.js,tutorial-shaping.js,tutorial-flow.js} public/
           cp site/{tutorial-studio.css,tutorial-study.js,tutorial-diagrams.js,tutorial-course.js} public/

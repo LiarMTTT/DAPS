@@ -149,11 +149,13 @@
     const ids = read(name);
     return new Set(Array.isArray(ids)?ids.filter(valid):[]);
   }
-  const pinned = setFrom('pins',id=>nodes.has(id)||Object.hasOwn(window.dapsTaskData.tasks,id));
+  const pinned = setFrom('pins',id=>nodes.has(id)||Object.hasOwn(window.dapsTaskData.tasks,id)||
+    window.dapsPcmeData.guide.lessons.some(l=>id==='pcme-'+l.id));
   const done = setFrom('done',id=>nodes.get(id)?.parent);
   let client = clients.find(c=>c[1]===read('client')) || clients[0];
-  let mode = 'all', compact = false, lastWidth, lastHeight, taskMap, course;
+  let mode = 'all', compact = false, lastWidth, lastHeight, taskMap, course, pcme;
   const reader=$('#reader');
+  const sandbox=$('#pcme-reader');
   const workflow=$('#workflow');
   const opened = new Set();
   let shown, locked = false, hideTimer, hoverTimer, drag, restoringFocus = false;
@@ -167,7 +169,9 @@
   function sync() {
     taskMap?.sync(shown,pinned);
     course?.sync();
+    pcme?.sync();
     for (const n of nodes.values()) {
+      if(n.pcme)continue;
       n.el.classList.toggle('pinned',pinned.has(n.id));
       n.el.classList.toggle('done',done.has(n.id));
       n.el.classList.toggle('active',shown===n);
@@ -285,7 +289,7 @@
     }
   }
   function layout() {
-    if(!reader.hidden){sync();return;}
+    if(!reader.hidden||!sandbox.hidden){sync();return;}
     const w=workspace.clientWidth, h=workspace.clientHeight;
     if (!w || !h) return;
     if(!workflow.hidden) {
@@ -451,7 +455,7 @@
       client=clients.find(c=>c[1]===select.value);
       persist('client',client[1]);
       updateClient();
-      locate(item);
+      if(item)locate(item);
     });
     label.append(select);
     body.append(label);
@@ -498,9 +502,10 @@
   let projectHint='';
   function updateClient(except) {
     if($('#notice').textContent.startsWith('已复制'))notify('');
+    pcme?.updateClient();
     for(const card of $$('article[data-id]')) {
       const item=nodes.get(card.dataset.id);
-      if(!item.parent && !item.practice && !item.task) continue;
+      if(!item.parent && !item.practice && !item.task && !item.pcme) continue;
       const selection=$('.client select',card);
       if(selection)selection.value=client[1];
       const prompt=$('.ask',card), quick=$('.quick',card), hint=$('.project-hint',card);
@@ -557,6 +562,7 @@
     const expected=tag('div','expected');
     expected.append(tag('h4','','预期结果'),tag('p','',t.result));
     body.append(prep,skills,expected);
+    pcme.taskLinks(t,body);
     clientPicker(body,t);
     const hint=tag('details','project');
     const field=tag('textarea','project-hint');
@@ -588,6 +594,7 @@
   const installNote=()=>client[1]==='dsh'?'将 <项目根目录> 换成实际项目路径。技能写入项目的 .dsh/skills/，遇到同名副本会停止。':'需要对应客户端的命令行工具。先在命令末尾加 --dry-run 可预览操作和规则路径。';
   function guide(body,item) {
     if(!item.task)clientPicker(body,item);
+    if(item.id==='start-2')pcme.taskLinks(item,body);
     if(item.id==='start-2'||item.id==='BOOT') {
       body.append(external('下载 DAPS v1.3.1 源码与 PCME 1.5.1','https://github.com/LiarMTTT/DAPS/releases/tag/v1.3.1'));
       body.append(external('PCME 空间沙盒与 Agent 原生接入',root+'skills/daps/references/pcme.md'));
@@ -621,7 +628,7 @@
       $('.body',preview).focus({preventScroll:true});
       return;
     }
-    if(n.study && (!reader.hidden || !workflow.hidden)){course.learn(n);return;}
+    if(n.study && (!reader.hidden || !workflow.hidden || !sandbox.hidden)){course.learn(n);return;}
     selectView(false);
     if(mode!=='all' && n.mode && mode!==n.mode) setMode('all');
     if(compact && n.parent) {
@@ -681,6 +688,11 @@
     close.setAttribute('aria-label','关闭详情');
     if(!full)top.append(close);
     const body=tag('div','body');
+    if(item.pcme) {
+      pcme.summary(body,item);
+      card.append(top,body);
+      return card;
+    }
     if(item.task) {
       card.classList.add('task-detail');
       taskMap.detail(item,body);
@@ -856,24 +868,28 @@
   }
   pins.onclick=()=>{toggleShelf(shelf.hidden); if(!shelf.hidden) saved.scrollTop=0;};
   $('#fold').onclick=()=>{toggleShelf(false);pins.focus();};
-  function selectView(useTasks,reading=false){
-    if(workflow.hidden===!useTasks&&reader.hidden===!reading){
-      if(reading&&!shelf.hidden&&mobileShelf())toggleShelf(false);
+  function selectView(useTasks,reading=false,usingPCME=false){
+    if(workflow.hidden===!useTasks&&reader.hidden===!reading&&sandbox.hidden===!usingPCME){
+      if((reading||usingPCME)&&!shelf.hidden&&mobileShelf())toggleShelf(false);
       return;
     }
     closePreview();
     if(!shelf.hidden&&mobileShelf())toggleShelf(false);
-    if(!reading && !reader.hidden)permalink('');
+    if((!reading && !reader.hidden)||(!usingPCME && !sandbox.hidden))permalink('');
     reader.hidden=!reading;
     workspace.classList.toggle('using-reader',reading);
+    sandbox.hidden=!usingPCME;
+    workspace.classList.toggle('using-pcme',usingPCME);
     workflow.hidden=!useTasks;
     workspace.classList.toggle('using-flow',useTasks);
     $('#view-tasks').setAttribute('aria-pressed',String(useTasks));
-    $('#view-library').setAttribute('aria-pressed',String(!useTasks));
+    $('#view-library').setAttribute('aria-pressed',String(!useTasks&&!usingPCME));
+    $('#view-pcme').setAttribute('aria-pressed',String(usingPCME));
     layout();
   }
   $('#view-tasks').onclick=()=>{closePreview();selectView(true);};
   $('#view-library').onclick=()=>{closePreview();course.resume();};
+  $('#view-pcme').onclick=()=>pcme.resume();
   $('#return-reader').onclick=()=>{closePreview();course.resume();};
   function taskResources(t,body) {
     const lesson=nodes.get(t.lesson);
@@ -903,7 +919,10 @@
     pick:t=>{if(shown===t&&locked)closePreview();else display(t,true);},
     tack:t=>togglePin(t,shown===t?$('article',preview):cardFor(t))
   });
-  course=window.createCourse({$,$$,tag,button,icon,nodes,cardFor,navigate,read,persist,selectView,close:closePreview,permalink,sync,done,external,section,root,changeGoal:updateClient});
+  pcme=window.createPcmeGuide({$,$$,tag,button,icon,external,codeBox,clientPicker,getClient:()=>client,
+    pinned,pin:item=>togglePin(item,cardFor(item)),
+    read,persist,permalink,close:closePreview,selectView,sandbox,root,nodes,navigate});
+  course=window.createCourse({$,$$,tag,button,icon,nodes,cardFor,navigate,read,persist,selectView,close:closePreview,permalink,sync,done,external,section,root,changeGoal:updateClient,pcme});
   for(const id of pinned) saved.prepend(cardFor(nodes.get(id)));
   updatePinIndex();
   if(pinned.size && !mobileShelf()) shelf.hidden=false;
@@ -928,11 +947,12 @@
     results.hidden=!term;
     if(!term) return;
     const termItem=course.termMatch(query.value);
-    const hits=[];
+    const hits=pcme.search(term,clean);
     const system=course.systemFor(query.value);
     const direction=Object.keys(controlGuide.goals).find(k=>clean(controlGuide.goals[k].name)===term);
     const guideId=system?'system-'+system:direction?'route-'+direction:'';
     for(const n of nodes.values()) {
+      if(n.pcme)continue;
       const fields=[n.title, n.en,n.skill,n.parent?.title,n.parent?.en,n.intro,n.exercise,n.check,n.prompt,n.id,plans[n.id]?.join(' '),
         n.id==='start-2'?'AGY Codex Claude Code Antigravity DSH Python 插件':'',n.practice?.title,n.practice?.steps.join('')];
       if(n.id==='controls-1')fields.push(...Object.values(controlGuide.systems).map(s=>s.name+' '+s.host),...Object.values(controlGuide.goals).map(g=>g.name+' '+g.brief));
@@ -951,18 +971,19 @@
       } else if(term.length>1&&clean(Object.values(sample).join(' ')).includes(term))hits.push({n,sample,rank:6});
     }
     hits.sort((a,b)=>a.rank-b.rank || Number(!!b.n.task)-Number(!!a.n.task));
-    for(const {n,rank,sample} of hits) {
+    for(const {n,rank,sample,chapter} of hits) {
       const foundPractice=n.practice && rank>=12;
       const jump=button('jump','',()=>{
         query.value='';
         results.hidden=true;
+        if(chapter){pcme.open(chapter);return;}
         if(n.id==='controls-1'&&guideId){course.openGuide(guideId);return;}
         if(sample){goToCheck(n,sample.id);return;}
         if(n.study)course.learn(n);else navigate(n);
         if(foundPractice) $('.practice',preview).open=true;
       });
       const direct=n.id==='controls-1'&&guideId;
-      const prefix=direct?'控件选型':sample?sample.id+' / '+n.id:n.task?n.id:foundPractice?'跟着做':(n.parent?.title||'章节');
+      const prefix=chapter?'PCME':direct?'控件选型':sample?sample.id+' / '+n.id:n.task?n.id:foundPractice?'跟着做':(n.parent?.title||'章节');
       jump.append(tag('small','',prefix),tag('b','',direct?(system?controlGuide.systems[system].name:controlGuide.goals[direction].name):sample?sample.title:foundPractice?n.practice.title:n.title));
       jump.insertAdjacentHTML('beforeend',icon('go'));
       results.append(jump);
@@ -1018,6 +1039,7 @@
   });
   function readHash(){
     const id=location.hash.slice(1);
+    if(pcme.accepts(id)){pcme.open(id);return;}
     if(/^R0[1-5]$/.test(id)){selectView(true);taskMap.selectRoute(id,true);return;}
     if(/^R05-/.test(id)){selectView(true);taskMap.selectRoute('R05',false);}
     if((id.startsWith('route-')||id.startsWith('system-'))&&course.openGuide(id))return;
@@ -1026,7 +1048,7 @@
     if(id==='skills'){course.skills();return;}
     if(id.startsWith('learn-')&&nodes.get(id.slice(6))?.study){course.learn(nodes.get(id.slice(6)));return;}
     if(id==='map'){course.classic();return;}
-    if(!id && !reader.hidden){selectView(true);return;}
+    if(!id && (!reader.hidden||!sandbox.hidden)){selectView(true);return;}
     if(inspections.has(id)){goToCheck(inspections.get(id).n,id);return;}
     const item=nodes.get(id);
     if(item){if(item.study)selectView(false);navigate(item);}
