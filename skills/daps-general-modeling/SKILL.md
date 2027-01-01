@@ -3,10 +3,12 @@ name: daps-general-modeling
 description: General Modeling · 通用建模。跨资产的通用手工建模与全局兜底。独立制作或修改道具、场景、家具、机械、硬表面和其他物件。能与角色建模、拟合、拓扑或其他专项混合使用。 General polygon modeling for standalone objects, props, environments and hard surfaces. Fill gaps in any modeling workflow or combine with other Skills on the same asset. 支持 PCME 局部试改和截面检查。
 metadata:
   parent: daps
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # General Modeling · 通用建模
+
+PCME 1.6.1 用 `pcme tools --revision R --task foundation` 查看精确变换、物件、网格和形态工具。先读 `pcme display --revision R`，按需要用 `pcme scan --revision R --layers all` 核对层次，编辑用 `pcme foundation --revision R --task mesh --stage P02 --tool precision --params <JSON>` 试算。
 
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
 

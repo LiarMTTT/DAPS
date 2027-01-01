@@ -2,6 +2,18 @@
 
 **简体中文** · [English](CHANGELOG.en.md)
 
+## DAPS v1.4.0
+
+**2027-01-01 · [DAPS 1.4.0](https://github.com/LiarMTTT/DAPS/releases/download/v1.4.0/DAPS-1.4.0.zip) · [PCME 1.6.1 · Windows x64 与 SDK](https://github.com/LiarMTTT/DAPS/releases/download/v1.4.0/PCME-1.6.1-Windows-x64.zip)**　[发行附件与校验值](https://github.com/LiarMTTT/DAPS/releases/tag/v1.4.0)
+
+升级时先保存工程并退出旧工作台。将两个压缩包分别解压到新目录，更新 `DAPS_PCME_ROOT`，让 Agent 使用新 SDK。用 [`pcme status`](skills/daps/references/pcme.md) 核对运行中的 `version` 和本机 `sdk_version` 均为 `1.6.1`。
+
+- 总技能和 13 个专项接入 PCME，覆盖 33 道工序。新增设定集、物理及相关复核。21 道只读，1 道只改选区，11 道可在指定阶段试改。
+- 总线可直接启动工作台、核对在线工程，查询原生工具、建模状态、视口和扫描，试算精确变换、物件、网格和形态编辑。
+- PCME 在普通 GPU 视口和四视图中实时计算工程光照与阴影，支持最多 16 盏平行光、点光、聚光或圆盘面光。底栏可查看显卡、帧率及投影状态。AMD 与 NVIDIA 共用 Direct3D 11 路径，已实测 AMD Radeon RX 7900 XTX，尚未在 NVIDIA 显卡上验证。
+- 编辑阶段从计划、候选、提交传递到回执和工单。阻止省略阶段的新编辑与跨阶段提交。旧回执保留阶段未核实标记。
+- 未知实尺时继续核对 UV、权重、材质和原始点位。设定集增加轮廓点配准，物理增加原配置全链碰撞统计。控件、动作与 UV 复查补充只读证据。
+
 ## DAPS v1.3.1
 
 **修复 DeepSeek Harness 接入 PCME 时拒绝 `--actor dsh` 的问题。** DAPS、SDK、Windows 宿主和回执复核现在都能识别 `dsh`。DSH 可以提交自己的候选并重放回执。相同请求重试只生成一份回执，其他客户端标识不能代交。

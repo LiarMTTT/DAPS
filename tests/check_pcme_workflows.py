@@ -32,6 +32,55 @@ def check_actors(bus, pcme):
                 sdk.Client.assert_called_once_with(actor=actor or 'codex')
 
 
+def check_native_contract(bus, pcme):
+    tools = pcme.native_tools
+    for key in pcme.EDITS:
+        assert not pcme.can_edit(key, None)
+    for args in (['edit', '--task', 'mesh', '--code', 'x'], ['apply', '--candidate', 'x']):
+        with patch.object(sys, 'argv', ['bus.py','pcme',*args,'--revision','example']), \
+                patch.object(pcme, 'sdk') as sdk, patch.object(sys,'stderr',StringIO()):
+            try:
+                bus.main()
+            except SystemExit as exc:
+                assert exc.code == 2 and '--stage' in sys.stderr.getvalue()
+            else:
+                raise AssertionError('stage-less write was accepted')
+            sdk.assert_not_called()
+
+    host = Mock()
+    host.client.project.return_value = dict(title='test.pcme', revision='v')
+    current = dict(live_probe=True, available=True, revision='v', context={'available':True})
+    with patch.object(tools.subprocess, 'Popen') as start:
+        host.status.return_value = current
+        assert tools.launch(host, None, project='test.pcme')['action'] == 'reused'
+        assert not tools.launch(host, None, project='different.pcme')['ready']
+        assert not tools.launch(host, None, blank=True)['ready']
+        host.status.return_value = dict(current,available=False)
+        assert tools.launch(host, None)['action'] == 'protected'
+        start.assert_not_called()
+        with patch.object(tools, '_executable', return_value=Path('app/PCME.exe')), \
+                patch.object(tools.time, 'sleep'):
+            host.status.side_effect = [dict(live_probe=False), dict(current,available=False, context={'empty':True})]
+            launched = tools.launch(host, None, blank=True)
+            assert launched['ready'] and launched['started'] and launched['action']=='started'
+            start.assert_called_once()
+            assert start.call_args.args[0][-1]=='--blank' and not start.call_args.kwargs['shell']
+
+    for task,stage,tool,op in [('model','P14','precision','move'), ('mesh','P02','project','recover'),
+                               ('model','P02','object','visibility'), ('pick','P11','select','all')]:
+        try:
+            tools.foundation(host, 'v', tool, dict(action=op), pcme.can_edit, task=task, stage=stage)
+        except ValueError:
+            continue
+        raise AssertionError('unauthorized foundation action')
+    host.client.foundation.assert_not_called()
+    host.client.foundation.return_value = dict(candidate='c',revision='v',applied=False)
+    result = tools.foundation(host, 'v', 'precision', dict(action='move'), pcme.can_edit,
+                              task='mesh', stage='P02', max_points=4)
+    assert result['candidate']=='c' and not result['applied']
+    assert host.client.foundation.call_args.kwargs['daps']==dict(task='mesh',stage='P02',max_points=4)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--skills',type=Path,default=Path(__file__).resolve().parents[1]/'skills')
@@ -41,6 +90,7 @@ def main():
     import bus
     import daps_pcme as pcme
     check_actors(bus, pcme)
+    check_native_contract(bus, pcme)
     stages = bus.library.route_map()['tasks']
     assert set(stages) == set(bus.OWNERS)
     assert pcme.EDITS == {task:bus.OWNERS[task] for task in pcme.WRITE_STAGES}
@@ -50,7 +100,7 @@ def main():
     assert all(key in stages and stage in stages[key] for key,stage in pcme.REVIEW)
     summary = pcme.workflows(bus.OWNERS,stages,bus.skill_version)
     assert summary['tasks']==len(stages) and not summary['procedures']
-    assert summary['access']==dict(read_only=16,candidate_only=10,selection_only=1,specialist_only=26)
+    assert summary['access']==dict(read_only=22,candidate_only=10,selection_only=1,specialist_only=20)
     assert not summary['live_requests'] and summary['signoff'] is None
     installed = summary['host']['installed']
     native_stages, writable, combinations = 0, 0, 0
@@ -67,7 +117,11 @@ def main():
                 continue
             native_stages += 1
             assert plan['native']['stage']==stage and not plan['native']['automatic_fallback']
-            assert all(s['owner'] in ('PCME','DAPS','Artist') for s in plan['steps'])
+            if task in pcme.SUPPLEMENT:
+                assert plan['native']['specialist_required'] and spec['access']=='read_only'
+                assert not any(s['access']=='candidate_only' for s in plan['steps'])
+            else:
+                assert all(s['owner'] in ('PCME','DAPS','Artist') for s in plan['steps'])
             write = task in pcme.EDITS and (task,stage) not in pcme.REVIEW
             assert write == (spec['access']=='candidate_only')
             assert write == pcme.can_edit(task,stage)
@@ -84,7 +138,15 @@ def main():
             assert ('pcme_select' in ops)==(write or task=='pick')
             if write:
                 assert '--stage '+stage in ops['pcme_trial']['interface']
+                assert '--stage '+stage in ops['pcme_commit']['interface']
                 assert ops['pcme_replay']['recheck']==pcme.RECHECK[task]
+            if task in ('reference','physics','physics-check','motion-check','controls-check','verify','diagnose'):
+                expected = {'reference':'pcme_reference','controls-check':'pcme_pose',
+                            'verify':'pcme_uv_quality','diagnose':'pcme_uv_quality'}.get(task,'pcme_physics')
+                assert ops[expected]['access']=='observe'
+            if task=='mesh' and write:
+                assert {'pcme_scan','pcme_display','pcme_tools'} <= ops.keys()
+                assert '--stage '+stage in ops['pcme_trial']['foundation']['preview']
             if task in pcme.RIG_TASKS and write:
                 assert 'pcme_rig' in ops and '--rig-steps' in ops['pcme_trial']['interface']
                 assert ops['pcme_trial']['rig']['all_original_chains']

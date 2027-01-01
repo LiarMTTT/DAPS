@@ -405,6 +405,7 @@ daps/scripts/daps_library.py
 daps/scripts/daps_methods.py
 daps/scripts/daps_names.py
 daps/scripts/daps_pcme.py
+daps/scripts/daps_pcme_tools.py
 daps/scripts/project_cli.py
 daps/scripts/project_receipts.py
 daps/scripts/project_store.py

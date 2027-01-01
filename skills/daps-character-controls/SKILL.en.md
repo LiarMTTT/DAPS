@@ -2,11 +2,13 @@
 name: daps-character-controls
 description: Compare rigging, full-body, spline, picker and face capture workflows across hosts. Build or inspect animator-facing Blender character controls, handle visibility, IK goals and poles, IK/FK matching, space switches, expression sliders and linked offsets. Diagnose selection failures, switching pops and incomplete resets.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   parent: daps
 ---
 
 # Character Controls · 角色控件
+
+P11 `controls-check` reads pose evidence with `pcme rig --revision R --query pose`. Check poles, constraints and reset in the original host.
 
 **PCME 1.2.0+**　Use the [native adapter](../daps/references/pcme.md) first. From this Skill directory run `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-character-controls`. Use the same prefix through `bus.py` for each command below. Check the scope with `plan controls --stage P11`.
 

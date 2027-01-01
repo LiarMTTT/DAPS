@@ -2,11 +2,13 @@
 name: daps-animation
 description: Animate a rigged 3D character in Blender. Author editable steps, turns, stops, waves and finger poses. Verify support intervals, bend direction, IK, retargeting and GLB or FBX playback.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
   parent: daps
 ---
 
 # 3D Animation · 三维动作
+
+For P13 `motion-check`, compare all-chain counts, contacts and pose with `pcme physics --revision R --clip N --frame F` and a matching `pcme rig` sample. Verify original motion and target playback separately.
 
 **PCME 1.2.0+**　Use the [native adapter](../daps/references/pcme.md) first. From this Skill directory run `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-animation`. Use the same prefix through `bus.py` for each command below. Check the scope with `plan animate --stage P13`. P12 is read-only.
 

@@ -2,11 +2,13 @@
 name: character-reference
 description: Generate a full character reference set from one illustration. Organize and reuse supplied sheets directly, including turnarounds, breakdowns, colors and expressions.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   parent: daps
 ---
 
 # Character Reference Sheets · 角色设定集
+
+**PCME 1.6.1**　For an existing 3D project use the [native bus](../daps/references/pcme.md#english-quick-reference), `pcme workflows --skill character-reference` and `plan reference --stage P01`. Compare the image plane, scale and outline landmarks with `pcme reference --revision R --pairs <pairs_json>`. Check the proposed fit and hidden areas manually. This read does not apply or approve the alignment. Standalone reference art remains here.
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
 

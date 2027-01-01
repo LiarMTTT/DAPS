@@ -6,7 +6,7 @@
 
 **Digital Art Production Pipelines** brings together 15 Skills for character production. Start from an illustration, prepare reference sheets and fit a base mesh or model from scratch. You can also pick up an existing project for texturing, rigging, animation or rendering.
 
-**[DAPS v1.3.1](CHANGELOG.en.md#daps-v131)** fixes the PCME adapter rejecting `--actor dsh` for DeepSeek Harness. Update the Skills, SDK and Windows engine together.
+**[DAPS v1.4.0](https://github.com/LiarMTTT/DAPS/releases/tag/v1.4.0) · 2027-01-01** pairs with PCME 1.6.1. Open the workbench with `pcme launch` and orbit the model to inspect project lighting and real-time shadows. Reference alignment and full-chain collision checks are read-only. Trials, commits and handbacks retain the editing stage. [Changelog](CHANGELOG.en.md#daps-v140)
 
 **3D is the main focus of development. Live2D is a separate branch, and its results are currently below expectations.**
 
@@ -27,13 +27,15 @@ Try asking the agent to place a cup on a table without moving anything else. It 
 | Keep edits on the right revision | Preview a change on a copy, check its scope and commit a passing candidate. Writes stop on human takeover or a stale revision. An identical retry with the same request ID commits only once. |
 | Hand off a reviewable result | Keep the source, candidate, history and receipt together. DAPS can replay the operation and check geometry and protected areas. The artist judges the shape, motion and render. |
 
-**Coverage.** Of the 27 native tasks, 15 are read-only, one changes only the selection and 11 allow candidate edits at specific stages. They span modeling, topology, sculpting, UVs, painting, technical art, rigging, controls and animation. The SDK also exposes general editing operations. DAPS routes and verifies the supported tasks.
+**Native coverage.** The main Skill and 13 specialists use PCME for 33 of 53 tasks. Of those 33, 21 are always read-only, one changes only the selection and 11 allow trial edits at specific stages. Keep full simulation and target verification in their original hosts. Live2D stays independent. [Startup and tools](skills/daps/references/pcme.md#english-quick-reference)
 
-**[Download PCME 1.5.1 for Windows x64](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.1/PCME-1.5.1-Windows-x64.zip)** · [Release files and checksums](https://github.com/LiarMTTT/DAPS/releases/tag/v1.3.1)
+**Real-time lighting and shadows.** Material and solid views use up to 16 project lights. Press `Ctrl+Q` for four views and inspect shadows as you orbit, pan or zoom. The Windows x64 workbench supports AMD and NVIDIA through Direct3D 11. Testing covered an AMD Radeon RX 7900 XTX. NVIDIA hardware testing is still pending. The status bar shows the active GPU or CPU fallback. Use `F9` to verify full materials and reflections.
+
+**[Download PCME 1.6.1 for Windows x64](https://github.com/LiarMTTT/DAPS/releases/download/v1.4.0/PCME-1.6.1-Windows-x64.zip)** · [Release files and checksums](https://github.com/LiarMTTT/DAPS/releases/tag/v1.4.0)
 
 1. Extract the complete archive to a writable folder. Open `交付/PCME.exe` for the workbench and spatial sandbox. Press F3 to find tools. Keep `engine` and `扫描方案` next to the executable.
 2. To connect an agent, [configure the included Python SDK](skills/daps/references/pcme.md#english-quick-reference). Set `DAPS_PCME_ROOT` to the absolute path of the `PCME` directory containing `pcme_sdk.py`. The SDK also supports a headless sandbox.
-3. The [DAPS Skill archive](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.1/DAPS-1.3.1.zip) contains the adapter. Existing Blender workflows can run independently. The character generation parameter library is excluded from this release.
+3. The [DAPS 1.4.0 Skill archive](https://github.com/LiarMTTT/DAPS/releases/download/v1.4.0/DAPS-1.4.0.zip) contains the adapter. Existing Blender workflows can run independently. The character generation parameter library is excluded from this release.
 
 **DeepSeek Harness (DSH)** users should run `python -I -B -X utf8 scripts/bus.py pcme --actor dsh status` from the main DAPS Skill folder. Pass `--actor dsh` on every PCME call. Omitting it selects `codex`. Use the same client identifier for preview and commit.
 

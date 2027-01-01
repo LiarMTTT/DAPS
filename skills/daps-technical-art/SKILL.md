@@ -20,6 +20,8 @@ metadata:
 
 在 PCME 工程里先从总线查 `pcme workflows --skill daps-technical-art`。按[原生接入](../daps/references/pcme.md#材质镜头与特效)用 `plan ta --stage P10` 试改镜头和材质。P06、P09 与 `ta-check` 只回查。沿用工程贴图和全部原始动骨。用同帧、同机位、同曝光核对法线、成图和特效，再检查相邻帧。首帧重放通过后保留人工签收。
 
+在 PCME 1.6.1 用 `pcme studio --revision R --query lights` 核对灯具设置。检查带关键帧的灯光时，用 `pcme studio --revision R --query illumination --frame F` 读取目标帧。按[实时光影说明](../daps/references/pcme.md#实时光影)复查已应用的灯光和投影，用 F9 核对反射、透射和完整材质。
+
 先确认画面中要改善的具体部位和要保留的表现，已有要求直接沿用。区分试光、返修、出图、引擎验证和仅查原因。总线 `plan ta` 指引制作，`plan ta-check` 只读复核。独立使用时从手头输入进入。
 
 ## 按现有输入开始

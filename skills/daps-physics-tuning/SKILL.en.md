@@ -2,11 +2,13 @@
 name: daps-physics-tuning
 description: Check complete live bone feedback, natural gravity, contacts and settling for hair, clothing and accessories. Investigate disconnected rigid bodies, conflicting drivers, clipping, caches and existing cloth parameters.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
   parent: daps
 ---
 
 # Physics Tuning · 物理调试
+
+**PCME 1.6.1**　Use the [native bus](../daps/references/pcme.md#english-quick-reference), `pcme workflows --skill daps-physics-tuning`, `plan physics --stage P13` or `plan physics-check --stage P13`. Read cumulative all-chain solves, collision tests and contacts with `pcme physics --revision R --clip N --frame F`. Paging only limits returned rows. Distinguish undeclared, blocked and untested cases. Check live feedback and settling in the original host with every chain active. Leave approval to the artist.
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
 

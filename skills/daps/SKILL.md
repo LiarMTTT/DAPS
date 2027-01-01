@@ -2,7 +2,7 @@
 name: daps
 description: DAPS · 数字艺术生产管线。按中英文名称调用角色设定集、角色建模、通用建模、网格体评估、素体拟合、角色控件、物理调试等专项。主力开发 3D，Live2D 是独立分支。负责知识检索、工程续接和交付复核。 Route requests by English or Chinese Skill name. Coordinate 3D production, character controls, an independent Live2D branch and local project reviews. 支持按工序和阶段选择 PCME。
 metadata:
-  version: "1.3.1"
+  version: "1.4.0"
 ---
 
 # DAPS · 数字艺术生产管线
@@ -25,9 +25,11 @@ DAPS（Digital Art Production Pipelines）负责选择工序、调用专项和�
 
 工作区已接入 PCME 时，在支持的几何工序优先使用 [PCME 原生总线](references/pcme.md)。先用 `list` 查本机 SDK 与专项范围，再用 `plan` 确认本次能读、能选还是能提交副本。查在线状态用 `pcme status`。没有活动工程、人工已接管或版本过期时先停写，不能自动换 Blender 执行。原始解算、复杂控件和 Live2D 沿用各自环境。
 
+**PCME 1.6.1**　用户要求打开工作台时执行 `pcme launch`，指定工程用 `pcme launch --open 项目名.pcme`。复用同一工作台，不同工程、未就绪和人工接管时保留现场。计划与启动分开。用 `pcme tools --revision R` 查权限，`pcme foundation` 做受控试算，`pcme scan` 和 `pcme display` 只读。R 取自 `pcme status`。试算和提交必须带同一 `--stage`。旧回执只重放，不能据此认定阶段。角色设定集、物理调试只补充三维量测，Live2D 独立。
+
 DeepSeek Harness 调用 PCME 时使用 `pcme --actor dsh <子命令>`，省略客户端标识时默认为 `codex`。
 
-PCME 1.3.0 通过[材质、镜头与特效](references/pcme.md#材质镜头与特效)处理 `ta`。只在 P10 试改，P06、P09 和 `ta-check` 只读。交回时重放首帧，另验同机位成图、连续帧和目标端。
+PCME 通过[材质、镜头与特效](references/pcme.md#材质镜头与特效)处理 `ta`。只在 P10 试改，P06、P09 和 `ta-check` 只读。用[实时光影](references/pcme.md#实时光影)检查已应用的工程灯和投影，交回时重放首帧，另验同机位成图、连续帧和目标端。
 
 PCME 1.2.0 起可通过[绑定与动画](references/pcme.md#绑定与动画)处理 P11 的 `rig`、`controls` 和 P13 的 `animate`。按实际骨名读取工作姿势和窗口播放帧。保留原始动作、全套物理动骨、解算配置和依赖，逐链核对。原宿主依赖不全时停写。P12 仍由独立复查负责。
 

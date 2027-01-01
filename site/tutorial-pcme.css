@@ -95,7 +95,7 @@
 .pc-package .external { grid-column:1/-1; display:flex; align-items:center; width:100%; text-decoration:none; font-size:16px; color:white; margin:0 0 3px; gap:8px; line-height:1.55; min-height:32px }
 .pc-package .external small { color:var(--yellow); font-size:13px }
 .pc-package .external svg { margin-left:auto; transform:rotate(135deg); color:var(--yellow) }
-.pc-package code { font:13px/1.6 Consolas,monospace; color:#bdccdd }
+.pc-package code { overflow-wrap:anywhere; font:13px/1.6 Consolas,monospace; color:#bdccdd }
 .pc-package .pc-dirpath { grid-column:1/-1; margin-left:24px; padding-left:11px; border-left:1px solid #697685; color:#d8e3e8 }
 .pc-hash { display:inline-flex; gap:2px; color:#a2e8d4; font-size:12px; line-height:1.7 }
 .pc-hash .ico { width:13px }

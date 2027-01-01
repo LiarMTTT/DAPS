@@ -2,11 +2,13 @@
 name: character-reference
 description: Character Reference Sheets · 角色设定集。从一张角色原画生成全套角色设定集，包含多视图、拆件、色板和表情。已有整套设定集时整理复用，按需补缺。支持 GPT Image、指定绘图工作流与离线图集。 Generate a full character reference set from one illustration. Organize and reuse supplied sheets directly, including turnarounds, breakdowns, colors and expressions.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   parent: daps
 ---
 
 # Character Reference Sheets · 角色设定集
+
+**PCME 1.6.1**　已有三维工程需要叠图时，按[原生接口](../daps/references/pcme.md)运行 `pcme workflows --skill character-reference` 和 `plan reference --stage P01`。用 `pcme reference --revision R --pairs <点对JSON>` 对照参考平面、实尺、轮廓点和稳定顶点。检查偏差与建议比例，另验遮挡。该查询不写入参考图，不签收。纯设定图、拆件继续走本专项。
 
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
 

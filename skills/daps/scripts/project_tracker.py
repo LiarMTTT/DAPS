@@ -299,6 +299,8 @@ def summarize(state, files):
                 "no_complete_triangle": "选区没有完整三角面，复查测量范围",
             }.get(recheck["state"], "核对专项复查结果")
             issues.append("PCME " + recheck["task"] + "　" + follow)
+        if recheck and receipt.get("stage_verified") is False:
+            issues.append("PCME 旧回执没有阶段信息，阶段未经核实")
         label = ("暂存" if spec["scope"] == "parked" else "需复测" if stale else
                  "返修中" if blocked else "已验收" if accepted else "待验收" if made else
                  "待上游" if issues else "待制作")
@@ -308,6 +310,8 @@ def summarize(state, files):
                          receipt_status=receipt.get("status"))
         if recheck:
             rows[key]["pcme_recheck"] = dict(recheck)
+            if "stage_verified" in receipt:
+                rows[key]["pcme_recheck"].update(stage=receipt.get("stage"), stage_verified=receipt["stage_verified"])
     display = [rows[x["id"]] for x in state["items"]]
     groups = dict.fromkeys(r["track"] for r in display)
     tracks = [dict(track=t, **aggregate([r for r in display if r["track"] == t], confirmed)) for t in groups]
@@ -358,7 +362,8 @@ def _delivery(state, row, rows, event, files, handback, skills=None):
     if receipt:
         work["receipt"] = dict(event["receipt"], status=receipt["status"])
         if receipt.get("host") == "pcme":
-            work["receipt"].update(host="pcme", task=receipt["task"], recheck=receipt["recheck"])
+            work["receipt"].update(host="pcme", task=receipt["task"], stage=receipt["stage"],
+                                   stage_verified=receipt["stage_verified"], recheck=receipt["recheck"])
         if is_fit:
             work["receipt"]["fit_target"] = receipt["fit_target"]
     work["note"] = text(event.get("note", ""), "制作说明", True)

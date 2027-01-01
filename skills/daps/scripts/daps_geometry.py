@@ -391,8 +391,13 @@ def compare(before, after, *, max_move_mm=None, topology=False):
                   mapped=len(mapping), status=delta['status'], lost=delta['missing_dependencies'],
                   triangle_policy=delta['triangle_policy'], coverage='polygon_edges_only', signoff=None,
                   polygons={k:_polygon_summary(delta[k]) for k in ('before','after')})
+    # Layout and attached data are comparable even when distances cannot be
+    # expressed in millimetres. Missing pages must never look like a match.
+    for k in ('p', 'uv', 'weights', 'material', 'seams'):
+        result[k+'_equal'] = bool(k in before.arrays and k in after.arrays and
+                                  np.array_equal(before[k], after[k]))
     if max_move_mm is None and not all(x.meta['scale_known'] and x.meta['unit']=='工程毫米' for x in (before,after)):
-        return dict(result, metric_check='scale_unknown')
+        return dict(result, metric_check='scale_unknown', guard=None)
     guard = _tool('daps-general-modeling', 'mesh_guard')
     def capture(page, surface):
         faces, edges = surface
@@ -416,9 +421,6 @@ def compare(before, after, *, max_move_mm=None, topology=False):
     if result['ids_equal'] and len(protected):
         tool = _tool('daps-base-mesh-fitting', 'fit_scope')
         result['protection'] = tool.assess_vertices(a.vertices, b.vertices, protected)
-    for k in ('uv', 'weights', 'material', 'seams'):
-        if k in before.arrays and k in after.arrays:
-            result[k+'_equal'] = bool(np.array_equal(before[k], after[k]))
     return result
 
 
@@ -427,11 +429,11 @@ def recheck(mode, before, after, comparison):
     check = dict(task=mode, signoff=None, writes_mesh=False, scope='verified_history',
                  state='review', basis='local_rest')
     if mode=='rig-check':
-        if not comparison['ids_equal'] or not comparison['layout_equal'] or not comparison.get('uv_equal',True) or not comparison.get('material_equal',True):
+        if not all(comparison.get(k+'_equal') for k in ('ids','layout','p','uv','material')):
             raise ValueError('绑定前后基础网格、UV 或材质发生变化')
         check.update(before=inspect(before,mode),after=inspect(after,mode),coverage='whole_skeleton',geometry_preserved=True)
     elif mode in ('diagnose','material-readback'):
-        if not comparison['ids_equal'] or not comparison['layout_equal'] or not comparison['weights_equal'] or not comparison['material_equal']:
+        if not all(comparison.get(k+'_equal') for k in ('ids','layout','p','weights','material')):
             raise ValueError('UV 交回后顶点、面布局、权重或材质索引不一致')
         check.update(before=inspect(before,mode),after=inspect(after,mode),coverage='full_corner_snapshot',
                      geometry_preserved=True,active_layer=after.meta.get('uv_active',0),pins=after.meta.get('uv_pins',[]))
@@ -462,13 +464,17 @@ def recheck(mode, before, after, comparison):
                 check['state'] = 'reselect_or_review'
     else:
         raise ValueError('未知的候选复查工序')
+    if comparison.get('metric_check') == 'scale_unknown':
+        check['metric_check'] = 'scale_unknown'
+        if check['state'] == 'review':
+            check['state'] = 'scale_unknown'
     return check
 
 
 def brief(action, result):
     """Bound the CLI result. The full engine report remains in local storage."""
     out = {k:result[k] for k in ('revision', 'current_revision', 'model', 'after', 'candidate', 'status',
-           'applied', 'waiting', 'valid', 'choice', 'duplicate', 'visual') if k in result}
+           'applied', 'waiting', 'valid', 'choice', 'duplicate', 'visual', 'stage', 'task') if k in result}
     out.update(host='pcme', action=action, signoff=None)
     if action == 'select' and 'selection' in result:
         s = result['selection']
@@ -505,6 +511,7 @@ def brief(action, result):
         out['saved'] = {k:saved[k] for k in ('file', 'reopened', 'model', 'steps', 'sha256') if k in saved}
         daps = saved['daps']
         out['saved']['daps'] = {k:daps[k] for k in ('file','schema','sha256','child','source','source_snapshot','input_sha256')}
+        out['saved']['daps'].update({k:daps[k] for k in ('task','stage') if k in daps})
         out['saved']['checks'] = len(saved['retest'])
         change = dict(daps['change'])
         change['peak'] = round(change['peak'], 4)

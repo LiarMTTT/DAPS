@@ -2,11 +2,13 @@
 name: daps-animation
 description: 3D Animation · 三维动作。为已绑定的 3D 角色制作或检查可编辑骨骼动作。用于 Blender 关键帧、迈步转身、急停衔接、挥手与手指表演、IK 极向、分段接地、跨体型重定向及 GLB 或 FBX 回放对照。 Animate a rigged character and verify planted feet, wrist and finger timing, IK, retargeting and playback.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
   parent: daps
 ---
 
 # 3D Animation · 三维动作
+
+P13 的 `motion-check` 可用 `pcme physics --revision R --clip N --frame F` 和同帧 `pcme rig` 只读核对全链计数、接触与姿势。原动作与目标端回放另验。
 
 **PCME 1.2.0+**　优先用[原生总线](../daps/references/pcme.md)。在本专项目录执行 `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-animation`。以下子命令均接在同一条 `bus.py` 命令后。用 `plan animate --stage P13` 核对范围。P12 只回查。
 

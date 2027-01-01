@@ -137,8 +137,8 @@
       const add=(chapter,title,rank)=>hits.push({chapter,n:{title},rank});
       if(['pcme','空间沙盒','沙盒','pcme空间沙盒','pcme151','pcme教程'].includes(term))add('pcme',guide.title,-6);
       const aliases={
-        setup:'windows x64 下载 解压 pcme.exe 软件安装',
-        connect:'连接 依赖 PowerShell SDK DSH --actor dsh Codex AGY Claude MCP pcme status 无窗口 空白工程 自检 headless Sandbox',
+        setup:'windows x64 下载 解压 pcme.exe 软件安装 Blender 网格高亮 SHA-256',
+        connect:'pcme launch --open --blank 启动 连接 依赖 PowerShell SDK DSH --actor dsh Codex AGY Claude MCP pcme status 无窗口 空白工程 自检 headless Sandbox',
         inspect:'空间沙盒 邻环 rings geometry 穿透 遮挡 扫描 原面编号',
         workflows:'权限 工序查询 workflows 只读 仅改选区 可试改 P00 P15',
         tools:'参数化工具 base_precision snap 工作点 吸附',trial:'试算 试改 锁区',handback:'handback 回执 重试 提交',
@@ -239,6 +239,15 @@
             '& $python -m pip install -r "$env:DAPS_PCME_ROOT\\requirements.txt"'
           ].join('\n'));
           code('② 切换到 daps 总技能目录',status);
+          const launch=tag('details','pc-more');
+          launch.append(tag('summary','','可选 · 按需启动或复用工作台'),
+            tag('p','pc-dir','需要打开指定副本时，输入本机工程库文件名或绝对路径。空工程请用 --blank 替换 --open 及路径。确认返回的 ready、action 和 project，再执行 status。'));
+          snippet(launch,'PowerShell · 打开本机工程',[
+            "$project = Read-Host '工作副本的 .pcme 文件名或绝对路径'",
+            "if (!$project) { throw '请指定工作副本' }",
+            pc+'launch --open "$project" --timeout 45'
+          ].join('\n'));
+          box.append(launch);
           const options=tag('details','pc-more');
           options.append(tag('summary','','可选 · MCP 和 Python SDK'));
           snippet(options,'MCP 配置 · PCME 解压根目录','.\\交付\\engine\\pcme-core.exe --configs');
@@ -260,12 +269,40 @@
           break;
         case 'inspect':
           code('PowerShell · 只读一圈邻域',withRevision('geometry --rings 1'));
+          code('PowerShell · 只读视口显示',withRevision('display'));
+          code('PowerShell · 只读参考平面',withRevision('reference'));
+          break;
+        case 'tools':
+          code('PowerShell · 只读基础工具目录',withRevision('tools --task foundation'));
+          code('PowerShell · 精确变换参数',withRevision('tools --preset base_precision --operation snap'));
           break;
         case 'trial':
           code('PowerShell · 只读工序计划',bus+'plan mesh --stage P02 --available pcme');
           code('PowerShell · 查询当前状态',status);
+          const trial=tag('details','pc-more');
+          trial.append(tag('summary','','可选 · P02 限向位移试算'),
+            tag('p','pc-dir','独立练习。只在已确认毫米比例、锁区和选区的工作副本使用。试算沿 Z 轴移动 0.1 mm，不执行吸附或提交。核对基准修订号和点数上限，记录候选编号。'));
+          snippet(trial,'PowerShell · 只生成候选',[
+            "$revision = Read-Host '已核对的选区修订号'",
+            "$count = Read-Host '允许移动的最大点数'",
+            "$trialId = Read-Host '本次试算的唯一请求号'",
+            "if (!$revision -or !$count -or !$trialId) { throw '请核对试算参数' }",
+            pc+'edit --task mesh --stage P02 --revision "$revision" --code "move(selection,Z * 0.1mm)" --max-move-mm 0.11 --max-points "$count" --request-id "$trialId"'
+          ].join('\n'));
+          box.append(trial);
           break;
         case 'handback':
+          const commit=tag('details','pc-guard');
+          commit.append(tag('summary','','确认并授权后 · 提交 P02 候选'),
+            tag('p','pc-dir','仅限同一客户端在 P02 试算、仍有效且已确认的候选。提交沿用试算时的修订号和阶段，工序由候选记录。每笔新提交使用新请求号，超时重试时原样复用。'));
+          snippet(commit,'PowerShell · 写入工作副本',[
+            "$revision = Read-Host '试算时的基准修订号'",
+            "$candidate = Read-Host '已确认的 P02 候选号'",
+            "$commitId = Read-Host '本笔提交的唯一请求号'",
+            "if (!$revision -or !$candidate -or !$commitId) { throw '请核对提交参数' }",
+            pc+'apply --stage P02 --revision "$revision" --candidate "$candidate" --request-id "$commitId"'
+          ].join('\n'));
+          box.append(commit);
           code('PowerShell · 复测已保存的副本',[
             "$report = Read-Host '回执 .pcme.daps.json 路径'",
             "$before = Read-Host '编辑前 .pcme 或输入快照路径'",
@@ -280,6 +317,7 @@
         case 'motion':
           code('PowerShell · 骨架摘要',withRevision('rig --query summary'));
           code('PowerShell · 动骨清单',withRevision('rig --query physics'));
+          code('PowerShell · 全链解算与碰撞',withRevision('physics'));
           break;
         default:return;
       }
@@ -413,7 +451,8 @@
       const box=tag('div','pc-files');
       const files=[
         ['01','DAPS · 15 个 Skill','DAPS-'+version+'.zip','daps/SKILL.md','daps/scripts/bus.py'],
-        ['02','PCME · Windows x64','PCME-'+engine+'-Windows-x64.zip','交付/PCME.exe','PCME/pcme_sdk.py']
+        ['02','PCME · Windows x64','PCME-'+engine+'-Windows-x64.zip','交付/PCME.exe','PCME/pcme_sdk.py'],
+        ['03','Blender · 网格高亮（可选）','DAPS-Mesh-Highlight-0.1.0.zip']
       ];
       for(const [num,name,file,...paths] of files){
         const dest=release+'download/v'+version+'/'+file;
@@ -605,7 +644,7 @@
       const top=tag('header','pc-head');
       top.append(tag('div','pc-overline','PCME  /  FAQ'),tag('h2','','常见问题'));
       body.append(top);
-      const links=['connect','connect','handback','trial','setup','inspect','setup','motion'];
+      const links=['connect','connect','handback','trial','setup','inspect','setup','motion','surface','setup'];
       guide.faq.forEach(([q,a],i)=>{
         const row=tag('details','pc-faq-row');
         row.append(tag('summary','',q),tag('p','',a));

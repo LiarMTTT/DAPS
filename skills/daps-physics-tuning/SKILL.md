@@ -2,11 +2,13 @@
 name: daps-physics-tuning
 description: Physics Tuning · 物理调试。核验完整动骨与实时回写，在自然重力下调试头发、衣摆和配饰的锚点、刚体关节、碰撞与回稳。定位刚体空跑、重复驱动、穿插和缓存异常。支持既有布料参数检查。 Check complete live bone feedback, natural gravity, contacts and settling on an animated character.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
   parent: daps
 ---
 
 # Physics Tuning · 物理调试
+
+**PCME 1.6.1**　按[原生接口](../daps/references/pcme.md)运行 `pcme workflows --skill daps-physics-tuning`，用 `plan physics --stage P13` 或 `plan physics-check --stage P13` 定位。用 `pcme physics --revision R --clip N --frame F` 读取原配置全链累计解算、碰撞测试与接触。分页只限制返回行。未声明、依赖缺失、未测碰撞分别记录，不据此判定没有穿插。最终在原宿主复查实时回写和回稳。禁止简化、关层和代签。
 
 **简体中文** · [English](SKILL.en.md)　For requests in English, follow the English edition.
 

@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 from daps_geometry import PAIR_PARTS, SINGLE_PARTS
+import daps_pcme_tools as native_tools
 
 HERE = Path(__file__).resolve().parent
 SKILLS = HERE.parents[1]
@@ -21,7 +22,8 @@ RIG_TASKS = ('rig','controls','animate')
 PARTS = ('uv', 'rig', 'shapes')
 INSPECTIONS = tuple(SINGLE_PARTS)
 PAIRS = tuple(PAIR_PARTS)
-READS = {'pick', 'ta-check', *INSPECTIONS, *PAIRS}
+SUPPLEMENT = {'reference', 'physics', 'physics-check', 'controls-check', 'motion-check', 'verify'}
+READS = {'pick', 'ta-check', *INSPECTIONS, *PAIRS, *SUPPLEMENT}
 MODELING = ('P02','P03','P04','P05','P06','P07','P08')
 WRITE_STAGES = {
     'mesh': MODELING, 'model': MODELING, 'hair-model': ('P06',),
@@ -30,6 +32,16 @@ WRITE_STAGES = {
     'ta': ('P10',),
     'rig': ('P11',), 'controls': ('P11',), 'animate': ('P13',),
 }
+VALID_STAGES = sorted(set().union(*WRITE_STAGES.values()))
+
+
+def stage_compatible(live):
+    table = live.get('daps_stages')
+    return (live.get('daps_stage_required') is True and isinstance(table,dict)
+            and table.keys() == WRITE_STAGES.keys()
+            and all(table[k] in (values,list(values)) for k,values in WRITE_STAGES.items()))
+
+
 # Same task, different evidence. Do not offer a mesh write at kickoff, animation or delivery review.
 REVIEW = {
     ('ta','P06'):'material-readback', ('ta','P09'):'material-readback',
@@ -50,6 +62,12 @@ RECHECK = {
 }
 # Concise machine-readable boundaries are shared by plan, direct Skill calls and the offline matrix.
 EVIDENCE = {
+    'reference': ('reference_registration_and_outline', 'source_images_and_artist_alignment'),
+    'physics': ('all_chain_measurements_and_contacts', 'original_solver_and_feedback'),
+    'physics-check': ('all_chain_measurements_and_contacts', 'original_solver_and_settling'),
+    'controls-check': ('pose_and_deform_groups', 'original_controls_poles_and_reset'),
+    'motion-check': ('clip_sample_and_all_chain_contacts', 'original_motion_and_playback'),
+    'verify': ('uv_quality_and_material_channels', 'target_import_and_render'),
     'pick': ('selection_and_locks', 'second_view_and_intent'),
     'assess': ('rest_mesh_and_key_coverage', 'deformation_and_motion'),
     'base-register': ('template_layout_and_dependencies', 'neck_and_body_landmarks'),
@@ -71,7 +89,7 @@ CHANNELS = ('codex', 'claude', 'agy', 'dsh', 'desktop', 'test')
 
 
 def can_edit(task, stage):
-    return task in EDITS and (stage is None or stage in WRITE_STAGES[task])
+    return task in EDITS and stage in WRITE_STAGES[task]
 
 
 def procedure(task, stage):
@@ -82,6 +100,8 @@ def procedure(task, stage):
     mode = RECHECK[task] if write else REVIEW.get((task, stage), task if task in READS else None)
     if task=='ta-check':mode='material-readback'
     proof, remaining = EVIDENCE.get(mode, ('rest_inventory', 'scope_and_budget'))
+    if task in SUPPLEMENT:
+        mode = {'verify':'material-readback', 'controls-check':'rig-check', 'motion-check':'rig-check'}.get(task)
     if task in ('ta','ta-check'):
         if write:proof='studio_replay_and_first_frame'
         remaining='matched_frames_and_target_import'
@@ -92,7 +112,7 @@ def procedure(task, stage):
         remaining = {'P11':'rig_pose_and_weights', 'P12':'expressions_drivers_and_reset',
                      'P13':'motion_with_all_original_chains', 'P14':'source_export_reimport_and_target',
                      'P15':'delivery_and_artist_review'}[stage]
-    return dict(stage=stage, access='candidate_only' if write else
+    return dict(stage=stage, supplemental=task in SUPPLEMENT, access='candidate_only' if write else
                 ('selection_only' if task == 'pick' else 'read_only'),
                 inspection=None if write or mode == 'pick' else mode, recheck=mode if write else None,
                 evidence=proof, remaining=remaining, pair=mode in PAIRS)
@@ -182,7 +202,8 @@ def capabilities():
                         and isinstance(item.value, ast.Constant) and isinstance(item.value.value, str)):
                     version = item.value.value
     return dict(configured=p is not None, installed=installed(p), sdk_version=version, protocol='native/v1',
-                geometry='pcme.geometry.1', receipt=SCHEMA, live_probe=False,
+                geometry='pcme.geometry.1', receipt=SCHEMA, live_probe=False, stage_required=True,
+                native_commands=list(native_tools.COMMANDS),
                 studio='pcme.studio/1' if installed(p) and (p/'lib/stage_tools.py').is_file() else None,
                 rig='pcme.rig/1' if installed(p) and (p/'lib/rig_tools.py').is_file() else None,
                 edit=sorted(EDITS), read=sorted(READS), priority=['pcme', 'blender'],
@@ -199,7 +220,7 @@ def specialist(skill, tasks):
         'daps-uv-texture':'material_and_uv_workflow',
     }
     return dict(read=sorted(READS.intersection(tasks)), edit=sorted(EDITS.keys() & set(tasks)),
-                geometry_only=not set(tasks).intersection((*RIG_TASKS,'ta','ta-check')), specialist_input=inputs.get(skill,'specialist_working_copy'),
+                geometry_only=not set(tasks).intersection((*RIG_TASKS,'ta','ta-check',*SUPPLEMENT)), specialist_input=inputs.get(skill,'specialist_working_copy'),
                 automatic_handoff=False)
 
 
@@ -226,7 +247,22 @@ def route(task, state, busy=False, annotation=False, surface=False, stage=None):
         # A Blender viewport coordinate is not a PCME stable point/shot.
         state = 'reselect'
     elif state not in ('unavailable', 'reread_before_write', 'reselect'):
-        add('pcme_geometry', 'observe', inspection_command(spec['inspection']))
+        if task not in ('reference','physics','physics-check'):
+            add('pcme_geometry', 'observe', inspection_command(spec['inspection']))
+        if task == 'reference':
+            add('pcme_reference','observe','pcme reference --revision <revision> --pairs <landmarks_json>')
+        if task in ('physics','physics-check','motion-check','animate'):
+            add('pcme_physics','observe','pcme physics --revision <revision> --clip <clip> --frame <frame>')
+            steps[-1].update(all_original_chains=True, original_solver_required=True)
+        if task in ('controls-check','motion-check'):
+            query='pose' if task=='controls-check' else 'sample --clip <clip> --frame <frame>'
+            add('pcme_pose','observe','pcme rig --revision <revision> --query '+query)
+        if task in ('diagnose','verify') or spec['inspection']=='diagnose':
+            add('pcme_uv_quality','observe','pcme uv --revision <revision> --query quality --scope all --resolution <pixels> --gap <pixels>')
+        if task in ('mesh','model','mesh-fix','hair-model','topology-trial','pick','shape-review','hair-review','assess'):
+            add('pcme_display','observe','pcme display --revision <revision>')
+            add('pcme_tools','observe','pcme tools --revision <revision> --task foundation')
+            add('pcme_scan','observe','pcme scan --revision <revision> --mode auto --layers all')
         if task in ('ta','ta-check'):
             add('pcme_studio','observe','pcme studio --revision <revision> --query summary')
         if surface or task == 'pick':
@@ -244,6 +280,10 @@ def route(task, state, busy=False, annotation=False, surface=False, stage=None):
                 add('pcme_uv', 'observe', 'pcme uv --revision <selection_revision> --query quality')
                 action=' --preset '+('uv_unwrap' if task=='unwrap' else 'texture_paint')+' --tool-version 1 --params <json>'
             add('pcme_trial', 'preview', 'pcme edit --task '+task+suffix+' --revision <selection_revision>'+action)
+            if task in native_tools.FOUNDATION_TASKS:
+                steps[-1]['foundation'] = dict(
+                    tools=[k for k,v in native_tools.EDIT_TOOLS.items() if task in v],
+                    preview='pcme foundation --task '+task+suffix+' --revision <selection_revision> --tool <tool> --params <json>')
             if task=='ta':
                 steps[-1]['studio']=dict(require='pcme.studio/1',stage=stage,
                     inspect='pcme studio --revision <selection_revision> --candidate <candidate> --query render --preview',
@@ -257,7 +297,7 @@ def route(task, state, busy=False, annotation=False, surface=False, stage=None):
                     layer_preview='pcme sculpt-layer --stage '+stage+' --revision <selection_revision> --steps <json>',
                     inspect='pcme sculpt --revision <selection_revision> --query keys --candidate <candidate>',
                     layer_and_writeback_separate=True)
-            add('pcme_commit', 'candidate_only', 'pcme apply --revision <selection_revision> --candidate <candidate>')
+            add('pcme_commit', 'candidate_only', 'pcme apply'+suffix+' --revision <selection_revision> --candidate <candidate>')
             add('pcme_replay', 'independent_check', 'handback <report> --source <source.pcme> --candidate <candidate.pcme>')
             steps[-1]['recheck'] = spec['recheck']
     can_offer = any(s['operation'] == 'pcme_trial' for s in steps)
@@ -279,9 +319,12 @@ def sdk():
                 raise ValueError('已加载不同来源的 SDK，请使用独立 Python 进程')
     if str(root) not in sys.path[:1]:
         sys.path.insert(0, str(root))
-    import pcme_sdk
-    from pcme_geometry import Geometry, SCHEMA as geometry
-    from lib.daps_receipt import SCHEMA as receipt, TASKS
+    try:
+        import pcme_sdk
+        from pcme_geometry import Geometry, SCHEMA as geometry
+        from lib.daps_receipt import SCHEMA as receipt, TASKS
+    except ModuleNotFoundError as exc:
+        raise ValueError(f'PCME 运行依赖不全，缺少 {exc.name}。请用已安装 {root / "requirements.txt"} 的 Python 3.12 x64。') from exc
     if pcme_sdk.VERSION != 1 or geometry != 'pcme.geometry.1' or SCHEMA != receipt or EDITS != TASKS:
         raise ValueError('PCME 与 DAPS 的协议或工序表不一致')
     return pcme_sdk, Geometry
@@ -296,6 +339,14 @@ def handback(report, source, candidate):
         pages.extend((a, b))
         return compare(a, b, **opts)
     result = verify(report, source, candidate, compare=capture)
+    stage = result.get('stage')
+    if stage is not None and (not can_edit(result.get('task'), stage) or result.get('stage_verified') is not True):
+        raise ValueError('交回工序与试改阶段不符')
+    if stage is None:
+        engine = tuple(int(x) for x in result['engine'].split('.'))
+        if engine >= (1,6,0) or result.get('stage_verified'):
+            raise ValueError('新版 PCME 回执必须带经过核实的阶段')
+        result.update(stage=None, stage_verified=False, stage_warning='legacy_stage_unverified')
     if (result.get('schema') != SCHEMA or result.get('child') != EDITS.get(result.get('task'))
             or result.get('signoff', False) is not None or not result.get('replayed')
             or not (SKILLS / result['child'] / 'SKILL.md').is_file()):
@@ -317,7 +368,7 @@ def handback(report, source, candidate):
         if not proof['preserved_surface'] or proof['schema']!='pcme.rig/1':
             raise ValueError('绑定工序缺少独立重放证据')
         result['recheck']['rig']=proof
-    result['remaining'] = procedure(result['task'],None)['remaining']
+    result['remaining'] = procedure(result['task'],stage)['remaining'] if stage else 'verify_legacy_stage'
     return result
 
 
@@ -332,11 +383,13 @@ class Adapter:
         try:
             running = self.client.capabilities()
             frame = self.client.focus()
-        except (FileNotFoundError, ConnectionError):
-            return dict(info, version=None, available=False, action='start_pcme', signoff=None)
+        except (FileNotFoundError, ConnectionRefusedError):
+            return dict(info, version=None, available=False, action='pcme launch', signoff=None)
         if running.get('engine') != 'pcme' or any(running.get(k)!=info[k] for k in ('protocol','geometry','receipt','edit')):
             raise ValueError('在线宿主和本地 SDK 的几何或回执协议不匹配')
-        return dict(info, version=running['version'], live_probe=True, available=frame.get('available', False),
+        features = {k:running.get(k) for k in ('tools','foundation','display','scan','reference','physics','daps_stage_required','daps_stages')}
+        features['stage_compatible'] = stage_compatible(running)
+        return dict(info, **features, version=running['version'], live_probe=True, available=frame.get('available', False),
                     context=frame, revision=frame.get('revision'), sculpt=running.get('sculpt'),rig=running.get('rig'),studio=running.get('studio'), signoff=None)
 
     def geometry(self, revision, *parts, rings=None):
@@ -360,11 +413,19 @@ class Adapter:
     def select(self, revision, **target):
         return self.client.select(revision, **target)
 
+    def write_capabilities(self, task=None):
+        if task and not (SKILLS / EDITS[task] / 'SKILL.md').is_file():
+            raise ValueError('此工序缺少可写的 DAPS 专项')
+        live = self.client.capabilities()
+        if not stage_compatible(live) or live.get('edit') != sorted(EDITS):
+            raise ValueError('PCME 在线工序阶段表与 DAPS 不一致，请更新配套 SDK 与引擎')
+        return live
+
     def sculpt_layer(self, revision, *, stage, steps, apply=False, request_id=None):
         """Keep the base intact. The separate modifier_apply DAPS edit owns the mesh receipt."""
         if stage is None or not can_edit('topology-trial',stage):
             raise ValueError('雕刻层仅开放于拓扑可写阶段')
-        if self.client.capabilities().get('sculpt')!='pcme.sculpt/1':
+        if self.write_capabilities('topology-trial').get('sculpt')!='pcme.sculpt/1':
             raise ValueError('该 PCME 版本没有原生雕刻，保留原工程')
         result=self.client.sculpt_batch(revision,steps,apply=apply,**(
             {'request_id':request_id} if request_id is not None else {}))
@@ -375,18 +436,15 @@ class Adapter:
     def edit(self, revision, *, task='mesh', stage=None, **params):
         if not can_edit(task, stage):
             raise ValueError('该 DAPS 工序或阶段不允许几何编辑')
-        if not (SKILLS / EDITS[task] / 'SKILL.md').is_file():
-            raise ValueError('此工序缺少可写的 DAPS 专项')
+        live = self.write_capabilities(task)
         if task=='topology-trial' and params.get('preset')=='modifier_apply':
             params.setdefault('tool_version',1)
         if task=='ta':
-            live=self.client.capabilities()
             if live.get('studio')!='pcme.studio/1' or task not in live.get('edit',[]):
                 raise ValueError('本机 PCME 缺少镜头原生接口')
             if 'preset' in params:params.setdefault('tool_version',1)
             elif 'stage_steps' not in params:raise ValueError('技术美术需要 --preset 或 --stage-steps')
         if task in RIG_TASKS:
-            live=self.client.capabilities()
             if live.get('rig')!='pcme.rig/1' or task not in live.get('edit',[]):
                 raise ValueError('本机 PCME 缺少绑定工序原生接口')
             if 'preset' in params:params.setdefault('tool_version',1)
@@ -394,10 +452,13 @@ class Adapter:
         if task in ('unwrap','paint'):
             if 'preset' in params:params.setdefault('tool_version',1)
             elif 'uv_steps' not in params:raise ValueError('UV 工序需要 --preset 或 --uv-steps')
-        return self.client.daps_edit(revision, task=task, **params)
+        return self.client.daps_edit(revision, task=task, stage=stage, **params)
 
-    def apply(self, revision, candidate, *, request_id=None):
-        return self.client.daps_apply(revision, candidate, request_id=request_id)
+    def apply(self, revision, candidate, *, stage, request_id=None):
+        if stage not in VALID_STAGES:
+            raise ValueError('提交缺少有效试改阶段')
+        self.write_capabilities()
+        return self.client.daps_apply(revision, candidate, stage=stage, request_id=request_id)
 
     def history(self, revision, direction, *, request_id=None):
         if direction not in ('undo','redo'):
@@ -432,6 +493,7 @@ def register(sub):
     q = sub.add_parser('pcme', help='PCME 原生几何、选区、试算与副本编辑', allow_abbrev=False)
     q.add_argument('--actor', choices=CHANNELS, default='codex')
     actions = q.add_subparsers(dest='action', required=True)
+    native_tools.register(actions)
     actions.add_parser('status', allow_abbrev=False)
     q = actions.add_parser('workflows', allow_abbrev=False, help='离线核对各专项的 PCME 工序与交回条件')
     q.add_argument('--task')
@@ -501,9 +563,10 @@ def register(sub):
             choice.add_argument('--ids', type=int, nargs='+')
         if name == 'apply':
             q.add_argument('--candidate', required=True)
+            q.add_argument('--stage', required=True, choices=VALID_STAGES)
         if name == 'edit':
             q.add_argument('--task', choices=EDITS, default='mesh')
-            q.add_argument('--stage', help='核对 DAPS 阶段是否允许编辑')
+            q.add_argument('--stage', required=True, choices=VALID_STAGES, help='与计划、提交和回执一致的阶段')
             choice = q.add_mutually_exclusive_group(required=True)
             choice.add_argument('--code')
             choice.add_argument('--preset')
@@ -519,6 +582,8 @@ def register(sub):
 
 def run(action, actor, **args):
     import daps_geometry
+    if action in native_tools.COMMANDS:
+        return native_tools.run(action, args, actor, Adapter, location, can_edit)
     if action == 'status':
         info = capabilities()
         if not info['installed']:

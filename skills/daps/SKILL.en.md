@@ -2,7 +2,7 @@
 name: daps
 description: Route requests by English or Chinese Skill name. Coordinate 3D production, character controls, an independent Live2D branch and local project reviews. Route supported PCME operations by task and stage.
 metadata:
-  version: "1.3.1"
+  version: "1.4.0"
 ---
 
 # DAPS · 数字艺术生产管线
@@ -25,13 +25,15 @@ DAPS coordinates character production and local repairs. Identify whether the ar
 
 ## Choose the 3D host
 
-Prefer the [native PCME bus](references/pcme.md) for supported geometry work in a configured workspace. Read `list` and `plan` for the installed SDK, specialist and access level. Use `pcme status` to check the live engine. Stop writes if the session is unavailable, a person takes over or the revision changes. Never switch writers implicitly. Keep simulation, complex controls and Live2D in their respective environments.
+Prefer the [native PCME bus](references/pcme.md#english-quick-reference) for supported geometry work in a configured workspace. Read `list` and `plan` for the installed SDK, specialist and access level. Use `pcme status` to check the live engine. Stop writes if the session is unavailable, a person takes over or the revision changes. Never switch writers implicitly. Keep simulation, complex controls and Live2D in their respective environments.
 
 Use `pcme workflows --skill character-modeling` for a scoped overview. Run `plan <task> --stage <Pxx>` even when a specialist is called directly. Read each collaborator’s own `native.access`. `model` can preview a candidate at P02 and only read back at P14. `pick` changes the selection only. Verify it from a second angle. A submitted edit requires `handback` and the listed recheck. The artist decides acceptance.
 
+**PCME 1.6.1**　When asked to open the workbench, run `pcme launch` or specify a project with `pcme launch --open PROJECT.pcme`. Keep other projects and human control intact. Planning never starts the desktop. Read revision R from `pcme status`. Discover permissions with `pcme tools --revision R`, preview with `pcme foundation` and inspect with `pcme scan` or `pcme display`. Pass the same `--stage` for trial and commit. Legacy receipts can be replayed without certifying a stage. Reference and physics measurements supplement their specialists. Live2D stays independent.
+
 Use `pcme --actor dsh <command>` in DeepSeek Harness. The default client is `codex`.
 
-PCME 1.3.0 adds [materials, shots and effects](references/pcme.md#材质镜头与特效) to `ta` at P10. P06, P09 and `ta-check` are read-only. Handback replays the first frame. Review full-quality frames, motion and the target separately.
+Use [materials, shots and effects](references/pcme.md#材质镜头与特效) for `ta` at P10. P06, P09 and `ta-check` are read-only. Inspect applied project lights and shadows in the [real-time viewport](references/pcme.md#english-quick-reference). Handback replays the first frame. Review full-quality frames, motion and the target separately.
 
 From PCME 1.2.0, use the [rig and animation commands](references/pcme.md#绑定与动画) for `rig` and `controls` at P11 and `animate` at P13. Inspect real bone names and distinguish the displayed frame from the saved pose. Preserve the original animation and all physics chains, colliders and solver settings. Stop on missing dependencies. Keep P12 review independent.
 

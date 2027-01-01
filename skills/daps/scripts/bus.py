@@ -309,6 +309,10 @@ def plan(task, *, available=(), live=False, annotation=False, surface=False, bus
             host = pcme.route(task, state, stage=selected, **native_flags)
             state = host.pop('state')
             sequence = steps[:1] + host.pop('steps')
+            if task in pcme.SUPPLEMENT:
+                # Optional observations preserve the specialist's independent checks.
+                sequence += steps[1:]
+                host['native'].update(specialist_required=True, optional=True, requires_existing_3d_project=True)
             if state == 'unavailable':
                 issues.append('请核对本机 PCME 适配版及专项，未连接时不自动换宿主。')
             elif state in ('reread_before_write','reselect'):

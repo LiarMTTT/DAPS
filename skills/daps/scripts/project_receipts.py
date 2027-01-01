@@ -66,7 +66,7 @@ def collect_receipt(root: Path, spec: dict, skill: str, handback: callable) -> d
         raise ValueError("DAPS 报告不是有效 JSON") from exc
     owner = SCHEMA_CHILD.get(data.get("schema")) if isinstance(data, dict) else None
     if isinstance(data, dict) and data.get("schema") == "daps.pcme.edit.1":
-        from daps_pcme import EDITS, EVIDENCE, RECHECK
+        from daps_pcme import EDITS, EVIDENCE, RECHECK, can_edit
         owner = EDITS.get(data.get("task"))
         if not owner or owner != data.get("child") or candidate is None:
             raise ValueError("PCME 编辑需要匹配的专项、原件和候选副本")
@@ -159,6 +159,9 @@ def collect_receipt(root: Path, spec: dict, skill: str, handback: callable) -> d
     result = {"files": after, "status": status, "child": skill}
     if schema == "daps.pcme.edit.1":
         if (receipt.get("schema") != schema or receipt.get("task") != data.get("task")
+                or receipt.get("stage") != data.get("stage")
+                or receipt.get("stage_verified") is not ("stage" in data)
+                or ("stage" in data and not can_edit(data["task"], data["stage"]))
                 or receipt.get("host") != "pcme" or not receipt.get("replayed")
                 or receipt.get("input_sha256") != after[source.relative_to(root).as_posix()]
                 or receipt.get("candidate_sha256") != after[candidate.relative_to(root).as_posix()]
@@ -171,8 +174,10 @@ def collect_receipt(root: Path, spec: dict, skill: str, handback: callable) -> d
                 or check.get("signoff", False) is not None or check.get("writes_mesh") is not False
                 or not isinstance(check.get("state"), str) or not check["state"]):
             raise ValueError("PCME 专项复查与已重放工序不符")
-        result.update(host="pcme", task=receipt["task"],
-                      recheck=dict(task=mode, state=check["state"], remaining=EVIDENCE[mode][1]))
+        result.update(host="pcme", task=receipt["task"], stage=receipt.get("stage"),
+                      stage_verified=receipt["stage_verified"],
+                      recheck=dict(task=mode, state=check["state"],
+                                   remaining=receipt.get("remaining", EVIDENCE[mode][1])))
     if skill == "daps-base-mesh-fitting":
         from daps_names import FIT_REPORTS
         if not receipt.get("fit_target") or receipt["fit_target"] != FIT_REPORTS.get(schema):

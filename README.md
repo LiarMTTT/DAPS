@@ -6,7 +6,7 @@
 
 **DAPS（Digital Art Production Pipelines）** 用 15 个 Skill 串起角色制作。你可以从一张原画开始做设定集、拟合素体或从零建模，也可以接手已有工程，继续做贴图、绑定、动作和渲染。
 
-**[DAPS v1.3.1](CHANGELOG.md#daps-v131)** 修复 DeepSeek Harness（DSH）连接 PCME 时拒绝 `--actor dsh` 的问题。请同时更新 Skill、SDK 和 Windows 引擎。
+**[DAPS v1.4.0](https://github.com/LiarMTTT/DAPS/releases/tag/v1.4.0) · 2027-01-01**　配套 PCME 1.6.1。用 `pcme launch` 打开工作台，转动视角即可查看工程灯光和实时阴影。参考图配准与全链碰撞检查只读，候选、提交和交回均记录编辑阶段。[更新日志](CHANGELOG.md#daps-v140)
 
 **目前主力开发 3D 方向。Live2D 是独立的二维分支，目前效果不佳。**
 
@@ -27,13 +27,15 @@
 | 如何避免改错版本？ | 先在工作副本上试算，检查影响范围，再提交通过检查的候选。人工接管或修订号过期时停写。同一提交超时后用原请求号重试，只生效一次。 |
 | 怎样交给下一位继续？ | 保留原件、副本、操作历史与回执。DAPS 可重放本次操作，复查保护区和几何变化。创作者仍负责判断造型、动作与成图。 |
 
-**接入范围**　27 道原生工序中，15 道只读、1 道只改选区、11 道可在指定阶段试改。覆盖建模、拓扑、雕刻、UV、纹理、技术美术、骨架、控件和动画。PCME 1.5.1 的通用操作由原生 SDK 提供，DAPS 负责其中已适配工序的分派与交回。
+**原生接入范围**　总技能和 13 个专项接入 PCME，覆盖全部 53 道工序中的 33 道。其中 21 道始终只读，1 道只改选区，11 道可在指定阶段试改。原宿主负责完整解算与目标端复验，Live2D 独立。[启动、工具查询和操作说明](skills/daps/references/pcme.md)
 
-**[下载 PCME 1.5.1 · Windows x64](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.1/PCME-1.5.1-Windows-x64.zip)**　[发行附件与校验值](https://github.com/LiarMTTT/DAPS/releases/tag/v1.3.1)
+**实时光影**　普通材质和实体视口支持最多 16 盏工程灯。按 `Ctrl+Q` 切换四视图，环绕、平移和缩放时可检查实时投影。Windows x64 工作台通过 Direct3D 11 支持 AMD 和 NVIDIA。本版已在 AMD Radeon RX 7900 XTX 上实测，NVIDIA 尚待实机验证。底栏显示当前显卡或 CPU 回退状态。完整材质和反射效果用 `F9` 复核。
+
+**[下载 PCME 1.6.1 · Windows x64](https://github.com/LiarMTTT/DAPS/releases/download/v1.4.0/PCME-1.6.1-Windows-x64.zip)**　[发行附件与校验值](https://github.com/LiarMTTT/DAPS/releases/tag/v1.4.0)
 
 1. 将完整压缩包解压到可写目录。双击 `交付/PCME.exe` 打开工作台与空间沙盒，按 F3 搜索工具。保留同级的 `engine` 和 `扫描方案`。
 2. 要让 Agent 连接工作台，按[接入指南](skills/daps/references/pcme.md)配置包内的 Python SDK，将 `DAPS_PCME_ROOT` 指向含 `pcme_sdk.py` 的 `PCME` 目录。SDK 也支持无窗口沙盒。
-3. [DAPS Skill 包](https://github.com/LiarMTTT/DAPS/releases/download/v1.3.1/DAPS-1.3.1.zip)提供工序适配器。已有 Blender 工作流可独立使用。角色生成参数库未随本次发行提供。
+3. [DAPS 1.4.0 Skill 包](https://github.com/LiarMTTT/DAPS/releases/download/v1.4.0/DAPS-1.4.0.zip)提供工序适配器。已有 Blender 工作流可独立使用。角色生成参数库未随本次发行提供。
 
 **DeepSeek Harness（DSH）**　从 DAPS 总技能目录运行 `python -I -B -X utf8 scripts/bus.py pcme --actor dsh status`。每次调用 PCME 都要带上 `--actor dsh`，省略时默认使用 `codex`。试改和提交必须使用同一客户端标识。
 

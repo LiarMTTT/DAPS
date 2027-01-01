@@ -2,11 +2,13 @@
 name: daps-uv-texture
 description: Unwrap meshes, paint atlases, diagnose missing textures and moving seams, and verify UV stretch, GLB, FBX and Unity material imports. Use PCME to edit corner UVs, transfer textures, paint, bake and verify a separate project.
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
   parent: daps
 ---
 
 # UV & Textures · UV 与纹理
+
+For `diagnose` and `verify`, use `pcme uv --revision R --query quality --scope all --resolution 2048 --gap 4` with the actual resolution and gap. Keep overlap, margins and target renders separate.
 
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
 

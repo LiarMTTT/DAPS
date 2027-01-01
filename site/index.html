@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="DAPS 1.3.1 的 15 个 Skill 覆盖角色设定、建模、绑定、渲染和 Live2D。通过 PCME 1.5.1 空间沙盒，Agent 可直接读取选区、试改副本并回放复查。">
+  <meta name="description" content="DAPS 1.4.0 的 15 个 Skill 覆盖角色设定、建模、绑定、渲染和 Live2D。通过 PCME 1.6.1 空间沙盒，Agent 可直接读取选区、试改副本并回放复查。">
   <title>DAPS · 角色制作实验室</title>
   <link rel="icon" href="daps.png">
   <link rel="stylesheet" href="style.css?v=256dd463e0">
@@ -22,9 +22,9 @@
       <div class="kicker">DIGITAL ART PRODUCTION PIPELINES</div>
       <h1>DAPS</h1>
       <h2>角色制作实验室</h2>
-      <p>从角色设定到建模、绑定和动画，DAPS 提供 15 个 Skill。在 PCME 空间沙盒里选中一束头发，Agent 就能直接读取选区，在副本上试改。你可以对比改动，随时接手。</p>
-      <a class="release" href="https://github.com/LiarMTTT/DAPS/releases/tag/v1.3.1">
-        <strong>DAPS 1.3.1 &nbsp;+&nbsp; PCME 1.5.1</strong>
+      <p>DAPS 用 15 个 Skill 串起 53 道角色制作工序，其中 33 道已接入 PCME。选中一束头发，Agent 就能核对选区、试改副本。旋转模型时，你可以直接看工程灯光和投影。</p>
+      <a class="release" href="https://github.com/LiarMTTT/DAPS/releases/tag/v1.4.0">
+        <strong>DAPS 1.4.0 &nbsp;+&nbsp; PCME 1.6.1</strong>
         <span>下载 / Download ↗</span>
       </a>
       <a class="explore" href="#work">探索制作案例 <span>↘</span></a>
@@ -90,12 +90,13 @@
 <div class="wrap block"><section id="install">
     <div class="kicker">03 &nbsp; / &nbsp; QUICK START</div><h2>开始第一个角色</h2>
     <ol>
-      <li><h3>安装 DAPS 1.3.1</h3>解压 <code>DAPS-1.3.1.zip</code>，将 15 个完整文件夹并排放入客户端的技能目录。也可用源码包，按<a href="https://github.com/LiarMTTT/DAPS#插件安装">插件安装指南 ↗</a>操作。两种方式选一种。</li>
-      <li><h3>打开 PCME 1.5.1 空间沙盒</h3>在 Windows x64 上另解压 <code>PCME-1.5.1-Windows-x64.zip</code>，启动 <code>交付/PCME.exe</code>。按<a href="tutorial.html#pcme">PCME 实操教程 →</a>配置 SDK，打开工程副本。也可以继续使用 Blender。</li>
+      <li><h3>安装 DAPS 1.4.0</h3>解压 <a href="https://github.com/LiarMTTT/DAPS/releases/download/v1.4.0/DAPS-1.4.0.zip"><code>DAPS-1.4.0.zip</code></a>（<a href="https://github.com/LiarMTTT/DAPS/releases/download/v1.4.0/DAPS-1.4.0.zip.sha256">SHA-256</a>），将 15 个完整文件夹并排放入客户端的技能目录。也可用源码包，按<a href="https://github.com/LiarMTTT/DAPS/blob/v1.4.0/README.md#插件安装">插件安装指南 ↗</a>操作。两种方式选一种。需要时另装 <a href="https://github.com/LiarMTTT/DAPS/releases/download/v1.4.0/DAPS-Mesh-Highlight-0.1.0.zip">Blender 网格高亮插件</a>（<a href="https://github.com/LiarMTTT/DAPS/releases/download/v1.4.0/DAPS-Mesh-Highlight-0.1.0.zip.sha256">SHA-256</a>）。</li>
+      <li><h3>打开 PCME 1.6.1 空间沙盒</h3>在 Windows x64 上另解压 <a href="https://github.com/LiarMTTT/DAPS/releases/download/v1.4.0/PCME-1.6.1-Windows-x64.zip"><code>PCME-1.6.1-Windows-x64.zip</code></a>（<a href="https://github.com/LiarMTTT/DAPS/releases/download/v1.4.0/PCME-1.6.1-Windows-x64.zip.sha256">SHA-256</a>），启动 <code>交付/PCME.exe</code>。按<a href="tutorial.html#pcme">PCME 实操教程 →</a>配置 SDK，打开工程副本。也可以继续使用 Blender。</li>
       <li><h3>让 Agent 先检查选区</h3>选中一束头发，在新会话里输入「<code>$daps</code> 只读检查 PCME 当前选区。确认选中了哪束头发、有没有误选耳朵，列出受保护的部位。」核对后再决定是否试改。</li>
     </ol>
-    <p class="native" lang="en"><b>DAPS 1.3.1 + PCME 1.5.1</b> · In the PCME spatial sandbox, your agent can read the selected faces directly, preview an edit on a copy and replay the change for review. Install the 15 DAPS Skills, then extract the separate PCME package on Windows x64 and run <code>交付/PCME.exe</code>. <a href="https://github.com/LiarMTTT/DAPS/blob/v1.3.1/README.en.md">English setup guide ↗</a></p>
-  <a class="cta" href="https://github.com/LiarMTTT/DAPS/releases/tag/v1.3.1">
+    <p class="native">在普通建模视口拖动旋转，悬停底栏的 GPU 或 CPU 标记查看帧率、显卡、工程灯数和投影状态。Direct3D 11 支持 AMD 与 NVIDIA，已在 AMD Radeon RX 7900 XTX 上实测，NVIDIA 尚待实机验证。<a href="tutorial.html#pcme-surface">查看光影与材质练习 →</a></p>
+    <p class="native" lang="en"><b>DAPS 1.4.0 + PCME 1.6.1</b> · PCME supports 33 of 53 DAPS workflows. Install the 15 Skills, extract PCME on Windows x64 and run <code>交付/PCME.exe</code>. Orbit the model to see live project lighting and shadows. The Direct3D 11 path was tested on an AMD Radeon RX 7900 XTX. NVIDIA hardware testing is pending. <a href="https://github.com/LiarMTTT/DAPS/blob/v1.4.0/README.en.md">English setup guide ↗</a></p>
+  <a class="cta" href="https://github.com/LiarMTTT/DAPS/releases/tag/v1.4.0">
         <!-- figma-game-ui / cta: action layers, without the notification badge -->
         <svg viewBox="0 0 255 51" aria-hidden="true">
           <defs><linearGradient id="action"><stop offset="0.00" stop-color="#ffff83"/><stop offset="0.46" stop-color="#fff779"/><stop offset="0.70" stop-color="#faed58"/><stop offset="1.00" stop-color="#fffa85"/></linearGradient></defs>
@@ -118,11 +119,11 @@
         </svg>
         <span>下载 Download</span>
       </a>
-      <small>DAPS 1.3.1 · PCME 1.5.1 · 个人使用免费，含个人商用</small>
-      <small><a href="https://github.com/LiarMTTT/DAPS/blob/main/LICENSE.md">NO CLAUDE TRAINING · 禁止将 DAPS 用于训练或改进 Claude ↗</a></small></section>
+      <small>DAPS 1.4.0 · PCME 1.6.1 · 个人使用免费，含个人商用</small>
+      <small><a href="https://github.com/LiarMTTT/DAPS/blob/v1.4.0/LICENSE.md">NO CLAUDE TRAINING · 禁止将 DAPS 用于训练或改进 Claude ↗</a></small></section>
 </div>
 </main>
-<footer class="wrap">DAPS / MTTT.sir <a href="https://github.com/LiarMTTT/DAPS#使用范围">团队商用需另行授权 ↗</a></footer>
-<script src="app.js?v=3596f7cc27"></script>
+<footer class="wrap">DAPS / MTTT.sir <a href="https://github.com/LiarMTTT/DAPS/blob/v1.4.0/README.md#使用范围">团队商用需另行授权 ↗</a></footer>
+<script src="app.js?v=ad5b792a43"></script>
 </body>
 </html>

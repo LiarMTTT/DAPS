@@ -2,6 +2,18 @@
 
 [简体中文](CHANGELOG.md) · **English**
 
+## DAPS v1.4.0
+
+**2027-01-01 · [DAPS 1.4.0](https://github.com/LiarMTTT/DAPS/releases/download/v1.4.0/DAPS-1.4.0.zip) · [PCME 1.6.1 for Windows x64 with SDK](https://github.com/LiarMTTT/DAPS/releases/download/v1.4.0/PCME-1.6.1-Windows-x64.zip)** · [Release files and checksums](https://github.com/LiarMTTT/DAPS/releases/tag/v1.4.0)
+
+Save your work and close the old workbench. Extract each archive to a fresh folder, update `DAPS_PCME_ROOT` and give the agent the new SDK. Use [`pcme status`](skills/daps/references/pcme.md#english-quick-reference) to verify that the running `version` and local `sdk_version` both read `1.6.1`.
+
+- The main Skill and 13 specialists now cover 33 native tasks, including reference alignment and physics checks. Of these, 21 are read-only, one changes only the selection and 11 allow trial edits at specific stages.
+- Launch the workbench directly, check the active project, discover tools, inspect model and viewport state, scan surfaces and preview precision transforms, object, mesh and shape edits.
+- Single and four-view GPU layouts show real-time lighting and shadows from up to 16 directional, point, spot or disk lights. The status bar shows the GPU, frame rate and shadow state. AMD and NVIDIA share the Direct3D 11 path. Testing covered an AMD Radeon RX 7900 XTX. NVIDIA hardware testing is pending.
+- Carry the editing stage through trial, commit, replay and project records. Reject missing stages and mismatched commits. Mark legacy stages unverified.
+- Compare UVs, weights, materials and rest positions at unknown scale. Add landmark registration, original full-chain collision measurements and read-only evidence for control, motion and UV reviews.
+
 ## DAPS v1.3.1
 
 **Fixed PCME rejecting `--actor dsh` in DeepSeek Harness.** DAPS, the SDK, the Windows host and receipt verification now recognize `dsh`. DSH can commit its own candidates and replay receipts. Identical retries produce a single receipt. A different client identifier cannot commit a DSH candidate.

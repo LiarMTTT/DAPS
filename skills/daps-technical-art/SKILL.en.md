@@ -14,6 +14,8 @@ metadata:
 
 For PCME projects, run `pcme workflows --skill daps-technical-art` on the bus. Use `plan ta --stage P10` for candidates in the [native workflow](../daps/references/pcme.md#材质镜头与特效). P06, P09 and `ta-check` are read-only. Preserve source textures and every original physics chain. Match frame, camera and exposure when comparing normals, shading and effects. Inspect adjacent frames and leave signoff to the artist.
 
+In PCME 1.6.1, read the light settings with `pcme studio --revision R --query lights`. For animated lights, inspect the sampled frame with `pcme studio --revision R --query illumination --frame F`. Check applied lights and shadows in the [real-time viewport](../daps/references/pcme.md#english-quick-reference). Use F9 for reflections, transmission and full materials.
+
 Start with the area the artist wants to change and what must stay intact. Reuse decisions already made. Separate a lighting study, a local fix, a finished render, engine verification and diagnosis only. From the DAPS directory, use `plan ta` for production and `plan ta-check` for read-only review. For related tasks, see the [library guide](../daps/references/knowledge.en.md) or run `python -I -B -X utf8 scripts/bus.py kb --task ta --lang en`.
 
 Keep the chosen TA setup and color management. Lock the camera and original material, compare neutral and target lighting, then test the original normals, a limited normal transfer and full shading separately. Vary side light and eyelid pose. Read the actual shader before changing outline or alpha channels. Treat sample settings as starting points and limit still-image conclusions to the conditions tested.

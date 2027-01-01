@@ -88,7 +88,7 @@ const studies = [
   ['离线知识库',0,'从问题找到操作卡','遇到袖口纹样变形，可以从 UV 与纹理开始查。沿着操作卡查看检查方法、参数和出处，查阅时无需启动 Blender。']
 ];
 const get = id => document.getElementById(id);
-const docs = id => 'https://github.com/LiarMTTT/DAPS/blob/main/skills/' + id + '/SKILL.md';
+const docs = id => 'https://github.com/LiarMTTT/DAPS/blob/v1.4.0/skills/' + id + '/SKILL.md';
 function addChoice(parent, label, action) {
   const button = document.createElement('button');
   button.textContent = label;
@@ -111,7 +111,7 @@ function chooseTask(index) {
 }
 const skills = tasks.map(([label], i) => addChoice(get('choices'), label, () => chooseTask(i)));
 const guide = document.createElement('a');
-guide.href = 'https://github.com/LiarMTTT/DAPS#按任务选-skill';
+guide.href = 'https://github.com/LiarMTTT/DAPS/blob/v1.4.0/README.md#按任务选-skill';
 guide.textContent = '完整指南 ↗';
 get('choices').append(guide);
 document.querySelector('.try').addEventListener('click', () => chooseTask(studies[current][1]));

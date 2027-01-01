@@ -3,14 +3,16 @@ name: daps-general-modeling
 description: General polygon modeling for standalone objects, props, environments and hard surfaces. Fill gaps in any modeling workflow or combine with other Skills on the same asset. Use PCME to preview a local edit and measure silhouette sections.
 metadata:
   parent: daps
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # General Modeling · 通用建模
 
+On PCME 1.6.1 use `pcme tools --revision R --task foundation` for precision, object, mesh and shape tools. Read `pcme display --revision R` and use `pcme scan --revision R --layers all` for depth checks. Preview edits via `pcme foundation --revision R --task mesh --stage P02 --tool precision --params <JSON>`.
+
 [简体中文](SKILL.md) · **English** · [Practical methods](references/techniques.en.md)
 
-**PCME**　In a configured workspace, prefer the [native bus](../daps/references/pcme.md). From this Skill run `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-general-modeling` and use `plan <task> --stage <Pxx>` on the same bus. Use `mesh` on an existing project. Check revision, scale, selection and locks, preview the edit on a copy and replay the submitted candidate with `handback`. `shape-review` samples fully selected triangles at three local Z levels and separates outer span from covered X width. Check silhouette, clearances and interfaces in matched views. Keep one writer when combining Skills.
+**PCME**　In a configured workspace, prefer the [native bus](../daps/references/pcme.md#english-quick-reference). From this Skill run `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-general-modeling` and use `plan <task> --stage <Pxx>` on the same bus. Use `mesh` on an existing project. Check revision, scale, selection and locks, preview the edit on a copy and replay the submitted candidate with `handback`. `shape-review` samples fully selected triangles at three local Z levels and separates outer span from covered X width. Check silhouette, clearances and interfaces in matched views. Keep one writer when combining Skills.
 
 **Production boundary.** Do the art work against references and the editable scene. Build assets with documented DAPS capabilities, native art tools, or Skills, plugins and extensions already installed by the user and verified as reliable for this task. Do not write ad hoc scripts or wrap them in another tool to generate whole meshes or fit shapes by formula or bulk vertex moves. Use DAPS read-only measurements and narrowly documented local tools only for their stated purposes. Inspect and correct each visible result; counts and tool success do not approve the design.
 

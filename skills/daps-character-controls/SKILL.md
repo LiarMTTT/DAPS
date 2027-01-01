@@ -2,11 +2,13 @@
 name: daps-character-controls
 description: Character Controls · 角色控件。按内容选择 Rigify、ARP、mGear、Control Rig、AdvancedSkeleton、HumanIK、CAT、Biped 和面捕通道。为 Blender 角色制作、整理或检查可选的姿势控件、手脚目标和极向、IK/FK 对齐、父空间切换、表情滑杆与联动总控。定位控件难选、拖不动、切换跳变和回零残留。 Choose rigging workflows, build or audit IK/FK, full-body contacts, splines, B-Bones, twist, pickers and face controls.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   parent: daps
 ---
 
 # Character Controls · 角色控件
+
+P11 的 `controls-check` 用 `pcme rig --revision R --query pose` 只读补充姿势证据，原宿主另查极向、约束与回零。
 
 **PCME 1.2.0+**　优先用[原生总线](../daps/references/pcme.md)。在本专项目录执行 `python -I -B -X utf8 ../daps/scripts/bus.py pcme workflows --skill daps-character-controls`。以下子命令均接在同一条 `bus.py` 命令后。用 `plan controls --stage P11` 核对范围。
 
